@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "mainwidget.h"
 #include "menu/menu_emoji_status.h"
 #include "settings/sections/settings_premium.h"
+#include "settings/sections/settings_stickers.h"
 #include "ui/boxes/confirm_box.h"
 #include "ui/controls/tabbed_search.h"
 #include "ui/effects/animations.h"
@@ -1713,7 +1714,11 @@ object_ptr<TabbedSelector::InnerFooter> EmojiListWidget::createFooter() {
 		.paused = footerPaused,
 		.parent = this,
 		.st = &st(),
-		.features = { .stickersSettings = false },
+		.features = {
+			.stickersSettings = (_mode == Mode::Full)
+				&& !_onlyUnicodeEmoji
+				&& _features.stickersSettings,
+		},
 		.forceFirstFrame = (_mode == Mode::BackgroundEmoji),
 	});
 	_footer = result;
@@ -1721,6 +1726,15 @@ object_ptr<TabbedSelector::InnerFooter> EmojiListWidget::createFooter() {
 	_footer->setChosen(
 	) | rpl::on_next([=](uint64 setId) {
 		showSet(setId);
+	}, _footer->lifetime());
+
+	_footer->openSettingsRequests(
+	) | rpl::on_next([=] {
+		if (const auto window = _show->resolveWindow()) {
+			window->showSettings(Settings::EmojiPacksId());
+			Core::App().hideMediaView();
+			Window::ActivateWindow(window);
+		}
 	}, _footer->lifetime());
 
 	return result;
@@ -2893,6 +2907,8 @@ FileChosen EmojiListWidget::lookupChosen(
 		QSize(_customSingleSize, _customSingleSize)
 	) : QRect();
 
+	options.fromStickerSet = over
+		&& (_searchMode ? over->section > 0 : over->section >= _staticCount);
 	return {
 		.document = custom.document,
 		.options = options,
