@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "storage/localstorage.h"
 #include "storage/serialize_common.h"
 #include "storage/serialize_document.h"
+#include "storage/serialize_draft_replies.h"
 #include "storage/serialize_peer.h"
 #include "storage/storage_clear_legacy.h"
 #include "storage/storage_domain.h"
@@ -1289,7 +1290,8 @@ void EnumerateDrafts(
 					key.topicRootId(),
 					key.monoforumPeerId()));
 			const auto cloud = (i != end(map)) ? i->second.get() : nullptr;
-			if (Data::DraftsAreEqual(draft.get(), cloud)) {
+			if ((!cloud || !cloud->saveRequestId)
+				&& Data::DraftsAreEqual(draft.get(), cloud)) {
 				continue;
 			}
 		}
@@ -1305,6 +1307,7 @@ void EnumerateDrafts(
 		const auto draft = source.draft();
 		const auto cursor = source.cursor();
 		if (draft.reply.messageId
+			|| draft.suggest.exists
 			|| !draft.textWithTags.text.isEmpty()
 			|| cursor != MessageCursor()) {
 			callback(
@@ -1338,6 +1341,17 @@ void Account::unregisterDraftSource(
 			_draftSources.erase(i);
 		}
 	}
+}
+
+const void *Account::draftSourceOwner(
+		not_null<History*> history,
+		Data::DraftKey key) const {
+	const auto i = _draftSources.find(history);
+	if (i == _draftSources.end()) {
+		return nullptr;
+	}
+	const auto j = i->second.find(key);
+	return (j != i->second.end()) ? j->second.owner : nullptr;
 }
 
 void Account::writeDrafts(not_null<History*> history) {
@@ -1404,6 +1418,7 @@ void Account::writeDrafts(not_null<History*> history) {
 		<< SerializePeerId(peerId)
 		<< quint32(count);
 
+	auto replies = std::vector<std::pair<Data::DraftKey, FullReplyTo>>();
 	const auto writeCallback = [&](
 			const Data::DraftKey &key,
 			const FullReplyTo &reply,
@@ -1426,12 +1441,20 @@ void Account::writeDrafts(not_null<History*> history) {
 			<< qint32(webpage.invert ? 1 : 0)
 			<< qint32(webpage.manual ? 1 : 0)
 			<< qint32(webpage.removed ? 1 : 0);
+		if (!IsClientMsgId(reply.messageId.msg)
+			&& (!reply.quote.empty()
+				|| reply.todoItemId
+				|| !reply.pollOption.isEmpty())) {
+			replies.emplace_back(key, reply);
+		}
 	};
 	EnumerateDrafts(
 		map,
 		supportMode,
 		sources,
 		writeCallback);
+
+	Serialize::writeDraftReplies(data.stream, &history->session(), replies);
 
 	FileWriteDescriptor file(i->second, _basePath);
 	file.writeEncrypted(data, _localKey);
@@ -1726,6 +1749,7 @@ void Account::readDraftsWithCursors(not_null<History*> history) {
 		clearDraftCursors(peerId);
 		return;
 	}
+	Serialize::readDraftReplies(draft.stream, &history->session(), map);
 	readDraftCursors(peerId, map);
 	history->setDraftsMap(std::move(map));
 }
