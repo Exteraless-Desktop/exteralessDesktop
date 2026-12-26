@@ -2578,6 +2578,22 @@ bool Panel::createWebview(const Webview::ThemeParams &params) {
 		}
 		return true;
 	});
+	if (!(_menuButtons & MenuButton::ShareGame)) {
+		raw->setExternalSchemeHandler([=](const QString &uri) {
+			const auto url = QUrl(uri, QUrl::StrictMode);
+			if (!File::IsExternalAppUrlAllowed(url)) {
+				return;
+			}
+			crl::on_main(this, [=] {
+				if (!_webview || &_webview->window != raw || _closeRequested) {
+					return;
+				}
+				confirmExternalLink(url.toString(QUrl::FullyEncoded), [=] {
+					File::OpenExternalAppUrl(url);
+				});
+			});
+		});
+	}
 	raw->setNavigationStartHandler([=] {
 		showWebviewProgress();
 	});
