@@ -612,11 +612,7 @@ void MembersRow::paintStatusIcon(
 	}
 	p.setFont(st::normalFont);
 	p.setPen(st.statusFgActive);
-	p.drawTextLeft(
-		x + iconWidth,
-		y,
-		fullWidth,
-		_statusIcon->percent);
+	Ui::DrawTextLeft(p, x + iconWidth, y, fullWidth, _statusIcon->percent);
 	p.restore();
 }
 
@@ -717,7 +713,8 @@ void MembersRow::paintComplexStatusText(
 		});
 	} else {
 		p.setFont(font);
-		p.drawTextLeft(
+		Ui::DrawTextLeft(
+			p,
 			x,
 			y,
 			outerWidth,

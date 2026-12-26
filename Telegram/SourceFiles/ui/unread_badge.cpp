@@ -253,7 +253,8 @@ void DrawTextBadge(
 			Qt::AlignCenter,
 			phrase);
 	} else {
-		p.drawTextLeft(
+		Ui::DrawTextLeft(
+			p,
 			rect.x() + st::dialogsScamPadding.left(),
 			rect.y() + st::dialogsScamPadding.top(),
 			outerWidth,

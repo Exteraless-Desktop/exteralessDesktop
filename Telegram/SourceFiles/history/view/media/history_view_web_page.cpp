@@ -1144,7 +1144,12 @@ void WebPage::draw(Painter &p, const PaintContext &context) const {
 		} else if (const auto blurred = _photoMedia->thumbnailInline()) {
 			pix = blurred->pixSingle(size, args.blurred());
 		}
-		p.drawPixmapLeft(inner.left() + paintw - pw, tshift, width(), pix);
+		Ui::DrawPixmapLeft(
+			p,
+			inner.left() + paintw - pw,
+			tshift,
+			width(),
+			pix);
 		if (context.selected()) {
 			const auto st = context.st;
 			Ui::FillRoundRect(
@@ -1393,7 +1398,8 @@ void WebPage::draw(Painter &p, const PaintContext &context) const {
 
 				p.setFont(st::msgDateFont);
 				p.setPen(st->msgDateImgFg());
-				p.drawTextLeft(
+				Ui::DrawTextLeft(
+					p,
 					dateX + st::msgDateImgPadding.x(),
 					dateY + st::msgDateImgPadding.y(),
 					pixwidth,
@@ -1406,7 +1412,8 @@ void WebPage::draw(Painter &p, const PaintContext &context) const {
 		if (!attachAdditionalInfoText.isEmpty()) {
 			p.setFont(st::msgDateFont);
 			p.setPen(stm->msgDateFg);
-			p.drawTextLeft(
+			Ui::DrawTextLeft(
+				p,
 				st::msgPadding.left(),
 				outer.y() + outer.height() + st::mediaInBubbleSkip,
 				width(),

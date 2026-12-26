@@ -795,7 +795,12 @@ void Notification::prepareActionsCache() {
 		Painter p(&actionsCacheImg);
 		st::notifyFadeRight.fill(p, style::rtlrect(0, 0, fadeWidth, actionsCacheHeight, actionsCacheWidth));
 		p.fillRect(style::rtlrect(fadeWidth, 0, actionsCacheWidth - fadeWidth, actionsCacheHeight, actionsCacheWidth), st::notificationBg);
-		p.drawPixmapRight(replyRight, _reply->y() - actionsTop, actionsCacheWidth, replyCache);
+		Ui::DrawPixmapRight(
+			p,
+			replyRight,
+			_reply->y() - actionsTop,
+			actionsCacheWidth,
+			replyCache);
 	}
 	_buttonsCache = Ui::PixmapFromImage(std::move(actionsCacheImg));
 }
@@ -850,9 +855,19 @@ void Notification::paintEvent(QPaintEvent *e) {
 	auto buttonsTop = st::notifyTextTop + st::semiboldFont->height;
 	if (a_actionsOpacity.animating()) {
 		p.setOpacity(a_actionsOpacity.value(1.));
-		p.drawPixmapRight(st::notifyBorderWidth, buttonsTop, width(), _buttonsCache);
+		Ui::DrawPixmapRight(
+			p,
+			st::notifyBorderWidth,
+			buttonsTop,
+			width(),
+			_buttonsCache);
 	} else if (_actionsVisible) {
-		p.drawPixmapRight(st::notifyBorderWidth, buttonsTop, width(), _buttonsCache);
+		Ui::DrawPixmapRight(
+			p,
+			st::notifyBorderWidth,
+			buttonsTop,
+			width(),
+			_buttonsCache);
 	}
 }
 

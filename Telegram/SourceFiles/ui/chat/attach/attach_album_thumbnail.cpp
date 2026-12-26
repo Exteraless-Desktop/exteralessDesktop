@@ -559,7 +559,8 @@ void AlbumThumbnail::paintPhoto(
 		top,
 		pixmap.width() / pixmap.devicePixelRatio(),
 		pixmap.height() / pixmap.devicePixelRatio());
-	p.drawPixmapLeft(
+	Ui::DrawPixmapLeft(
+		p,
 		left + (st::sendMediaPreviewSize - size.width()) / 2,
 		top,
 		outerWidth,
@@ -620,7 +621,8 @@ void AlbumThumbnail::paintFile(
 		outerWidth);
 	p.setFont(st::semiboldFont);
 	p.setPen(_st.files.nameFg);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		textLeft,
 		top + st.nameTop,
 		outerWidth,
@@ -628,7 +630,8 @@ void AlbumThumbnail::paintFile(
 		_nameWidth);
 	p.setFont(st::normalFont);
 	p.setPen(_st.files.statusFg);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		textLeft,
 		top + st.statusTop,
 		outerWidth,

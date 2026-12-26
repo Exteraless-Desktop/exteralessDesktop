@@ -2591,7 +2591,8 @@ void Message::paintCommentsButton(
 	p.setFont(st::semiboldFont);
 
 	const auto textTop = top + (st::historyCommentsButtonHeight - st::semiboldFont->height) / 2;
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		left,
 		textTop,
 		width,
@@ -3178,7 +3179,12 @@ void Message::paintViaBotIdInfo(
 				via->link,
 				QRect(trect.x(), trect.y(), via->width, st::msgServiceNameFont->height),
 				trect.topLeft());
-			p.drawTextLeft(trect.left(), trect.top(), width(), via->text);
+			Ui::DrawTextLeft(
+				p,
+				trect.left(),
+				trect.top(),
+				width(),
+				via->text);
 			trect.setY(trect.y() + st::msgServiceNameFont->height);
 		}
 	}
@@ -6288,7 +6294,8 @@ void Message::drawRightAction(
 		if (views->repliesSmall.textWidth > 0) {
 			p.setPen(st->msgServiceFg());
 			p.setFont(st::semiboldFont);
-			p.drawTextLeft(
+			Ui::DrawTextLeft(
+				p,
 				left + (size->width() - views->repliesSmall.textWidth) / 2,
 				top + st::historyFastShareSize,
 				outerWidth,

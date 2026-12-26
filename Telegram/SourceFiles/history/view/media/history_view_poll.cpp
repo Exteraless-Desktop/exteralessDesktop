@@ -1012,7 +1012,8 @@ void Poll::Footer::draw(
 				+ sep
 				+ closeTimerText();
 			const auto fullw = st::msgDateFont->width(full);
-			p.drawTextLeft(
+			Ui::DrawTextLeft(
+				p,
 				left + (innerWidth - fullw) / 2,
 				layout.textY,
 				outerWidth,
@@ -1036,7 +1037,8 @@ void Poll::Footer::draw(
 		p.setPen(stm->msgFileThumbLinkFg);
 		const auto text = tr::lng_polls_add_option_save(tr::now);
 		const auto textw = st::semiboldFont->width(text);
-		p.drawTextLeft(
+		Ui::DrawTextLeft(
+			p,
 			left + (innerWidth - textw) / 2,
 			layout.textY,
 			outerWidth,
@@ -1073,7 +1075,8 @@ void Poll::Footer::draw(
 			: stm->msgDateFg);
 		const auto string = linkButtonText();
 		const auto stringw = st::semiboldFont->width(string);
-		p.drawTextLeft(
+		Ui::DrawTextLeft(
+			p,
 			left + (innerWidth - stringw) / 2,
 			layout.textY,
 			outerWidth,
@@ -1088,7 +1091,8 @@ void Poll::Footer::draw(
 		p.setPen(stm->msgDateFg);
 		const auto timerText = closeTimerText();
 		const auto timerw = st::msgDateFont->width(timerText);
-		p.drawTextLeft(
+		Ui::DrawTextLeft(
+			p,
 			left + (innerWidth - timerw) / 2,
 			layout.timerY,
 			outerWidth,
@@ -1304,7 +1308,8 @@ void Poll::AddOption::draw(
 	p.setPen(stm->msgDateFg);
 	const auto text = tr::lng_polls_add_option(tr::now);
 	const auto textw = st::normalFont->width(text);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		left + st::historyPollAnswerPadding.left(),
 		textTop,
 		outerWidth,
@@ -3629,7 +3634,8 @@ void Poll::Header::paintSolutionBlock(
 	p.setPen(cache->outlines[0]);
 	p.setFont(st::semiboldFont);
 	const auto closeArea = st::historyPollExplanationCloseSize;
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		innerLeft,
 		yshift,
 		_owner->width(),
@@ -3814,7 +3820,8 @@ void Poll::Options::paintAnswer(
 		p.setOpacity(opacity);
 		p.setFont(st::normalFont);
 		p.setPen(stm->msgDateFg);
-		p.drawTextLeft(
+		Ui::DrawTextLeft(
+			p,
 			countX,
 			atop,
 			outerWidth,
@@ -4100,7 +4107,8 @@ void Poll::Options::paintPercent(
 	p.setFont(st::historyPollPercentFont);
 	p.setPen(stm->historyTextFg);
 	const auto pleft = aleft - percentWidth - st::historyPollPercentSkip;
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		pleft,
 		top + st::historyPollPercentTop,
 		outerWidth,

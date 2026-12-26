@@ -831,7 +831,8 @@ void PaintRow(
 				context.now)) {
 			if (context.insideCommunity && !entry->chatListMessageKnown()) {
 				p.setPen(color);
-				p.drawTextLeft(
+				Ui::DrawTextLeft(
+					p,
 					nameleft,
 					texttop,
 					context.width,
@@ -978,7 +979,8 @@ void PaintRow(
 			: context.selected
 			? st::dialogsNameFgOver
 			: st::dialogsNameFg);
-		p.drawTextLeft(
+		Ui::DrawTextLeft(
+			p,
 			rectForName.left(),
 			rectForName.top(),
 			context.width,

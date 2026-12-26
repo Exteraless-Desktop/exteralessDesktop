@@ -1440,7 +1440,7 @@ void StickersListFooter::paintSetIconToCache(
 			} else if (icon.savedFrame.isNull()) {
 				icon.savedFrame = pixmap.toImage();
 			}
-			p.drawPixmapLeft(x, y, width(), pixmap);
+			Ui::DrawPixmapLeft(p, x, y, width(), pixmap);
 		}
 	} else if (icon.megagroup) {
 		const auto size = st::stickerGroupCategorySize;
