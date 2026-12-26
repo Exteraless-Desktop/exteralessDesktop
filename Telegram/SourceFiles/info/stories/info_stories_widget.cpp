@@ -307,7 +307,7 @@ void Widget::setupBottomButton(int wasBottomHeight) {
 	button->setFullRadius(true);
 	const auto saved = (_albumId.current() == Data::kStoriesAlbumIdSaved);
 	button->setText((saved
-		? tr::lng_story_add_button()
+		? tr::lng_stories_profile_add_post()
 		: tr::lng_stories_album_add_button()
 	) | rpl::map([saved](const QString &text) {
 		return Ui::Text::IconEmoji(
@@ -392,6 +392,7 @@ void Widget::setupBottomButton(int wasBottomHeight) {
 				postOrEdit();
 			}
 		} else if (type == QEvent::Wheel) {
+			QCoreApplication::sendEvent(scroll()->widget(), e.get());
 			scroll()->viewportEvent(e.get());
 		}
 	}, bottom->lifetime());
