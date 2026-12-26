@@ -433,6 +433,12 @@ void GateDerivation::run() {
 	return result;
 }
 
+[[nodiscard]] QString ForgottenPasscodeResultText() {
+	return Core::App().domain().local().hasPasscode()
+		? tr::lng_wallet_passcode_forgot_kept(tr::now)
+		: tr::lng_wallet_passcode_forgot_done(tr::now);
+}
+
 void DropForgottenPasscode(std::shared_ptr<Main::SessionShow> show) {
 	if (!show->valid()) {
 		return;
@@ -445,7 +451,7 @@ void DropForgottenPasscode(std::shared_ptr<Main::SessionShow> show) {
 			show->showToast(tr::lng_wallet_passcode_forgot_failed(tr::now));
 			return;
 		}
-		show->showToast(tr::lng_wallet_passcode_forgot_done(tr::now));
+		show->showToast(ForgottenPasscodeResultText());
 	});
 }
 

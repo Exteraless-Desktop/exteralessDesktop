@@ -474,7 +474,6 @@ struct BalancePalette {
 enum class BalanceStyle : uchar {
 	Balance,
 	Minus,
-	Plus,
 	Exact,
 };
 
@@ -13601,8 +13600,6 @@ void BalanceInk::refresh() {
 	const auto qrLeft = CardQrRect(cardWidth).x();
 	const auto sign = (_style == BalanceStyle::Minus)
 		? QString(kMinus)
-		: (_style == BalanceStyle::Plus)
-		? u"+"_q
 		: QString();
 	const auto full = exact
 		? (sign + precise.wholeString)
@@ -16582,11 +16579,8 @@ object_ptr<Ui::RpWidget> MakeTransferCard(
 		state->ink.paint(p, ComputeCardFold(rect, 0.), QRegion(rect), clip);
 	}, raw->lifetime());
 
-	const auto amount = args.netNano.value_or(-args.totalNano);
-	const auto magnitude = std::abs(amount);
-	const auto style = (amount > 0)
-		? BalanceStyle::Plus
-		: ((amount < 0) || !args.netNano)
+	const auto total = args.totalNano;
+	const auto style = (total > 0)
 		? BalanceStyle::Minus
 		: BalanceStyle::Exact;
 	FiatRateValue(
@@ -16595,10 +16589,10 @@ object_ptr<Ui::RpWidget> MakeTransferCard(
 		const auto scope = WindowPaletteScope(raw);
 		state->ink.setContent(
 			CreditsAmount(
-				magnitude / Ui::kNanosInOne,
-				magnitude % Ui::kNanosInOne,
+				total / Ui::kNanosInOne,
+				total % Ui::kNanosInOne,
 				CreditsType::Ton),
-			FormatFiat(magnitude, rate),
+			FormatFiat(total, rate),
 			style);
 		raw->update();
 	}, raw->lifetime());
