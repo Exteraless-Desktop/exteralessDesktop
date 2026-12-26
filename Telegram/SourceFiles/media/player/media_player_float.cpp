@@ -413,7 +413,7 @@ void FloatController::checkCurrent() {
 	if (const auto item = audio->session().data().message(fullId)) {
 		if (const auto media = item->media()) {
 			if (const auto document = media->document()) {
-				if (document->isVideoMessage()) {
+				if (document->isVideoMessage() && !media->ttlSeconds()) {
 					create(item);
 				}
 			}
