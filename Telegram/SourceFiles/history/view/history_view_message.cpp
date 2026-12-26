@@ -2719,7 +2719,7 @@ void Message::paintFromName(
 		}
 		if (_fromNameStatus->custom) {
 			clearCustomEmojiRepaint();
-			_fromNameStatus->custom->paint(p, {
+			const auto statusContext = Ui::Text::CustomEmoji::Context{
 				.textColor = color,
 				.now = context.now,
 				.position = QPoint(
@@ -3300,7 +3300,7 @@ void Message::paintText(
 	}
 
 	auto highlightRequest = context.computeHighlightCache();
-	text().draw(p, {
+	const auto textContext = Ui::Text::PaintContext{
 		.position = trect.topLeft(),
 		.availableWidth = std::max(textRealWidth(), trect.width()),
 		.palette = &stm->textPalette,
@@ -3319,7 +3319,11 @@ void Message::paintText(
 			: (highlightRequest ? &*highlightRequest : nullptr),
 		.useFullWidth = true,
 		.linePostprocess = linePostprocess ? &*linePostprocess : nullptr,
-	});
+		.repaintEmoji = text().hasCustomEmoji()
+			? delegate()->elementEmojiRepaint(this, p)
+			: nullptr,
+	};
+	text().draw(p, textContext);
 	if (needRippleMask && !ripplePath.isEmpty()) {
 		createLinkRippleMask(
 			ripplePath,
