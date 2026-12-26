@@ -1,156 +1,46 @@
-# AyuGram
+# Exteraless Desktop
 
-![AyuGram Logo](.github/AyuGram.png) ![AyuChan](.github/AyuChan.png)
+[English | [Русский](README-RU.md)]
 
-[ English  |   [Русский](README-RU.md) ]
+**Exteraless Desktop** — форк [AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop) (а он, в свою очередь, форк Telegram Desktop) с собственным именем, идентификатором и брендингом. Цель проекта — перенести идеи Android-клиента [exteraless](https://github.com/exteraless/exteraless) на десктоп.
 
-## Features
+Проект не связан с Telegram, AyuGram или exteraless; это независимый форк сообщества.
 
-- Full ghost mode (flexible)
-- Messages history
+## Возможности (унаследованы от AyuGram Desktop)
+
+- Полный Ghost Mode
+- История удалённых и изменённых сообщений
 - Anti-recall
-- Font customization
+- Настройка шрифтов
 - Streamer mode
-- Local Telegram Premium
-- Translator
-- Media preview & quick reaction on force click (macOS)
-- Enhanced appearance
+- Локальный Telegram Premium
+- Переводчик
+- Фильтры сообщений
+- Улучшенное оформление
 
-And many more. Check out our [Documentation](https://docs.ayugram.one/desktop/).
+Документация по возможностям AyuGram: [docs.ayugram.one](https://docs.ayugram.one/desktop/).
 
-<h3>
-  <details>
-    <summary>Preview</summary>
-    <table>
-      <tr>
-        <td><img src='.github/demos/demo1.png' width='268' alt='Preferences'></td>
-        <td><img src='.github/demos/demo2.png' width='268' alt='AyuGram Options'></td>
-        <td><img src='.github/demos/demo3.png' width='268' alt='Message Filters'></td>
-      </tr>
-      <tr>
-        <td><img src='.github/demos/demo4.png' width='268' alt='Appearance'></td>
-        <td><img src='.github/demos/demo5.png' width='268' alt='Chats'></td>
-      </tr>
-    </table>
-  </details>
-</h3>
+## Сборка
 
-## Downloads
-
-### Windows
-
-#### Official
-
-You can download prebuilt Windows binary from [Releases tab](https://github.com/AyuGram/AyuGramDesktop/releases) or from
-the [Telegram channel](https://t.me/AyuGramReleases).
-
-#### Winget
+Инструкции для Linux: [docs/building-linux.md](docs/building-linux.md). Нужны CMake 3.25+, Ninja, Qt 6, компилятор C++20 и собственные `api_id`/`api_hash` с [my.telegram.org](https://my.telegram.org/auth).
 
 ```bash
-winget install RadolynLabs.AyuGramDesktop
+cmake -S . -B out -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DTDESKTOP_API_ID=YOUR_API_ID \
+  -DTDESKTOP_API_HASH=YOUR_API_HASH \
+  -DDESKTOP_APP_USE_PACKAGED=True \
+  -DDESKTOP_APP_DISABLE_AUTOUPDATE=True
+cmake --build out --target Telegram -j"$(nproc)"
 ```
 
-#### Scoop
+## Лицензия
 
-```bash
-scoop bucket add extras
-scoop install ayugram
-```
+GPL-3.0. См. [LICENSE](LICENSE) и [LEGAL](LEGAL).
 
-#### Self-built
-
-Follow [official guide](https://github.com/AyuGram/AyuGramDesktop/blob/dev/docs/building-win.md) if you want to
-build by yourself.
-
-### macOS
-
-#### Official
-
-You can download prebuilt macOS package from [Releases tab](https://github.com/AyuGram/AyuGramDesktop/releases).
-
-#### Homebrew
-
-```bash
-brew install --cask ayugram
-```
-
-### Arch Linux
-
-#### From source (recommended)
-
-Install `ayugram-desktop` from [AUR](https://aur.archlinux.org/packages/ayugram-desktop).
-
-#### Prebuilt binaries
-
-Install `ayugram-desktop-bin` from [AUR](https://aur.archlinux.org/packages/ayugram-desktop-bin).
-
-Note: these binaries aren't officially maintained by us.
-
-### NixOS
-
-#### Flake (recommended)
-
-Install `ayugram-desktop` from [ndfined-crp/ayugram-desktop](https://github.com/ndfined-crp/ayugram-desktop)
-
-#### Nixpkgs
-
-Install `ayugram-desktop` from [nixpkgs](https://search.nixos.org/packages?channel=unstable&show=ayugram-desktop)
-
-### ALT Linux
-
-[Sisyphus](https://packages.altlinux.org/en/sisyphus/srpms/ayugram-desktop/)
-
-### Gentoo Linux
-
-See [this repository](https://codeberg.org/OverLessArtem/ayugram-ebuild-gentoo) for installation manual.
-
-### Void Linux
-See [this repository](https://codeberg.org/OverLessArtem/ayugram-template-void) for installation manual.
-
-### EPM
-
-`epm play ayugram`
-
-### Fedora
-
-From [RPM Fusion](https://admin.rpmfusion.org/pkgdb/package/free/ayugram-desktop/) repository.
-
-```bash
-dnf install ayugram-desktop
-```
-
-### Any other Linux distro
-
-Flatpak: https://github.com/0FL01/AyuGramDesktop-flatpak
-
-Or follow the [official guide](https://github.com/AyuGram/AyuGramDesktop/blob/dev/docs/building-linux.md).
-
-## Donation
-
-Enjoy using **AyuGram**? Consider sending us a tip!
-
-[Here's available methods.](https://docs.ayugram.one/donate/)
-
-## Credits
-
-### Telegram clients
+## Благодарности
 
 - [Telegram Desktop](https://github.com/telegramdesktop/tdesktop)
-- [Kotatogram](https://github.com/kotatogram/kotatogram-desktop)
-- [64Gram](https://github.com/TDesktop-x64/tdesktop)
-- [Forkgram](https://github.com/forkgram/tdesktop)
-
-### Libraries used
-
-- [JSON for Modern C++](https://github.com/nlohmann/json)
-- [SQLite](https://github.com/sqlite/sqlite)
-- [sqlite_orm](https://github.com/fnc12/sqlite_orm)
-- [androidx sources](https://github.com/androidx/androidx)
-
-### Icons
-
-- [Solar Icon Set](https://www.figma.com/community/file/1166831539721848736)
-
-### Bots
-
-- [TelegramDB](https://t.me/tgdatabase) for username lookup by ID (until closing free inline mode at 2 April 2026)
+- [AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop)
+- [exteraless](https://github.com/exteraless/exteraless)
+- [Kotatogram](https://github.com/kotatogram/kotatogram-desktop), [64Gram](https://github.com/TDesktop-x64/tdesktop), [Forkgram](https://github.com/forkgram/tdesktop)
