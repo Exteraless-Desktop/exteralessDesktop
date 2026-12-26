@@ -1058,9 +1058,10 @@ void Poll::Footer::draw(
 		_adminVotesLabel.draw(
 			p,
 			{
-				.position = QPoint(
+				.position = style::rtlpoint(
 					left + (innerWidth - labelWidth) / 2,
-					layout.textY),
+					layout.textY,
+					outerWidth - labelWidth),
 				.availableWidth = labelWidth,
 				.palette = context.textPalette,
 				.paused = context.paused,
@@ -1073,7 +1074,10 @@ void Poll::Footer::draw(
 		_adminBackVoteLabel.draw(
 			p,
 			{
-				.position = { left + (innerWidth - backw) / 2, layout.textY },
+				.position = style::rtlpoint(
+					left + (innerWidth - backw) / 2,
+					layout.textY,
+					outerWidth - backw),
 				.availableWidth = backw,
 				.palette = context.textPalette,
 				.paused = context.paused,
