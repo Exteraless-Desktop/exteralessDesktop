@@ -1,0 +1,180 @@
+name: Linux
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'changelog.txt'
+      - 'LEGAL'
+      - 'LICENSE'
+      - '.github/**'
+      - '!.github/workflows/linux.yml'
+      - 'snap/**'
+      - 'Telegram/build/**'
+      - '!Telegram/build/docker/centos_env/**'
+      - 'Telegram/Resources/uwp/**'
+      - 'Telegram/Resources/winrc/**'
+      - 'Telegram/SourceFiles/platform/win/**'
+      - 'Telegram/SourceFiles/platform/mac/**'
+      - 'Telegram/Telegram/**'
+      - 'Telegram/configure.bat'
+      - 'Telegram/Telegram.plist'
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'changelog.txt'
+      - 'LEGAL'
+      - 'LICENSE'
+      - '.github/**'
+      - '!.github/workflows/linux.yml'
+      - 'snap/**'
+      - 'Telegram/build/**'
+      - '!Telegram/build/docker/centos_env/**'
+      - 'Telegram/Resources/uwp/**'
+      - 'Telegram/Resources/winrc/**'
+      - 'Telegram/SourceFiles/platform/win/**'
+      - 'Telegram/SourceFiles/platform/mac/**'
+      - 'Telegram/Telegram/**'
+      - 'Telegram/configure.bat'
+      - 'Telegram/Telegram.plist'
+  workflow_dispatch:
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  linux:
+    name: Linux Debug (centos_env)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    env:
+      CCACHE_MAXSIZE: "4G"
+      TDESKTOP_API_ID: "611335"
+      TDESKTOP_API_HASH: "d524b414d21f4d37f08684c1df41ac9c"
+
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Free up disk space
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
+        with:
+          tool-cache: true
+
+      - name: Set up swap (8G) to avoid OOM
+        run: |
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
+      - name: Compute image tag and ccache path
+        run: |
+          IMAGE_TAG="ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')/centos_env:latest"
+          echo "IMAGE_TAG=$IMAGE_TAG" >> "$GITHUB_ENV"
+          echo "CCACHE_DIR=$RUNNER_TEMP/.tdesktop-cache" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/.tdesktop-cache"
+
+      - name: Install host ccache
+        run: |
+          curl -sSL https://github.com/ccache/ccache/releases/download/v4.13.6/ccache-4.13.6-linux-x86_64-glibc.tar.xz \
+            | sudo tar xJ -C /usr/local/bin --strip-components=1 ccache-4.13.6-linux-x86_64-glibc/ccache
+
+      - name: Pull prebuilt centos_env image
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          if ! docker pull "$IMAGE_TAG"; then
+            echo "::error::Prebuilt image $IMAGE_TAG not found yet. Run the 'Docker' workflow first to build and push it."
+            exit 1
+          fi
+
+      - name: Restore ccache
+        id: cache-tdesktop
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: linux-debug-ccache-${{ github.sha }}
+          restore-keys: |
+            linux-debug-ccache-
+
+      - name: Build Debug
+        run: |
+          ccache -z
+          docker run --rm \
+            -u "$(id -u)" \
+            -v "$PWD:/usr/src/tdesktop" \
+            -v "${{ env.CCACHE_DIR }}:/var/cache/ccache" \
+            -e CONFIG=Debug \
+            -e CMAKE_BUILD_PARALLEL_LEVEL=2 \
+            -e KEEP_GOING=1 \
+            -e CCACHE_MAXSIZE="${{ env.CCACHE_MAXSIZE }}" \
+            -e CCACHE_SLOPPINESS=pch_defines,time_macros \
+            "$IMAGE_TAG" \
+            env -u CCACHE_DISABLE /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh \
+              -D CMAKE_CONFIGURATION_TYPES=Debug \
+              -D CMAKE_C_FLAGS_DEBUG="-O0 -fpch-preprocess" \
+              -D CMAKE_CXX_FLAGS_DEBUG="-O0 -fpch-preprocess" \
+              -D CMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld -Wl,--no-keep-memory" \
+              -D CMAKE_COMPILE_WARNING_AS_ERROR=OFF \
+              -D TDESKTOP_API_ID="${{ env.TDESKTOP_API_ID }}" \
+              -D TDESKTOP_API_HASH="${{ env.TDESKTOP_API_HASH }}" \
+              -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON \
+              -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
+
+      - name: Show ccache stats
+        id: ccache-stats
+        if: always()
+        run: |
+          ccache -s || true
+          MISSES=$(ccache --print-stats 2>/dev/null | sed -n 's/^cache_miss\t//p' | head -1)
+          case "$MISSES" in (*[!0-9]*|'') MISSES=0;; esac
+          echo "misses=$MISSES" >> "$GITHUB_OUTPUT"
+
+      - name: Save ccache
+        if: always() && github.ref == 'refs/heads/main' && fromJSON(steps.ccache-stats.outputs.misses) > 50
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.cache-tdesktop.outputs.cache-primary-key }}
+
+      - name: Verify build output
+        run: |
+          filePath="out/Debug/Telegram"
+          if test -f "$filePath"; then
+            echo "Build succeeded: $(stat -c %s "$filePath") bytes"
+          else
+            echo "::error::Build output $filePath does not exist."
+            exit 1
+          fi
+
+      - name: Package artifact
+        run: |
+          cd out/Debug
+          mkdir -p artifact
+          for f in Telegram Updater TelegramWidgetHelper; do
+            if test -f "$f"; then
+              mv "$f" artifact/
+            fi
+          done
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ExteralessDesktop-Linux-Debug
+          path: out/Debug/artifact/
+          retention-days: 3
