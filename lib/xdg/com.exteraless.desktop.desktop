@@ -1,0 +1,22 @@
+[Desktop Entry]
+Name=Exteraless Desktop
+Comment=Telegram Desktop client based on AyuGram with Ghost Mode and plugins
+TryExec=ExteralessDesktop
+Exec=env DESKTOPINTEGRATION=1 ExteralessDesktop -- %U
+Icon=com.exteraless.desktop
+Terminal=false
+StartupWMClass=ExteralessDesktop
+Type=Application
+Categories=Chat;Network;InstantMessaging;Qt;
+MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;x-scheme-handler/ton;
+Keywords=tg;chat;im;messaging;messenger;sms;telegram;tdesktop;exteraless;
+Actions=quit;
+DBusActivatable=true
+SingleMainWindow=true
+X-GNOME-UsesNotifications=true
+X-GNOME-SingleWindow=true
+
+[Desktop Action quit]
+Exec=ExteralessDesktop -quit
+Name=Quit Exteraless Desktop
+Icon=application-exit
