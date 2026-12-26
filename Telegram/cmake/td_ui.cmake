@@ -42,6 +42,7 @@ set(style_files
     boxes/peer_list_section_index.style
     boxes/peers/edit_peer_members.style
     boxes/share_box.style
+    boxes/sticker_pack_creator_box.style
     boxes/stickers_box.style
     boxes/url_auth_box_content.style
     boxes/keys_legend.style
@@ -595,6 +596,8 @@ PRIVATE
     ui/controls/round_video_recorder_data.h
     ui/controls/round_video_recorder.cpp
     ui/controls/round_video_recorder.h
+    ui/controls/rhi_overlay.cpp
+    ui/controls/rhi_overlay.h
     ui/controls/send_as_button.cpp
     ui/controls/send_as_button.h
     ui/controls/send_button.cpp
