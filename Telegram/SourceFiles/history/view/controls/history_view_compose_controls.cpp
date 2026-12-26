@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "api/api_compose_with_ai.h"
 #include "api/api_forward_reply.h"
 #include "api/api_global_privacy.h"
+#include "api/api_suggest_post.h"
 #include "apiwrap.h"
 #include "base/platform/base_platform_info.h"
 #include "base/qt/qt_key_modifiers.h"
@@ -32,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "calls/group/ui/calls_group_stars_coloring.h"
 #include "calls/group/calls_group_stars_box.h"
 #include "chat_helpers/compose/compose_show.h"
+#include "chat_helpers/emoji_pack_source.h"
 #include "chat_helpers/emoji_suggestions_widget.h"
 #include "chat_helpers/field_autocomplete.h"
 #include "chat_helpers/message_field.h"
@@ -145,6 +147,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_iv.h"
 #include "styles/style_layers.h"
 
+#include <QtGui/QGuiApplication>
+#include <QtGui/QWindow>
+
 // AyuGram includes
 #include "ayu/ayu_settings.h"
 #include "ayu/features/forward/ayu_forward.h"
@@ -228,6 +233,9 @@ public:
 	void previewReady(rpl::producer<Controls::WebpageParsed> parsed);
 	void previewUnregister();
 
+	void setupReplaceHover(
+		not_null<Ui::RpWidget*> button,
+		not_null<QWidget*> parent);
 	void mediaEditManagerApply(SendMenu::Action action);
 	[[nodiscard]] bool mediaEditCoverUploading() const;
 
@@ -255,6 +263,8 @@ public:
 	[[nodiscard]] SendMenu::Details saveMenuDetails(bool hasSendText) const;
 
 	[[nodiscard]] FullReplyTo getDraftReply() const;
+	[[nodiscard]] SuggestOptions getDraftSuggest(
+		const Fn<SuggestOptions()> &currentSuggest) const;
 	[[nodiscard]] SuggestOptions suggestOptions() const;
 	[[nodiscard]] rpl::producer<> editCancelled() const {
 		return _editCancelled.events();
@@ -370,6 +380,7 @@ FieldHeader::FieldHeader(
 }
 
 void FieldHeader::setHistory(const SetHistoryArgs &args) {
+	_mediaEditManager.setViewLookup(args.lookupView);
 	_history = *args.history;
 	_topicRootId = args.topicRootId;
 	_monoforumPeerId = args.monoforumPeerId;
@@ -568,7 +579,6 @@ void FieldHeader::init() {
 				if (inPreviewRect && isEditingMessage()) {
 					_mediaEditManager.showMenu(
 						this,
-						[=] { update(); },
 						_hasSendText(),
 						_show);
 				} else if (const auto reply = displayedReplyingToMessage()) {
@@ -592,7 +602,9 @@ void FieldHeader::updateShownMessageText() {
 	const auto &quote = HistoryView::Reply::ComposePreviewQuote(reply);
 	_shownMessageText.setMarkedText(
 		st::messageTextStyle,
-		((isEditingMessage() || quote.empty())
+		((isEditingMessage()
+				|| quote.empty()
+				|| !_shownMessage->computeUnavailableReason().isEmpty())
 			? _shownMessage->inReplyText()
 			: quote),
 		Ui::DialogTextOptions(),
@@ -688,6 +700,12 @@ void FieldHeader::previewUnregister() {
 	_previewLifetime.destroy();
 }
 
+void FieldHeader::setupReplaceHover(
+		not_null<Ui::RpWidget*> button,
+		not_null<QWidget*> parent) {
+	_mediaEditManager.setupReplaceHover(button, parent, _hasSendText, _show);
+}
+
 void FieldHeader::mediaEditManagerApply(SendMenu::Action action) {
 	_mediaEditManager.apply(action, _show);
 }
@@ -752,7 +770,9 @@ void FieldHeader::paintEditOrReplyToMessage(Painter &p) {
 		return;
 	}
 
-	const auto media = _shownMessage->media();
+	const auto media = _shownMessage->computeUnavailableReason().isEmpty()
+		? _shownMessage->media()
+		: nullptr;
 	const auto poll = media ? media->poll() : nullptr;
 	const auto reply = displayedReplyingToMessage();
 	const auto pollAnswer = poll
@@ -982,6 +1002,15 @@ FullReplyTo FieldHeader::getDraftReply() const {
 		: _replyTo.current();
 }
 
+SuggestOptions FieldHeader::getDraftSuggest(
+		const Fn<SuggestOptions()> &currentSuggest) const {
+	return isEditingMessage()
+		? suggestOptions()
+		: currentSuggest
+		? currentSuggest()
+		: SuggestOptions();
+}
+
 SuggestOptions FieldHeader::suggestOptions() const {
 	return _suggestOptions
 		? _suggestOptions->values()
@@ -1104,6 +1133,7 @@ MessageToEdit FieldHeader::queryToEdit() {
 		},
 		.spoilered = _mediaEditManager.spoilered(),
 		.videoCover = _mediaEditManager.videoCover(),
+		.albumOrder = _mediaEditManager.albumOrder(),
 	};
 }
 
@@ -1303,6 +1333,7 @@ ComposeControls::ComposeControls(
 , _moderateKeyActivateCallback(
 	std::move(descriptor.moderateKeyActivateCallback))
 , _unavailableEmojiPasted(std::move(descriptor.unavailableEmojiPasted))
+, _gifCaptionRequested(std::move(descriptor.gifCaptionRequested))
 , _saveDraftTimer([=] { saveDraft(); })
 , _saveCloudDraftTimer([=] { saveCloudDraft(); }) {
 	if (_st.radius > 0) {
@@ -1470,8 +1501,17 @@ rpl::producer<> ComposeControls::botKeyboardToggleClicks() const {
 }
 
 ComposeControls::~ComposeControls() {
-	saveFieldToHistoryLocalDraft();
+	const auto binding = draftBinding();
+	if (_draftWriter.writes(binding)) {
+		saveFieldToHistoryLocalDraft();
+	}
+	const auto released = _draftWriter.ownedThread(binding);
 	unregisterDraftSources();
+	if (released) {
+		session().changes().entryUpdated(
+			released,
+			Data::EntryUpdate::Flag::DraftReleased);
+	}
 	setTabbedPanel(nullptr);
 	if (const auto menu = base::take(_attachBotsMenu)) {
 		menu->hideFast();
@@ -1484,12 +1524,16 @@ Main::Session &ComposeControls::session() const {
 }
 
 void ComposeControls::updateTopicRootId(MsgId topicRootId) {
+	const auto wrote = _draftWriter.writes(draftBinding());
 	untrackThreadFieldVisibility();
 	unregisterDraftSources();
 	_topicRootId = topicRootId;
 	_header->updateTopicRootId(_topicRootId);
 	trackThreadFieldVisibility();
 	registerDraftSource();
+	if (wrote && _draftWriter.take(draftBinding(), true)) {
+		registerDraftSource();
+	}
 	updateFieldVisibility();
 	updateSendButtonType();
 	updateFieldPlaceholder();
@@ -1533,6 +1577,7 @@ void ComposeControls::setHistory(SetHistoryArgs &&args) {
 	untrackThreadFieldVisibility();
 	unregisterDraftSources();
 	_draftHeldByRecording = Data::DraftKey::None();
+	_draftHeldWithoutField = Data::DraftKey::None();
 	_history = history;
 	_fieldDisabled = nullptr;
 	_topicRootId = args.topicRootId;
@@ -1574,7 +1619,9 @@ void ComposeControls::setHistory(SetHistoryArgs &&args) {
 			_wrap.get(),
 			peer->asChannel());
 	}
-	session().local().readDraftsWithCursors(_history);
+	if (_currentDialogsEntryState.key) {
+		session().local().readDraftsWithCursors(_history);
+	}
 	applyDraft();
 	orderControls();
 	_field->setMode(args.videoStream
@@ -2243,6 +2290,17 @@ rpl::producer<QString> ComposeControls::sendCommandRequests() const {
 	return _sendCommandRequests.events();
 }
 
+bool ComposeControls::showEphemeralScheduleError(const QString &text) const {
+	if (_mode == Mode::Scheduled
+		&& session().ephemeralMessages().hasEphemeralCommand(
+			_history->peer,
+			text)) {
+		_show->showToast(tr::lng_ephemeral_cant_schedule(tr::now));
+		return true;
+	}
+	return false;
+}
+
 rpl::producer<MessageToEdit> ComposeControls::editRequests() const {
 	auto toValue = rpl::map([=] { return _header->queryToEdit(); });
 	auto filter = rpl::filter([=] {
@@ -2437,7 +2495,8 @@ void ComposeControls::showStarted() {
 	if (_attachBotsMenu) {
 		_attachBotsMenu->hideFast();
 	}
-	_voiceRecordBar->hideFast();
+	_voiceRecordBar->dismiss();
+	_voiceRecordBar->hideFast(); // showChildren() shows an idle lock too
 	if (_autocomplete) {
 		_autocomplete->hideFast();
 	}
@@ -2465,7 +2524,8 @@ void ComposeControls::showFinished() {
 	if (_attachBotsMenu) {
 		_attachBotsMenu->hideFast();
 	}
-	_voiceRecordBar->hideFast();
+	_voiceRecordBar->dismiss();
+	_voiceRecordBar->hideFast(); // showChildren() shows an idle lock too
 	if (_autocomplete) {
 		_autocomplete->hideFast();
 	}
@@ -2513,6 +2573,10 @@ void ComposeControls::showForGrab() {
 	showFinished();
 }
 
+bool ComposeControls::hasEmojiFromPack() const {
+	return ChatHelpers::HasEmojiFromPack(_field);
+}
+
 TextWithTags ComposeControls::getTextWithAppliedMarkdown() const {
 	return _field->getTextWithAppliedMarkdown();
 }
@@ -2522,7 +2586,8 @@ void ComposeControls::clear(bool keepReply, const TextWithTags *sent) {
 		Controls::DropSentDraft(_history, draftKeyCurrent(), _field, sent);
 	}
 	// Otherwise cancelReplyMessage() will save the draft.
-	const auto saveTextDraft = keepReply || !replyingToMessage();
+	const auto saveTextDraft = (keepReply || !replyingToMessage())
+		&& _draftWriter.writes(draftBinding());
 	setFieldText(
 		{},
 		saveTextDraft ? TextUpdateEvent::SaveDraft : TextUpdateEvent());
@@ -2537,6 +2602,66 @@ void ComposeControls::clear(bool keepReply, const TextWithTags *sent) {
 
 void ComposeControls::setText(const TextWithTags &textWithTags) {
 	setFieldText(textWithTags);
+}
+
+void ComposeControls::restoreText(const TextWithTags &textWithTags) {
+	const auto length = int(textWithTags.text.size());
+	restoreFieldText(
+		textWithTags,
+		length,
+		length,
+		QString(),
+		TextUpdateEvent::SaveDraft);
+}
+
+void ComposeControls::restoreFieldText(
+		const TextWithTags &text,
+		int anchor,
+		int position,
+		const QString &insertTextOnCancel,
+		TextUpdateEvents events) {
+	const auto key = draftKeyCurrent();
+	const auto held = key && (key == _draftHeldWithoutField);
+	const auto thread = (_history
+		&& (events & TextUpdateEvent::SaveDraft)
+		&& !bypassNormalDraftHandling()
+		&& (key == Data::DraftKey::Local(_topicRootId, _monoforumPeerId)))
+		? _history->threadFor(_topicRootId, _monoforumPeerId)
+		: nullptr;
+	const auto pending = thread
+		&& session().changes().cloudDraftAwaitsField(thread);
+	const auto stored = (held || pending) ? _history->draft(key) : nullptr;
+	if (held && !stored) {
+		_draftHeldWithoutField = Data::DraftKey::None();
+	}
+	const auto reload = (stored != nullptr);
+	const auto arrived = reload
+		? stored->textWithTags
+		: pending
+		? TextWithTags()
+		: _field->getTextWithTags();
+	_textUpdateEvents = events;
+	const auto restored = RestoreFieldText(
+		_field,
+		text,
+		anchor,
+		position,
+		insertTextOnCancel,
+		arrived);
+	if (pending && !reload && !restored) {
+		_field->setTextWithTags({});
+	}
+	_textUpdateEvents = TextUpdateEvent::SaveDraft
+		| TextUpdateEvent::SendTyping;
+	if (restored && reload && (held || !localDraftHeld(key))) {
+		if (const auto draft = _history->draft(key)) {
+			draft->textWithTags = _field->getTextWithTags();
+			draft->cursor = MessageCursor(_field);
+		}
+	}
+	if (reload) {
+		applyDraft(FieldHistoryAction::NewEntry);
+	}
 }
 
 void ComposeControls::setFieldText(
@@ -2567,13 +2692,9 @@ void ComposeControls::saveFieldToHistoryLocalDraft(bool save) {
 		return;
 	}
 	const auto id = _header->getDraftReply();
-	const auto suggest = _currentSuggest
-		? _currentSuggest()
-		: SuggestOptions();
+	const auto suggest = _header->getDraftSuggest(_currentSuggest);
 	if (localDraftHeld(key)) {
 		// The field does not have this draft yet.
-	} else if (shouldShowRichDraftPreview()) {
-		_history->clearDraft(key);
 	} else if (_preview && (id || suggest.exists || !_field->empty())) {
 		_history->setDraft(
 			key,
@@ -2649,10 +2770,13 @@ bool ComposeControls::bypassNormalDraftHandling() const {
 }
 
 bool ComposeControls::localDraftHeld(Data::DraftKey key) const {
-	if (key == _draftHeldByRecording) {
+	if (key == _draftHeldByRecording || key == _draftHeldWithoutField) {
 		return true;
-	} else if (!_field->empty()
-		|| key != Data::DraftKey::Local(_topicRootId, _monoforumPeerId)) {
+	} else if (key != Data::DraftKey::Local(_topicRootId, _monoforumPeerId)) {
+		return false;
+	} else if (shouldShowRichDraftPreview()) {
+		return true;
+	} else if (!_field->empty()) {
 		return false;
 	}
 	const auto thread = _history->threadFor(_topicRootId, _monoforumPeerId);
@@ -2672,18 +2796,19 @@ void ComposeControls::clearRichDraft() {
 	if (!_history) {
 		return;
 	}
+	const auto key = draftKey(DraftType::Normal);
 	const auto reply = replyingToMessage();
+	const auto discard = Data::PrepareRichDraftDiscard(
+		_history,
+		key,
+		reply,
+		shouldShowRichDraftPreview());
 	clearFieldText();
-	if (const auto key = draftKey(DraftType::Normal)) {
+	if (key && !discard.keepLocal) {
 		if (reply.messageId) {
 			_history->setDraft(
 				key,
-				std::make_unique<Data::Draft>(
-					TextWithTags(),
-					reply,
-					SuggestOptions(),
-					MessageCursor(),
-					Data::WebPageDraft()));
+				std::make_unique<Data::Draft>(discard.cloud));
 		} else {
 			_history->clearDraft(key);
 		}
@@ -2693,16 +2818,10 @@ void ComposeControls::clearRichDraft() {
 	if (const auto thread = _history->threadFor(
 			_topicRootId,
 			_monoforumPeerId)) {
-		auto draft = Data::Draft(
-			TextWithTags(),
-			reply,
-			SuggestOptions(),
-			MessageCursor(),
-			Data::WebPageDraft());
 		if (const auto cloudDraft = _history->createCloudDraft(
 				_topicRootId,
 				_monoforumPeerId,
-				&draft)) {
+				&discard.cloud)) {
 			session().api().saveDraftToCloud(
 				not_null{ thread },
 				*cloudDraft);
@@ -2798,15 +2917,16 @@ void ComposeControls::applyComposeStash(Data::ComposeStash &&stash) {
 		}
 	} else {
 		const auto reply = stash.draft.reply;
-		_history->setDraft(
-			key,
-			std::make_unique<Data::Draft>(std::move(stash.draft)));
-		applyDraft();
-		if (!_canSendTexts.current() && reply.replying()) {
+		if (canSendTexts() || stash.hasText()) {
+			_history->setDraft(
+				key,
+				std::make_unique<Data::Draft>(std::move(stash.draft)));
+			applyDraft();
+		}
+		if (!canSendTexts() && reply.replying()) {
 			replyToMessage(reply);
 		}
 		saveDraftWithTextNow();
-		saveCloudDraft();
 	}
 	if (!stash.forward.ids.empty()) {
 		_history->setForwardDraft(
@@ -2931,10 +3051,19 @@ void ComposeControls::init() {
 	}, _wrap->lifetime());
 
 	_canSendTexts.changes(
-	) | rpl::on_next([=] {
+	) | rpl::on_next([=](bool can) {
 		updateFieldVisibility();
 		updateSendButtonType();
 		updateControlsGeometry(_wrap->size());
+		const auto key = _draftHeldWithoutField;
+		if (can && key && key == draftKeyCurrent()) {
+			Ui::PostponeCall(_wrap.get(), [=] {
+				if (key == _draftHeldWithoutField
+					&& key == draftKeyCurrent()) {
+					applyDraft(FieldHistoryAction::NewEntry);
+				}
+			});
+		}
 	}, _wrap->lifetime());
 
 	if (_botCommandStart) {
@@ -2997,6 +3126,7 @@ void ComposeControls::init() {
 		const auto history = _history;
 		const auto topicRootId = _topicRootId;
 		const auto monoforumPeerId = _monoforumPeerId;
+		const auto hasDialogsEntry = bool(_currentDialogsEntryState.key);
 		const auto reply = _header->replyingToMessage();
 		const auto suggest = SuggestOptions();
 		const auto webpage = _preview->draft();
@@ -3010,10 +3140,12 @@ void ComposeControls::init() {
 			} else {
 				cancelReplyMessage();
 			}
-			history->setForwardDraft(
-				topicRootId,
-				monoforumPeerId,
-				std::move(forward));
+			if (hasDialogsEntry) {
+				history->setForwardDraft(
+					topicRootId,
+					monoforumPeerId,
+					std::move(forward));
+			}
 			_preview->apply(webpage);
 			_field->setFocus();
 		};
@@ -3102,7 +3234,9 @@ void ComposeControls::init() {
 
 	Core::App().materializeLocalDraftsRequests(
 	) | rpl::on_next([=] {
-		saveFieldToHistoryLocalDraft(false);
+		if (_draftWriter.writes(draftBinding())) {
+			saveFieldToHistoryLocalDraft(false);
+		}
 	}, _wrap->lifetime());
 
 	Core::App().settings().sendSubmitWayValue(
@@ -3189,16 +3323,23 @@ int ComposeControls::shownStarsPerMessage() const {
 		_history ? _history->peer->starsPerMessageChecked() : 0);
 }
 
-void ComposeControls::clearListenState() {
-	_voiceRecordBar->clearListenState();
+void ComposeControls::clearListenState(
+		const base::weak_ptr<Controls::ListenWrap> &preview) {
+	_voiceRecordBar->clearListenState(preview);
+	applyDraftHeldByRecording();
+}
+
+void ComposeControls::applyDraftHeldByRecording() {
 	const auto key = draftKey(DraftType::Normal);
 	if (_history && key && (key == _draftHeldByRecording)) {
 		applyDraft();
 	}
 }
 
-void ComposeControls::discardVoiceRecognition() {
+void ComposeControls::discardVoiceRecording() {
 	_voiceRecordBar->discardRecognition();
+	_voiceRecordBar->discardPendingResults();
+	_voiceRecordBar->dismiss();
 }
 
 void ComposeControls::clearChosenStarsForMessage() {
@@ -3450,7 +3591,11 @@ void ComposeControls::initFieldAutocomplete() {
 		},
 		.setText = [=](TextWithTags text) { setText(text); },
 		.sendBotCommand = [=](QString command) {
+			if (showEphemeralScheduleError(command)) {
+				return false;
+			}
 			_sendCommandRequests.fire_copy(command);
+			return true;
 		},
 		.processShortcut = (_processShortcut
 			? Fn<void(QString)>([=](QString shortcut) {
@@ -3644,12 +3789,44 @@ void ComposeControls::fieldChanged() {
 	if (!(_textUpdateEvents & TextUpdateEvent::SaveDraft)) {
 		return;
 	}
+	const auto binding = draftBinding();
+	if (_draftWriter.take(binding, false)) {
+		registerDraftSource();
+	} else if (Controls::SavesThroughHistory(binding, _regularWindow)) {
+		// A source here would hide the text saved by another window.
+		saveFieldToHistoryLocalDraft(false);
+	} else if (Controls::NormalDraftFree(binding, _regularWindow)) {
+		using Section = Dialogs::EntryState::Section;
+		const auto section = _currentDialogsEntryState.section;
+		if ((section == Section::Replies)
+			|| (section == Section::History && !binding.topicRootId)) {
+			registerDraftSource();
+		}
+	}
 	const auto key = draftKeyCurrent();
 	if (key
 		&& (key == _draftHeldByRecording)
+		&& _hasSendText.current()
 		&& !_voiceRecordBar->isActive()) {
-		_draftHeldByRecording = Data::DraftKey::None();
-		_history->clearDraft(key);
+		// The field can't be changed while it reports its own change.
+		Ui::PostponeCall(_field.get(), [=] {
+			if (key != _draftHeldByRecording || key != draftKeyCurrent()) {
+				return;
+			}
+			_draftHeldByRecording = Data::DraftKey::None();
+			if (const auto draft = Controls::TakeHeldDraft(
+					_history,
+					key,
+					_field)) {
+				setFieldText(
+					draft->textWithTags,
+					TextUpdateEvent::SaveDraft,
+					FieldHistoryAction::NewEntry);
+				if (_preview) {
+					_preview->apply(draft->webpage, true);
+				}
+			}
+		});
 	}
 	_saveDraftText = true;
 	saveDraft(true);
@@ -3676,6 +3853,9 @@ Data::DraftKey ComposeControls::draftKey(DraftType type) const {
 	using Section = Dialogs::EntryState::Section;
 	using Key = Data::DraftKey;
 
+	if (!_currentDialogsEntryState.key) {
+		return Key::None();
+	}
 	switch (_currentDialogsEntryState.section) {
 	case Section::History:
 	case Section::Replies:
@@ -3761,13 +3941,24 @@ void ComposeControls::writeDraftCursors() {
 	}
 }
 
+Controls::DraftBinding ComposeControls::draftBinding() const {
+	return {
+		.history = _history,
+		.topicRootId = _topicRootId,
+		.monoforumPeerId = _monoforumPeerId,
+		.normal = draftKey(DraftType::Normal),
+		.current = draftKeyCurrent(),
+	};
+}
+
 void ComposeControls::unregisterDraftSources() {
 	if (!_history) {
 		return;
 	}
 	const auto normal = draftKey(DraftType::Normal);
 	const auto edit = draftKey(DraftType::Edit);
-	if (normal != Data::DraftKey::None()) {
+	if ((normal != Data::DraftKey::None())
+		&& _draftWriter.unregisters(draftBinding())) {
 		session().local().unregisterDraftSource(_history, normal);
 	}
 	if (edit != Data::DraftKey::None()) {
@@ -3776,7 +3967,8 @@ void ComposeControls::unregisterDraftSources() {
 }
 
 void ComposeControls::registerDraftSource() {
-	if (!_history || !_preview) {
+	const auto allowed = _draftWriter.registers(draftBinding());
+	if (!_history || !_preview || !allowed) {
 		return;
 	}
 	const auto key = draftKeyCurrent();
@@ -3791,11 +3983,7 @@ void ComposeControls::registerDraftSource() {
 			}
 			return Storage::MessageDraft{
 				_header->getDraftReply(),
-				(_header->suggestOptions().exists
-					? _header->suggestOptions()
-					: _currentSuggest
-					? _currentSuggest()
-					: SuggestOptions()),
+				_header->getDraftSuggest(_currentSuggest),
 				_field->getTextWithTags(),
 				_preview->draft(),
 			};
@@ -3803,6 +3991,7 @@ void ComposeControls::registerDraftSource() {
 		auto draftSource = Storage::MessageDraftSource{
 			.draft = draft,
 			.cursor = [=] { return MessageCursor(_field); },
+			.owner = &_draftWriter,
 		};
 		session().local().registerDraftSource(
 			_history,
@@ -3913,6 +4102,15 @@ void ComposeControls::writeDrafts() {
 	_saveDraftTimer.cancel();
 	if (save) {
 		if (_saveDraftText) {
+			const auto binding = draftBinding();
+			const auto draft = _history->draft(binding.current);
+			if (draft
+				&& !localDraftHeld(binding.current)
+				&& Controls::SavesThroughHistory(binding, _regularWindow)
+				&& (draft->textWithTags == _field->getTextWithTags())) {
+				// Changed in place, applyDraft() may be reading this draft.
+				draft->webpage = _preview->draft();
+			}
 			writeDraftTexts();
 		}
 		writeDraftCursors();
@@ -3929,6 +4127,12 @@ void ComposeControls::applyCloudDraft() {
 		|| isEditingMessage()
 		|| bypassNormalDraftHandling()) {
 		return;
+	}
+	if (_preview && _preview->draft().manual) {
+		const auto draft = _history->draft(draftKey(DraftType::Normal));
+		if (draft && !draft->webpage.manual && !draft->webpage.removed) {
+			_preview->dropManual();
+		}
 	}
 	applyDraft(Ui::InputField::HistoryAction::NewEntry);
 }
@@ -3948,10 +4152,31 @@ void ComposeControls::applyLocalDraftAddition(
 	applyDraft(Ui::InputField::HistoryAction::NewEntry);
 }
 
+bool ComposeControls::applyReleasedDraft(not_null<Dialogs::Entry*> entry) {
+	if (!_draftWriter.loadsReleased(draftBinding(), entry)
+		|| bypassNormalDraftHandling()) {
+		return false;
+	}
+	applyDraft(Ui::InputField::HistoryAction::NewEntry);
+	return true;
+}
+
+bool ComposeControls::applySentRichDraft() {
+	if (_richDraftPreview->isHidden() || shouldShowRichDraftPreview()) {
+		return false;
+	}
+	const auto kept = _history->draft(draftKey(DraftType::Normal));
+	if (_field->empty() && kept && !kept->textWithTags.text.isEmpty()) {
+		applyDraft(Ui::InputField::HistoryAction::NewEntry);
+	}
+	return true;
+}
+
 void ComposeControls::applyDraft(FieldHistoryAction fieldHistoryAction) {
 	Expects(_history != nullptr);
 	if (bypassNormalDraftHandling()) {
 		_draftHeldByRecording = Data::DraftKey::None();
+		_draftHeldWithoutField = Data::DraftKey::None();
 		clearFieldText(0, fieldHistoryAction);
 		if (_preview) {
 			_preview->apply({ .removed = true });
@@ -3959,21 +4184,27 @@ void ComposeControls::applyDraft(FieldHistoryAction fieldHistoryAction) {
 		updateFieldVisibility();
 		return;
 	}
-	if (_voiceRecordBar->isActive()) {
-		const auto key = draftKey(DraftType::Normal);
-		_draftHeldByRecording = _history->draft(key)
-			? key
-			: Data::DraftKey::None();
-		return;
-	}
-
+	const auto key = draftKey(DraftType::Normal);
+	const auto localDraft = _history->draft(key);
 	const auto editDraft = _history->draft(draftKey(DraftType::Edit));
 	const auto richDraft = (!editDraft && shouldShowRichDraftPreview())
 		? cloudDraft()
 		: nullptr;
-	const auto draft = editDraft
-		? editDraft
-		: _history->draft(draftKey(DraftType::Normal));
+	const auto refused = !canSendTexts() && !editDraft && !richDraft;
+	const auto held = _draftHeldWithoutField;
+	if (!editDraft) {
+		_draftHeldWithoutField = (refused && localDraft)
+			? key
+			: Data::DraftKey::None();
+	}
+	if (_draftHeldWithoutField && _draftHeldWithoutField != held) {
+		_replyAtFieldHold = _header->replyingToMessage();
+	}
+	if (_voiceRecordBar->isActive()) {
+		_draftHeldByRecording = localDraft ? key : Data::DraftKey::None();
+		return;
+	}
+	const auto draft = editDraft ? editDraft : localDraft;
 	const auto editingId = (draft && draft == editDraft)
 		? draft->reply.messageId
 		: FullMsgId();
@@ -3995,7 +4226,7 @@ void ComposeControls::applyDraft(FieldHistoryAction fieldHistoryAction) {
 	});
 
 	const auto hadFocus = Ui::InFocusChain(_field);
-	if (!_canSendTexts.current() && !editDraft && !richDraft) {
+	if (refused) {
 		clearFieldText(0, fieldHistoryAction);
 		_header->editMessage({}, {});
 		if (_preview) {
@@ -4038,6 +4269,9 @@ void ComposeControls::applyDraft(FieldHistoryAction fieldHistoryAction) {
 		_canReplaceMedia = _canAddMedia = false;
 		_photoEditMedia = nullptr;
 		updateFieldVisibility();
+		if (_draftWriter.take(draftBinding(), true)) {
+			registerDraftSource();
+		}
 		return;
 	}
 
@@ -4053,7 +4287,7 @@ void ComposeControls::applyDraft(FieldHistoryAction fieldHistoryAction) {
 	}
 
 	if (draft == editDraft) {
-		const auto resolve = [=] {
+		const auto resolve = [=](SuggestOptions suggest) {
 			if (const auto item = _history->owner().message(editingId)) {
 				const auto richPage = item->richPage();
 				const auto media = item->media();
@@ -4081,9 +4315,14 @@ void ComposeControls::applyDraft(FieldHistoryAction fieldHistoryAction) {
 				}
 				const auto canEditVideo = _regularWindow
 					&& FindEditableMessageVideo(item);
+				if (!suggest
+					&& (item->computeSuggestionActions()
+						== SuggestionActions::AcceptAndDecline)) {
+					suggest = Api::SuggestOptionsFromItem(item);
+				}
 				_header->editMessage(
 					editingId,
-					editingSuggest,
+					suggest,
 					_photoEditMedia || canEditVideo);
 				if (_preview) {
 					_preview->setDisabled(media && !media->webpage());
@@ -4092,13 +4331,13 @@ void ComposeControls::applyDraft(FieldHistoryAction fieldHistoryAction) {
 			}
 			_canReplaceMedia = _canAddMedia = false;
 			_photoEditMedia = nullptr;
-			_header->editMessage(editingId, SuggestOptions(), false);
+			_header->editMessage(editingId, suggest, false);
 			return false;
 		};
-		if (!resolve()) {
+		if (!resolve(editingSuggest)) {
 			const auto callback = crl::guard(_header.get(), [=] {
 				if (_header->editMsgId() == editingId
-					&& resolve()
+					&& resolve(_header->suggestOptions())
 					&& updateReplaceMediaButton()) {
 					updateControlsVisibility();
 					updateControlsGeometry(_wrap->size());
@@ -4113,10 +4352,17 @@ void ComposeControls::applyDraft(FieldHistoryAction fieldHistoryAction) {
 	} else {
 		_canReplaceMedia = _canAddMedia = false;
 		_photoEditMedia = nullptr;
-		_header->replyToMessage(draft->reply);
+		if (held != key
+			|| !_header->replyingToMessage().replying()
+			|| _header->replyingToMessage() == _replyAtFieldHold) {
+			_header->replyToMessage(draft->reply);
+		}
 		_header->editMessage({}, {});
 		if (_preview) {
 			_preview->setDisabled(false);
+		}
+		if (_draftWriter.take(draftBinding(), true)) {
+			registerDraftSource();
 		}
 	}
 	updateFieldVisibility();
@@ -4185,9 +4431,12 @@ void ComposeControls::initTabbedSelector() {
 					_unavailableEmojiPasted(data.document);
 				}
 			} else {
-				Data::InsertCustomEmoji(_field, data.document);
+				ChatHelpers::InsertEmojiFromPicker(_field, data);
 			}
 		} else if (data.needsCaption && _history) {
+			if (_gifCaptionRequested) {
+				_gifCaptionRequested();
+			}
 			const auto document = data.document;
 			const auto from = data.messageSendingFrom;
 			Ui::SendGifWithCaption(
@@ -4637,8 +4886,12 @@ void ComposeControls::initVoiceRecordBar() {
 		updateExpandButtonVisibility();
 	}, _recordingStateLifetime);
 
-	_voiceRecordBar->setStartRecordingFilter([=] {
+	_voiceRecordBar->setRecordingCallbacks([=] {
 		return _history ? _history->peer.get() : nullptr;
+	}, [=] {
+		return _sendActionFactory
+			? _sendActionFactory().replyTo.messageId
+			: FullMsgId();
 	}, [=] {
 		return _showSlowmodeError && _showSlowmodeError();
 	});
@@ -4731,14 +4984,28 @@ void ComposeControls::initVoiceRecordBar() {
 		return Ui::AppInFocus();
 	}) | rpl::on_next([=](not_null<Shortcuts::Request*> request) {
 		using Command = Shortcuts::Command;
-		if (_history
+		const auto canRecord = _history
+			&& _wrap->isVisible()
 			&& showRecordButton()
-			&& Data::CanSendAnything(_history->peer, !_topicRootId)) {
-			const auto isVoice = request->check(Command::RecordVoice, 1);
+			&& Data::CanSendAnything(_history->peer, !_topicRootId);
+		const auto coversChat = (_currentDialogsEntryState.section
+				== Dialogs::EntryState::Section::ShortcutMessages)
+			&& _regularWindow->isLayerShown();
+		const auto handle = _wrap->window()->windowHandle();
+		const auto focused = QGuiApplication::focusWindow();
+		const auto inFront = handle
+			&& focused
+			&& ((handle == focused)
+				|| handle->isAncestorOf(focused, QWindow::ExcludeTransients));
+		if (inFront && (canRecord || coversChat)) {
+			const auto priority = coversChat ? 2 : 1;
+			const auto isVoice = request->check(
+				Command::RecordVoice,
+				priority);
 			const auto isRound = !isVoice
-				&& request->check(Command::RecordRound, 1);
+				&& request->check(Command::RecordRound, priority);
 			(isVoice || isRound) && request->handle([=] {
-				if (_voiceRecordBar) {
+				if (canRecord && _voiceRecordBar) {
 					_voiceRecordBar->startRecordingAndLock(isRound);
 					return true;
 				}
@@ -4806,9 +5073,7 @@ void ComposeControls::initSendAsFileButton() {
 		if (_sendAsFileTooltipManager) {
 			_sendAsFileTooltipManager->hideAndRemember();
 		}
-		const auto text = _field->getTextWithTags();
-		auto restore = restoreTextCallback(QString());
-		fireSendTextAsFile(text.text, std::move(restore));
+		fireSendTextAsFile(_field->getTextWithTags().text);
 	});
 
 	_sendAsFileTooltipManager = std::make_unique<Controls::AiTooltipManager>(
@@ -4889,7 +5154,11 @@ void ComposeControls::showRichEditor() {
 				.returnText = crl::guard(
 					_wrap.get(),
 					[=](TextWithTags text) {
-						setText(text);
+						if (isEditingMessage()) {
+							return false;
+						}
+						restoreText(text);
+						return true;
 					}),
 			});
 		return;
@@ -4923,10 +5192,12 @@ void ComposeControls::showRichEditor() {
 				.returnText = crl::guard(
 					_wrap.get(),
 					[=](TextWithTags text) {
-						if (isShortcutComposeEligible()
-							&& _shortcutId == expectedShortcutId) {
-							setText(text);
+						if (!isShortcutComposeEligible()
+							|| _shortcutId != expectedShortcutId) {
+							return false;
 						}
+						restoreText(text);
+						return true;
 					}),
 			});
 		return;
@@ -4952,9 +5223,11 @@ void ComposeControls::showRichEditor() {
 				.returnText = crl::guard(
 					_wrap.get(),
 					[=](TextWithTags text) {
-						if (isWelcomeComposeEligible()) {
-							setText(text);
+						if (!isWelcomeComposeEligible()) {
+							return false;
 						}
+						restoreText(text);
+						return true;
 					}),
 				.welcomeTemplates = true,
 			});
@@ -4978,8 +5251,15 @@ void ComposeControls::showRichEditor() {
 }
 
 void ComposeControls::setSendAsFileConfirmed(
-		Fn<void(std::shared_ptr<Ui::PreparedBundle>, Api::SendOptions)> confirmed) {
+		Fn<void(std::shared_ptr<Ui::PreparedBundle>, Api::SendOptions)> confirmed,
+		Fn<void(not_null<SendFilesBox*>, Fn<void()>)> setupBox) {
 	_sendAsFileConfirmed = std::move(confirmed);
+	_sendAsFileSetupBox = std::move(setupBox);
+}
+
+void ComposeControls::setSendAsFileReplyTo(
+		Fn<SendFilesComposerReply()> replyTo) {
+	_sendAsFileReplyTo = std::move(replyTo);
 }
 
 void ComposeControls::closeSendAsFileBox(bool restoreText) {
@@ -4993,10 +5273,13 @@ void ComposeControls::closeSendAsFileBox(bool restoreText) {
 
 void ComposeControls::fireSendTextAsFile(
 		const QString &fileText,
-		Fn<void()> restoreText) {
+		bool fromPaste) {
 	if (!_sendAsFileConfirmed || !_history) {
 		return;
 	}
+	const auto original = _field->getTextWithTags();
+	auto list = Ui::PrepareTextAsFile(fileText);
+	const auto cancelled = restoreTextCallback(QString());
 	const auto peer = _history->peer;
 	const auto sendType = (_mode == Mode::Scheduled)
 		? (CanScheduleUntilOnline(peer)
@@ -5015,7 +5298,7 @@ void ComposeControls::fireSendTextAsFile(
 	};
 	auto box = Box<SendFilesBox>(SendFilesBoxDescriptor{
 		.show = _show,
-		.list = Ui::PrepareTextAsFile(fileText),
+		.list = std::move(list),
 		.caption = TextWithTags{},
 		.toPeer = peer,
 		.limits = DefaultLimitsForPeer(peer),
@@ -5024,10 +5307,18 @@ void ComposeControls::fireSendTextAsFile(
 		.sendMenuDetails = _sendMenuDetails,
 		.stOverride = &_st,
 		.confirmed = std::move(confirmed),
-		.cancelled = std::move(restoreText),
+		.cancelled = cancelled,
 		.replyTo = replyingToMessage(),
 	});
+	box->setComposerReplyTo(_sendAsFileReplyTo);
+	box->takeTextWithTagsRequests(
+	) | rpl::on_next(crl::guard(_field, [=](TextWithTags &&caption) {
+		restoreText(JoinDraftTexts(original, caption));
+	}), box->lifetime());
 	_sendAsFileBox = box.data();
+	if (_sendAsFileSetupBox) {
+		_sendAsFileSetupBox(box.data(), fromPaste ? cancelled : nullptr);
+	}
 	_show->show(std::move(box));
 }
 
@@ -5041,8 +5332,7 @@ bool ComposeControls::checkLargeTextPaste(
 	if (action == Ui::InputField::MimeAction::Check) {
 		return true;
 	}
-	auto restore = restoreTextCallback(QString());
-	fireSendTextAsFile(result.resultingText, std::move(restore));
+	fireSendTextAsFile(result.resultingText, true);
 	return true;
 }
 
@@ -5052,6 +5342,9 @@ void ComposeControls::updateWrappingVisibility() {
 	using Type = HistoryView::Controls::WriteRestrictionType;
 	const auto hidden = _hidden.current()
 		|| (restriction.type == Type::Hidden);
+	if (restricted) {
+		_voiceRecordBar->dismiss();
+	}
 	if (_writeRestricted) {
 		_writeRestricted->setVisible(!hidden && restricted);
 	}
@@ -5146,6 +5439,7 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
 bool ComposeControls::canReplyToForward() const {
 	return _replyToForwardRequests.has_consumers()
 		&& _history
+		&& !_history->peer->isBroadcast()
 		&& !shownRichMessage()
 		&& !showStopButton()
 		&& !_voiceRecordBar->isListenState()
@@ -5633,6 +5927,12 @@ void ComposeControls::showAiComposeBox() {
 			setupSendMenu(button, sendCallback);
 		});
 	}
+	const auto chatStylePeer = (_history
+		&& _regularWindow
+		&& (_mode == Mode::Normal)
+		&& draftKey(DraftType::Normal).isLocal())
+		? _history->peer.get()
+		: nullptr;
 	Controls::ShowComposeAiBox(_show, {
 		.session = _session,
 		.text = text,
@@ -5646,6 +5946,7 @@ void ComposeControls::showAiComposeBox() {
 		}),
 		.send = std::move(send),
 		.setupMenu = std::move(setupMenu),
+		.chatStylePeer = chatStylePeer,
 	});
 }
 
@@ -5802,7 +6103,10 @@ bool ComposeControls::refreshBotMenuButton() {
 	}
 	const auto textSmall = fieldCharacterCount() > kSmallMenuAfter;
 	const auto textChanged = _botMenu
-		&& _botMenu->refresh(bot->botInfo->botMenuButtonText, textSmall);
+		&& _botMenu->refresh(
+			bot->botInfo->botMenuButtonText,
+			textSmall,
+			_field->document());
 	return buttonChanged || textChanged;
 }
 
@@ -6143,7 +6447,7 @@ void ComposeControls::editMessage(
 		}
 	}
 
-	if (!isEditingMessage()) {
+	if (!isEditingMessage() && _draftWriter.writes(draftBinding())) {
 		saveFieldToHistoryLocalDraft();
 	}
 	const auto length = uint16(editData.text.size());
@@ -6154,6 +6458,7 @@ void ComposeControls::editMessage(
 		Ui::kQFixedMax
 	};
 	const auto key = draftKey(DraftType::Edit);
+	const auto previewDraft = Data::WebPageDraft::FromItem(item);
 	_history->setDraft(
 		key,
 		std::make_unique<Data::Draft>(
@@ -6165,8 +6470,14 @@ void ComposeControls::editMessage(
 			},
 			SuggestOptions(),
 			cursor,
-			Data::WebPageDraft::FromItem(item)));
+			previewDraft));
 	applyDraft();
+	if (_preview
+		&& _preview->draft().manual
+		&& !previewDraft.manual
+		&& !previewDraft.removed) {
+		_preview->replaceManual(previewDraft);
+	}
 	if (updateReplaceMediaButton()) {
 		updateControlsVisibility();
 		updateControlsGeometry(_wrap->size());
@@ -6193,6 +6504,9 @@ bool ComposeControls::updateReplaceMediaButton() {
 	_replaceMedia->setAccessibleName(_canReplaceMedia
 		? tr::lng_attach_replace(tr::now)
 		: tr::lng_attach(tr::now));
+	if (_canReplaceMedia) {
+		_header->setupReplaceHover(_replaceMedia.get(), _panelsParent);
+	}
 	const auto hideDuration = st::historyReplaceMedia.ripple.hideDuration;
 	_replaceMedia->setClickedCallback([=] {
 		base::call_delayed(hideDuration, _wrap.get(), [=] {
@@ -6218,6 +6532,7 @@ void ComposeControls::cancelEditMessage() {
 	Expects(_history != nullptr);
 	Expects(draftKeyCurrent() != Data::DraftKey::None());
 
+	const auto wasEditing = isEditingMessage();
 	_canReplaceMedia = _canAddMedia = false;
 	_photoEditMedia = nullptr;
 	updateReplaceMediaButton();
@@ -6226,6 +6541,12 @@ void ComposeControls::cancelEditMessage() {
 		_preview->setDisabled(false);
 	}
 	_history->clearDraft(draftKey(DraftType::Edit));
+	if (wasEditing && _preview && _preview->draft().manual) {
+		const auto draft = _history->draft(draftKey(DraftType::Normal));
+		if (draft && !draft->webpage.manual && !draft->webpage.removed) {
+			_preview->dropManual();
+		}
+	}
 	applyDraft();
 	saveDraftWithTextNow();
 	updateControlsVisibility();
@@ -6303,7 +6624,7 @@ void ComposeControls::cancelReplyMessage() {
 	if (_history) {
 		const auto key = draftKey(DraftType::Normal);
 		if (const auto localDraft = _history->draft(key)) {
-			if (localDraft->reply.messageId) {
+			if (localDraft->reply.messageId && key != _draftHeldWithoutField) {
 				if (localDraft->textWithTags.text.isEmpty()) {
 					_history->clearDraft(key);
 				} else {
@@ -6332,9 +6653,11 @@ void ComposeControls::updateForwarding() {
 	const auto thread = (_history && (_topicRootId || _monoforumPeerId))
 		? _history->threadFor(_topicRootId, _monoforumPeerId)
 		: (Data::Thread*)_history;
-	_header->updateForwarding(thread, thread
-		? _history->resolveForwardDraft(_topicRootId, _monoforumPeerId)
-		: Data::ResolvedForwardDraft());
+	_header->updateForwarding(
+		thread,
+		(thread && _currentDialogsEntryState.key)
+			? _history->resolveForwardDraft(_topicRootId, _monoforumPeerId)
+			: Data::ResolvedForwardDraft());
 	updateSendButtonType();
 }
 
@@ -6503,7 +6826,7 @@ void ComposeControls::initForwardProcess() {
 }
 
 Data::WebPageDraft ComposeControls::webPageDraft() const {
-	return _preview ? _preview->draft() : Data::WebPageDraft();
+	return _preview ? _preview->draftForSend() : Data::WebPageDraft();
 }
 
 rpl::producer<FullReplyTo> ComposeControls::jumpToItemRequests() const {
@@ -6514,6 +6837,10 @@ rpl::producer<FullReplyTo> ComposeControls::jumpToItemRequests() const {
 
 bool ComposeControls::isEditingMessage() const {
 	return _header->isEditingMessage();
+}
+
+FullMsgId ComposeControls::editMsgId() const {
+	return _header->editMsgId();
 }
 
 rpl::producer<FullMsgId> ComposeControls::editMsgIdValue() const {
@@ -6589,6 +6916,10 @@ rpl::producer<> ComposeControls::likeToggled() const {
 
 bool ComposeControls::isRecording() const {
 	return _voiceRecordBar->isRecording();
+}
+
+bool ComposeControls::isRecordingActive() const {
+	return _voiceRecordBar->isActive();
 }
 
 bool ComposeControls::isRecordingPressed() const {
@@ -6765,25 +7096,28 @@ void ComposeControls::applyInlineBotQuery(
 }
 
 Fn<void()> ComposeControls::restoreTextCallback(
-		const QString &insertTextOnCancel) const {
+		const QString &insertTextOnCancel) {
 	const auto cursor = _field->textCursor();
 	const auto position = cursor.position();
 	const auto anchor = cursor.anchor();
 	const auto text = getTextWithAppliedMarkdown();
 
-	_field->setTextWithTags({});
+	if (_draftWriter.writes(draftBinding())) {
+		_field->setTextWithTags({});
+	} else {
+		clearFieldText(0, FieldHistoryAction::NewEntry);
+	}
 
 	return crl::guard(_field, [=] {
-		_field->setTextWithTags(text);
-		auto cursor = _field->textCursor();
-		cursor.setPosition(anchor);
-		if (position != anchor) {
-			cursor.setPosition(position, QTextCursor::KeepAnchor);
-		}
-		_field->setTextCursor(cursor);
-		if (Ui::InsertTextOnImageCancel(insertTextOnCancel)) {
-			_field->textCursor().insertText(insertTextOnCancel);
-		}
+		using Event = TextUpdateEvent;
+		restoreFieldText(
+			text,
+			anchor,
+			position,
+			insertTextOnCancel,
+			(_draftWriter.writes(draftBinding())
+				? (Event::SaveDraft | Event::SendTyping)
+				: TextUpdateEvents(Event::SendTyping)));
 	});
 }
 
