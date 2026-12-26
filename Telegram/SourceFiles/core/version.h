@@ -18,10 +18,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #endif // TDESKTOP_ALLOW_CLOSED_ALPHA
 
 // used in Updater.cpp and Setup.iss for Windows
-constexpr auto AppId = "{53F49750-6209-4FBF-9CA8-7A333C87D666}"_cs;
-constexpr auto AppNameOld = "AyuGram for Windows"_cs;
-constexpr auto AppName = "AyuGram Desktop"_cs;
-constexpr auto AppFile = "AyuGram"_cs;
+constexpr auto AppId = "{760BBA93-609D-4548-B627-5A4A8ABF4E10}"_cs;
+constexpr auto AppNameOld = "Exteraless Desktop"_cs;
+constexpr auto AppName = "Exteraless Desktop"_cs;
+constexpr auto AppFile = "ExteralessDesktop"_cs;
 constexpr auto AppVersion = 7005001;
 constexpr auto AppVersionStr = "7.5.1";
 constexpr auto AppBetaVersion = false;
