@@ -682,6 +682,8 @@ ListWidget::ListWidget(
 		}, lifetime());
 	}
 
+	Dialogs::Ui::SubscribeToVideoUserpicsPowerSaving(this, &_videoUserpics);
+
 	_session->data().viewRepaintRequest(
 	) | rpl::on_next([this](Data::RequestViewRepaint data) {
 		if (data.view->delegate() == this) {
