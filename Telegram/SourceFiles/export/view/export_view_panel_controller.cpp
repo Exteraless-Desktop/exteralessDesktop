@@ -395,6 +395,7 @@ rpl::producer<> PanelController::stopRequests() const {
 void PanelController::fillParams(const PasswordCheckState &state) {
 	const auto wasSinglePeer = _settings->onlySinglePeer();
 	_settings->singlePeer = state.singlePeer;
+	_settings->singleTopicRootId = state.singleTopicRootId;
 	if (wasSinglePeer != _settings->onlySinglePeer()) {
 		_settings->singlePeerFrom = _settings->singlePeerTill = 0;
 	}

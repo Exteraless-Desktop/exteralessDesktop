@@ -1106,13 +1106,13 @@ void Filler::addDirectMessages() {
 }
 
 void Filler::addExportChat() {
-	if (!_peer->canExportChatHistory()) {
+	if (!_peer->canExportChatHistory(_topic)) {
 		return;
 	}
 	const auto peer = _peer;
 	const auto navigation = _controller;
-	if (const auto topic = _thread->asTopic()) {
-		const auto topicRootId = topic->rootId();
+	if (_topic) {
+		const auto topicRootId = _topic->rootId();
 		_addAction(
 			tr::lng_profile_export_topic(tr::now),
 			[=] { PeerMenuExportTopic(navigation, peer, topicRootId); },
@@ -1917,6 +1917,7 @@ void Filler::fillChatsListActions() {
 	addNewMembers();
 	addBoostChat();
 	addVideoChat();
+	addExportChat();
 	_addAction(PeerMenuCallback::Args{ .isSeparator = true });
 	addReport();
 	if (_peer->asChannel()->amIn()) {
@@ -2079,6 +2080,9 @@ void Filler::fillRepliesActions() {
 	addBoostChat();
 	addCreatePoll();
 	addCreateTodoList();
+	if (_topic) {
+		addExportChat();
+	}
 	addToggleTopicClosed();
 	addDeleteTopic();
 }
@@ -2289,11 +2293,18 @@ void PeerMenuExportTopic(
 		not_null<Window::SessionNavigation*> navigation,
 		not_null<PeerData*> peer,
 		MsgId topicRootId) {
-	base::call_delayed(st::defaultPopupMenu.showDuration, [=] {
-		const auto topic = peer->forumTopicFor(topicRootId);
-		const auto topicTitle = topic ? topic->title() : QString();
-		Core::App().exportManager().startTopic(peer, topicRootId, topicTitle);
-	});
+	base::call_delayed(
+		st::defaultPopupMenu.showDuration,
+		crl::guard(navigation, [=] {
+			const auto topic = peer->forumTopicFor(topicRootId);
+			if (!topic || !peer->canExportChatHistory(topic)) {
+				return;
+			}
+			Core::App().exportManager().startTopic(
+				peer,
+				topicRootId,
+				topic->title());
+		}));
 }
 
 void PeerMenuDeleteContact(
