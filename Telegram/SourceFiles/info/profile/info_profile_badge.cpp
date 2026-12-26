@@ -230,7 +230,7 @@ void Badge::setContent(Content content) {
 			icon->height());
 		_view->paintRequest(
 		) | rpl::on_next([=, check = _view.data()] {
-			auto p = Painter(check);
+			auto p = QPainter(check);
 			if (_overrideSt) {
 				icon->paint(
 					p,

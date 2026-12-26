@@ -418,7 +418,8 @@ void NotificationsCount::paintEvent(QPaintEvent *e) {
 		const auto count = _oldCount;
 		for (auto i = 0; i != kMaxNotificationsCount; ++i) {
 			p.setOpacity(_sampleOpacities[i].value((i < count) ? 1. : 0.));
-			p.drawPixmapLeft(
+			Ui::DrawPixmapLeft(
+				p,
 				sampleLeft,
 				sampleTop,
 				width(),
@@ -429,7 +430,8 @@ void NotificationsCount::paintEvent(QPaintEvent *e) {
 		p.setOpacity(1.);
 	} else {
 		p.setOpacity(st::notificationSampleOpacity);
-		p.drawPixmapLeft(
+		Ui::DrawPixmapLeft(
+			p,
 			sampleLeft,
 			sampleTop,
 			width(),

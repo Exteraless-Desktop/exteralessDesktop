@@ -551,7 +551,7 @@ int PeerBadge::drawPremiumStar(QPainter &p, const Descriptor &descriptor) {
 	return iconw;
 }
 
-int PeerBadge::drawExteraOfficial(Painter &p, const Descriptor &descriptor) {
+int PeerBadge::drawExteraOfficial(QPainter &p, const Descriptor &descriptor) {
 	const auto iconw = descriptor.exteraOfficial->width();
 	const auto rectForName = descriptor.rectForName;
 	const auto nameWidth = descriptor.nameWidth;
@@ -563,7 +563,7 @@ int PeerBadge::drawExteraOfficial(Painter &p, const Descriptor &descriptor) {
 	return iconw;
 }
 
-int PeerBadge::drawExteraSupporter(Painter &p, const Descriptor &descriptor) {
+int PeerBadge::drawExteraSupporter(QPainter &p, const Descriptor &descriptor) {
 	const auto iconw = descriptor.exteraSupporter->width();
 	const auto rectForName = descriptor.rectForName;
 	const auto nameWidth = descriptor.nameWidth;
