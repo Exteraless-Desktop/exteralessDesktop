@@ -562,7 +562,7 @@ const QString &readAutoupdatePrefixRaw() {
 			return AutoupdatePrefix(value);
 		}
 	}
-	return AutoupdatePrefix("https://update.ayugram.one/");
+	return AutoupdatePrefix("https://github.com/poluprovodnik228/ExteralessDesktop/releases/latest/download/");
 }
 
 void writeAutoupdatePrefix(const QString &prefix) {
@@ -571,7 +571,7 @@ void writeAutoupdatePrefix(const QString &prefix) {
 	}
 
 	const auto current = readAutoupdatePrefixRaw();
-	const auto fixedPrefix = u"https://update.ayugram.one/"_q;
+	const auto fixedPrefix = u"https://github.com/poluprovodnik228/ExteralessDesktop/releases/latest/download/"_q;
 	if (current != fixedPrefix) {
 		AutoupdatePrefix(fixedPrefix);
 		QFile f(autoupdatePrefixFile());
