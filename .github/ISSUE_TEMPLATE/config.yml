@@ -6,6 +6,6 @@ contact_links:
   - name: Issue of other client
     url: https://bugs.telegram.org
     about: Any bug report or feature request not about Telegram Desktop.
-  - name: Question
-    url: https://t.me/ayugramchat
-    about: Ask a question.
+  - name: Exteraless Desktop issues
+    url: https://github.com/poluprovodnik228/ExteralessDesktop/issues
+    about: Ask a question or report a bug.
