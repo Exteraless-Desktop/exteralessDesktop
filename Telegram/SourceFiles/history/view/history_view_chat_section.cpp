@@ -1123,6 +1123,7 @@ ChatWidget::~ChatWidget() {
 	}
 	_composeControls->closeSendAsFileBox();
 	cancelNewsReconcile();
+	_composeControls->cancelSendWithAiStyle();
 	if (_inner) {
 		_inner->setAboutView(nullptr);
 	}
@@ -2603,6 +2604,17 @@ void ChatWidget::send(Api::SendOptions options) {
 	}
 
 	options.fromStickerSet = _composeControls->hasEmojiFromPack();
+	const auto intercepted = _composeControls->interceptSendWithAiStyle(
+		options,
+		[=] { return showScheduleSendError(); },
+		[=](TextWithTags result, Api::SendOptions chosen) {
+			if (!monoforumReplyMissing()) {
+				sendTextWithTags(std::move(result), true, chosen, nullptr);
+			}
+		});
+	if (intercepted) {
+		return;
+	}
 	sendTextWithTags(
 		_composeControls->getTextWithAppliedMarkdown(),
 		true,
@@ -2651,7 +2663,11 @@ void ChatWidget::supportShareContact(Support::Contact contact) {
 			.sendAs = prepareSendAction({}).options.sendAs,
 		};
 		auto action = Api::SendAction(_history);
-		send(options);
+		sendTextWithTags(
+			_composeControls->getTextWithAppliedMarkdown(),
+			true,
+			options,
+			nullptr);
 		options.handleSupportSwitch = Support::HandleSwitch(modifiers);
 		action.options = options;
 		session().api().shareContact(

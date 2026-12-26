@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_menu_icons.h"
+#include "styles/style_settings.h"
 #include "styles/style_window.h"
 
 #include <QtWidgets/QApplication>
@@ -796,7 +797,8 @@ FillMenuResult FillSendMenu(
 		&& (details.photoQuality == PhotoQualityState::None)
 		&& (details.cover == CoverState::None)
 		&& !details.price.has_value();
-	if (empty || !action) {
+	const auto aiCompose = details.aiCompose;
+	if ((empty && aiCompose == AiComposeState::None) || !action) {
 		return FillMenuResult::Skipped;
 	} else if (type == Type::EditCommentPrice) {
 		return FillEditCommentPriceMenu(
@@ -811,6 +813,17 @@ FillMenuResult FillSendMenu(
 		? *iconsOverride
 		: st::defaultComposeIcons;
 
+	if (aiCompose != AiComposeState::None) {
+		menu->addAction(
+			((aiCompose == AiComposeState::AutoRewrite)
+				? tr::lng_ai_compose_auto_rewrite_turn_off(tr::now)
+				: tr::lng_ai_compose_rewrite_with_ai(tr::now)),
+			[=] { action({ .type = ActionType::AiCompose }, details); },
+			&st::settingsIconChatAutomation);
+		if (!empty) {
+			menu->addSeparator(&st::expandedMenuSeparator);
+		}
+	}
 	if (sending && type != Type::Reminder) {
 		const auto &ghost = maybeShow
 			? AyuSettings::ghost(&maybeShow->session())
@@ -897,6 +910,17 @@ FillMenuResult FillSendMenu(
 				: tr::lng_ai_compose_rewrite_with_ai(tr::now)),
 			[=] { action({ .type = ActionType::AiCompose }, details); },
 			&st::settingsIconChatAutomation);
+		if (aiCompose == AiComposeState::AutoRewrite) {
+			const auto asWritten = menu->addAction(
+				tr::lng_ai_compose_send_as_written(tr::now),
+				Fn<void()>(),
+				&icons.menuSend);
+			asWritten->setActionTriggered([=] {
+				action(
+					{ Api::SendOptions{ .skipAiRewrite = true } },
+					details);
+			});
+		}
 	}
 
 	if (maybeShow) {

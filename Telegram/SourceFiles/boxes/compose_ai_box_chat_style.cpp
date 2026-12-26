@@ -9,7 +9,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "api/api_ai_compose_styles.h"
 #include "apiwrap.h"
+#include "boxes/premium_preview_box.h"
+#include "chat_helpers/compose/compose_show.h"
 #include "data/data_peer.h"
+#include "data/data_peer_values.h"
 #include "data/data_session.h"
 #include "lang/lang_keys.h"
 #include "main/main_session.h"
@@ -128,11 +131,9 @@ public:
 	void toggle();
 
 private:
-	[[nodiscard]] bool toggled() const;
 	void save(std::optional<Data::AiComposeStyle> style);
 	[[nodiscard]] bool settle(int generation);
 	void refresh();
-	void showError(const MTP::Error &error) const;
 
 	const std::shared_ptr<Ui::Show> _show;
 	const not_null<ComposeAiChatStyle*> _chatStyle;
@@ -209,6 +210,7 @@ ChatStyleRow::ChatStyleRow(
 	const auto peer = _chatStyle->peer();
 	rpl::merge(
 		_styles->value(peer) | rpl::to_empty,
+		Data::AmPremiumValue(&peer->session()) | rpl::to_empty,
 		_chatStyle->choiceValue() | rpl::to_empty,
 		_chatStyle->tonesResolved(),
 		peer->session().data().aiComposeTones().updated(),
@@ -218,7 +220,7 @@ ChatStyleRow::ChatStyleRow(
 	}, _lifetime);
 	_chatStyle->userChoices(
 	) | rpl::on_next([=](const Data::AiComposeStyle &style) {
-		if (toggled()) {
+		if (_toggled.current()) {
 			save(style);
 		}
 	}, _lifetime);
@@ -233,17 +235,17 @@ rpl::producer<QString> ChatStyleRow::subtitleValue() const {
 }
 
 void ChatStyleRow::toggle() {
-	if (toggled()) {
+	const auto session = &_chatStyle->peer()->session();
+	if (!session->premium()) {
+		const auto resolve = ChatHelpers::ResolveWindowDefault();
+		if (const auto controller = resolve(session)) {
+			ShowPremiumPreviewBox(controller, PremiumFeature::AiCompose);
+		}
+	} else if (_toggled.current()) {
 		save(std::nullopt);
 	} else if (const auto choice = _chatStyle->choice()) {
 		save(*choice);
 	}
-}
-
-bool ChatStyleRow::toggled() const {
-	return _pending
-		? _pendingStyle.has_value()
-		: _styles->lookup(_chatStyle->peer()).has_value();
 }
 
 void ChatStyleRow::save(std::optional<Data::AiComposeStyle> style) {
@@ -265,7 +267,7 @@ void ChatStyleRow::save(std::optional<Data::AiComposeStyle> style) {
 			}
 			refresh();
 			if (current) {
-				showError(error);
+				ShowComposeAiChatStyleError(_show, error);
 			}
 		}));
 }
@@ -280,11 +282,13 @@ bool ChatStyleRow::settle(int generation) {
 }
 
 void ChatStyleRow::refresh() {
+	const auto peer = _chatStyle->peer();
 	const auto shown = _pending
 		? _pendingStyle
-		: _styles->lookup(_chatStyle->peer());
-	_toggled = shown.has_value();
-	const auto named = shown ? shown : _chatStyle->choice();
+		: _styles->lookup(peer);
+	const auto toggled = peer->session().premium() && shown.has_value();
+	_toggled = toggled;
+	const auto named = toggled ? shown : _chatStyle->choice();
 	const auto text = named
 		? ChatStyleText(*named, _chatStyle->name(*named))
 		: QString();
@@ -293,17 +297,19 @@ void ChatStyleRow::refresh() {
 		: tr::lng_ai_compose_chat_style_subtitle(tr::now, lt_style, text);
 }
 
-void ChatStyleRow::showError(const MTP::Error &error) const {
+} // namespace
+
+void ShowComposeAiChatStyleError(
+		std::shared_ptr<Ui::Show> show,
+		const MTP::Error &error) {
 	if (MTP::IgnoreError(error)) {
 		return;
 	}
 	const auto type = error.type();
-	_show->showToast((type == u"AICOMPOSE_TONE_INVALID"_q)
+	show->showToast((type == u"AICOMPOSE_TONE_INVALID"_q)
 		? tr::lng_ai_compose_tone_invalid(tr::now)
 		: type);
 }
-
-} // namespace
 
 ComposeAiMode ComposeAiChatStyleMode(const Data::AiComposeStyle &style) {
 	return !style.toLang.isEmpty()

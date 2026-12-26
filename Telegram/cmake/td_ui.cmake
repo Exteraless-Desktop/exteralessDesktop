@@ -686,8 +686,12 @@ PRIVATE
     ui/effects/round_checkbox.h
     ui/effects/scroll_content_shadow.cpp
     ui/effects/scroll_content_shadow.h
+    ui/effects/send_ai_style_effect.cpp
+    ui/effects/send_ai_style_effect.h
     ui/effects/skeleton_animation.cpp
     ui/effects/skeleton_animation.h
+    ui/effects/skeleton_label.cpp
+    ui/effects/skeleton_label.h
     ui/effects/skeleton_glare.cpp
     ui/effects/skeleton_glare.h
     ui/effects/shake_animation.cpp

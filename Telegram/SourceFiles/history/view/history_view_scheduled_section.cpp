@@ -300,6 +300,7 @@ ScheduledWidget::~ScheduledWidget() {
 		box->closeBox();
 	}
 	_composeControls->closeSendAsFileBox();
+	_composeControls->cancelSendWithAiStyle();
 }
 
 void ScheduledWidget::topicDestroyed() {
@@ -425,8 +426,8 @@ void ScheduledWidget::setupComposeControls() {
 	}, lifetime());
 
 	_composeControls->sendRequests(
-	) | rpl::on_next([=] {
-		send();
+	) | rpl::on_next([=](Api::SendOptions options) {
+		sendScheduled({ .skipAiRewrite = options.skipAiRewrite });
 	}, lifetime());
 
 	_composeControls->sendVoiceRequests(
@@ -798,13 +799,10 @@ Api::SendAction ScheduledWidget::prepareSendAction(
 	return result;
 }
 
-void ScheduledWidget::send() {
-	const auto textWithTags = _composeControls->getTextWithAppliedMarkdown();
-	if (textWithTags.text.isEmpty() && !_composeControls->readyToForward()) {
-		return;
-	} else if (_composeControls->showEphemeralScheduleError(
-			textWithTags.text)) {
-		return;
+bool ScheduledWidget::showSendMessageError(
+		const TextWithTags &textWithTags) const {
+	if (_composeControls->showEphemeralScheduleError(textWithTags.text)) {
+		return true;
 	}
 	const auto error = GetErrorForSending(
 		_history->peer,
@@ -818,21 +816,56 @@ void ScheduledWidget::send() {
 			.text = &textWithTags,
 			.ignoreSlowmodeCountdown = true,
 		});
-	if (error) {
-		Data::ShowSendErrorToast(controller(), _history->peer, error);
+	if (!error) {
+		return false;
+	}
+	Data::ShowSendErrorToast(controller(), _history->peer, error);
+	return true;
+}
+
+void ScheduledWidget::sendScheduled(Api::SendOptions initialOptions) {
+	const auto textWithTags = _composeControls->getTextWithAppliedMarkdown();
+	if (textWithTags.text.isEmpty() && !_composeControls->readyToForward()) {
+		return;
+	} else if (showSendMessageError(textWithTags)) {
 		return;
 	}
 	const auto callback = [=](Api::SendOptions options) { send(options); };
-	controller()->show(
-		PrepareScheduleBox(this, _show, sendMenuDetails(), callback));
+	controller()->show(PrepareScheduleBox(
+		this,
+		_show,
+		sendMenuDetails(),
+		callback,
+		initialOptions));
 }
 
 void ScheduledWidget::send(Api::SendOptions options) {
 	options.fromStickerSet = _composeControls->hasEmojiFromPack();
+	const auto intercepted = _composeControls->interceptSendWithAiStyle(
+		options,
+		[=] {
+			return showSendMessageError(
+				_composeControls->getTextWithAppliedMarkdown());
+		},
+		[=](TextWithTags result, Api::SendOptions chosen) {
+			sendTextWithTags(std::move(result), chosen);
+		});
+	if (intercepted) {
+		return;
+	}
+	sendTextWithTags(_composeControls->getTextWithAppliedMarkdown(), options);
+}
+
+void ScheduledWidget::sendTextWithTags(
+		TextWithTags textWithTags,
+		Api::SendOptions options) {
+	if (showSendMessageError(textWithTags)) {
+		return;
+	}
 	const auto webPageDraft = _composeControls->webPageDraft();
 
 	auto message = Api::MessageToSend(prepareSendAction(options));
-	message.textWithTags = _composeControls->getTextWithAppliedMarkdown();
+	message.textWithTags = std::move(textWithTags);
 	message.webPage = webPageDraft;
 
 	session().api().sendMessage(std::move(message));

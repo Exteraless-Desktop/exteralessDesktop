@@ -212,6 +212,7 @@ void AppendToLocalDraft(
 			Data::WebPageDraft()));
 	} else {
 		existing->textWithTags = textWithTags;
+		existing->aiApplied = false;
 		existing->cursor = cursor;
 	}
 }

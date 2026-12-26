@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/view/controls/history_view_bot_menu_hold.h"
 #include "history/view/controls/history_view_characters_limit.h"
 #include "history/view/controls/history_view_compose_ai_button.h"
+#include "history/view/controls/history_view_compose_ai_rewrite.h"
 #include "history/view/controls/history_view_compose_ai_tooltip.h"
 #include "history/view/controls/history_view_compose_media_edit_manager.h"
 #include "history/view/controls/history_view_compose_stash_hint.h"
@@ -1307,6 +1308,7 @@ ComposeControls::ComposeControls(
 	[=] {
 		updateControlsGeometry(_wrap->size());
 	}))
+, _aiRewrite(createAiRewrite())
 , _botCommandStart(_features.botCommandSend
 	? Ui::CreateChild<Ui::IconButton>(
 		_wrap.get(),
@@ -1524,6 +1526,7 @@ Main::Session &ComposeControls::session() const {
 }
 
 void ComposeControls::updateTopicRootId(MsgId topicRootId) {
+	cancelAiRewriteIfMoved(topicRootId, _currentDialogsEntryState);
 	const auto wrote = _draftWriter.writes(draftBinding());
 	untrackThreadFieldVisibility();
 	unregisterDraftSources();
@@ -1574,6 +1577,7 @@ void ComposeControls::setHistory(SetHistoryArgs &&args) {
 		&& _voiceRecordBar->isActive()) {
 		_voiceRecordBar->dismiss();
 	}
+	_aiRewrite->setPeer(nullptr);
 	untrackThreadFieldVisibility();
 	unregisterDraftSources();
 	_draftHeldByRecording = Data::DraftKey::None();
@@ -1627,6 +1631,7 @@ void ComposeControls::setHistory(SetHistoryArgs &&args) {
 	_field->setMode(args.videoStream
 		? Ui::InputField::Mode::NoNewlines
 		: Ui::InputField::Mode::MultiLine);
+	_aiRewrite->setPeer(peer);
 }
 
 void ComposeControls::initLikeButton() {
@@ -1759,6 +1764,7 @@ void ComposeControls::updateFeatures(ChatHelpers::ComposeFeatures features) {
 
 void ComposeControls::setCurrentDialogsEntryState(
 		Dialogs::EntryState state) {
+	cancelAiRewriteIfMoved(_topicRootId, state);
 	untrackThreadFieldVisibility();
 	unregisterDraftSources();
 	state.currentReplyTo.topicRootId = _topicRootId;
@@ -2233,14 +2239,18 @@ auto ComposeControls::sendContentRequests(SendRequestType requestType) const {
 	auto submit = rpl::map([=](Qt::KeyboardModifiers modifiers) {
 		return adjustedSupportSendOptions(modifiers);
 	});
+	auto cancel = rpl::filter([=] {
+		return (requestType != SendRequestType::Text)
+			|| !_aiRewrite->cancelActive();
+	});
 	return rpl::merge(
-		_send->clicks() | rpl::filter([=] {
+		_send->clicks() | cancel | rpl::filter([=] {
 			return sendButtonSends();
 		}) | filter | map,
-		_fieldSubmits.events() | rpl::filter([=] {
+		_fieldSubmits.events() | cancel | rpl::filter([=] {
 			return submitSends();
 		}) | filter | submit,
-		_sendCustomRequests.events() | custom);
+		_sendCustomRequests.events() | cancel | custom);
 }
 
 Api::SendOptions ComposeControls::adjustedSupportSendOptions(
@@ -2696,13 +2706,13 @@ void ComposeControls::saveFieldToHistoryLocalDraft(bool save) {
 	if (localDraftHeld(key)) {
 		// The field does not have this draft yet.
 	} else if (_preview && (id || suggest.exists || !_field->empty())) {
-		_history->setDraft(
-			key,
-			std::make_unique<Data::Draft>(
-				_field,
-				id,
-				suggest,
-				_preview->draft()));
+		auto draft = std::make_unique<Data::Draft>(
+			_field,
+			id,
+			suggest,
+			_preview->draft());
+		draft->aiApplied = _aiRewrite->appliedFromEditor();
+		_history->setDraft(key, std::move(draft));
 	} else {
 		_history->clearDraft(key);
 	}
@@ -2884,6 +2894,7 @@ std::unique_ptr<Data::ComposeStash> ComposeControls::takeComposeStash() {
 			replyingToMessage(),
 			_currentSuggest ? _currentSuggest() : SuggestOptions(),
 			_preview ? _preview->draft() : Data::WebPageDraft());
+		result->draft.aiApplied = _aiRewrite->appliedFromEditor();
 		clear();
 	}
 	saveDraftWithTextNow();
@@ -3502,6 +3513,7 @@ void ComposeControls::initField() {
 	}, _field->lifetime());
 	_field->changes(
 	) | rpl::on_next([=] {
+		_aiRewrite->clearAppliedFromEditor();
 		fieldChanged();
 		updateAiButtonVisibility();
 		updateSendAsFileVisibility();
@@ -4277,6 +4289,7 @@ void ComposeControls::applyDraft(FieldHistoryAction fieldHistoryAction) {
 
 	_textUpdateEvents = 0;
 	setFieldText(draft->textWithTags, 0, fieldHistoryAction);
+	_aiRewrite->setAppliedFromEditor(draft->aiApplied);
 	if (hadFocus) {
 		_field->setFocus();
 	}
@@ -4558,6 +4571,13 @@ void ComposeControls::setupSendMenu(
 			_header->mediaEditManagerApply(action);
 		} else if (action.type == ActionType::ReplyToForward) {
 			_replyToForwardRequests.fire({});
+		} else if (_aiRewrite->handleMenuAction(
+				action,
+				details,
+				_parent,
+				[=] { showAiComposeBox(); })
+			|| ((button.get() == _send.get()) && _aiRewrite->cancelActive())) {
+			return;
 		} else {
 			if (action.type != ActionType::Send
 				&& _showScheduleSendError
@@ -4574,6 +4594,9 @@ void ComposeControls::setupSendMenu(
 			auto result = sendButtonMenuDetails();
 			result.replyToForward = (button == _send.get())
 				&& canReplyToForward();
+			if (button != _send.get()) {
+				result.aiCompose = AiComposeState::None;
+			}
 			return result;
 		},
 		sendAction,
@@ -5122,6 +5145,7 @@ void ComposeControls::showRichEditor() {
 	if (!_regularWindow || !_history || !_sendActionFactory) {
 		return;
 	}
+	_aiRewrite->cancel();
 	if (isEditingMessage()) {
 		const auto item = _history->owner().message(_header->editMsgId());
 		if (item) {
@@ -5426,12 +5450,20 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
 	const auto type = computeSendButtonType();
 	if (type == Ui::SendButton::Type::Save) {
 		return saveMenuDetails();
+	} else if (type == Ui::SendButton::Type::Schedule) {
+		return {
+			.barePeerId = _history ? _history->peer->id.value : 0,
+			.aiCompose = _aiRewrite->menuState(),
+		};
 	} else if (type != Ui::SendButton::Type::Send) {
 		return SendMenu::Details();
 	}
 	auto result = sendMenuDetails();
 	if (!hasSendableContent() && !_previewShown) {
 		result.effectAllowed = false;
+	}
+	if (result.type != SendMenu::Type::Disabled) {
+		result.aiCompose = _aiRewrite->menuState();
 	}
 	return result;
 }
@@ -5450,13 +5482,17 @@ bool ComposeControls::canReplyToForward() const {
 
 void ComposeControls::updateSendButtonType() {
 	using Type = Ui::SendButton::Type;
-	const auto type = showStopButton()
+	const auto rewriting = _aiRewrite->active();
+	const auto type = rewriting
+		? baseSendButtonType()
+		: showStopButton()
 		? Type::Stop
 		: computeSendButtonType();
 	const auto forbidden = (type == Type::Record || type == Type::Round)
 		&& _voiceRecordBar->recordForbidden(type == Type::Round);
 	const auto delay = [&] {
-		return (type != Type::Cancel
+		return (!rewriting
+			&& type != Type::Cancel
 			&& type != Type::Save
 			&& type != Type::Stop)
 			? _slowmodeSecondsLeft.current()
@@ -5498,11 +5534,13 @@ void ComposeControls::updateSendButtonType() {
 		.starsToSend = ephemeralReply ? 0 : starsToSend,
 		.forbidden = forbidden,
 	});
-	_send->setDisabled(_sendDisabledBySlowmode.current()
+	_send->setDisabled(!rewriting
+		&& _sendDisabledBySlowmode.current()
 		&& (type == Type::Send
 			|| type == Type::Record
 			|| type == Type::Round));
 	updateSendLockBadge();
+	_aiRewrite->refresh();
 }
 
 void ComposeControls::updateSendLockBadge() {
@@ -5929,8 +5967,9 @@ void ComposeControls::showAiComposeBox() {
 	}
 	const auto chatStylePeer = (_history
 		&& _regularWindow
-		&& (_mode == Mode::Normal)
-		&& draftKey(DraftType::Normal).isLocal())
+		&& (((_mode == Mode::Normal)
+				&& draftKey(DraftType::Normal).isLocal())
+			|| ((_mode == Mode::Scheduled) && canRewriteWithAiStyle())))
 		? _history->peer.get()
 		: nullptr;
 	Controls::ShowComposeAiBox(_show, {
@@ -5938,11 +5977,7 @@ void ComposeControls::showAiComposeBox() {
 		.text = text,
 		.chatStyle = _chatStyle,
 		.apply = crl::guard(_wrap.get(), [=](TextWithEntities result) {
-			const auto action = Ui::InputField::HistoryAction::NewEntry;
-			setFieldText({
-				result.text,
-				TextUtilities::ConvertEntitiesToTextTags(result.entities),
-			}, TextUpdateEvent::SaveDraft, action);
+			_aiRewrite->applyFromEditor(result);
 		}),
 		.send = std::move(send),
 		.setupMenu = std::move(setupMenu),
@@ -6447,6 +6482,7 @@ void ComposeControls::editMessage(
 		}
 	}
 
+	_aiRewrite->cancel();
 	if (!isEditingMessage() && _draftWriter.writes(draftBinding())) {
 		saveFieldToHistoryLocalDraft();
 	}

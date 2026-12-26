@@ -236,8 +236,13 @@ private:
 
 	[[nodiscard]] Api::SendAction prepareSendAction(
 		Api::SendOptions options) const;
-	void send();
+	[[nodiscard]] bool showSendMessageError(
+		const TextWithTags &textWithTags) const;
+	void sendScheduled(Api::SendOptions initialOptions);
 	void send(Api::SendOptions options);
+	void sendTextWithTags(
+		TextWithTags textWithTags,
+		Api::SendOptions options);
 	void sendVoice(const Controls::VoiceToSend &data);
 	void sendVoice(
 		const Controls::VoiceToSend &data,
