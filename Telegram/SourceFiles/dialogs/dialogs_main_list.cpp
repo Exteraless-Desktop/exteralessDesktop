@@ -143,7 +143,8 @@ void MainList::unreadEntryChanged(
 		&& !state.chats
 		&& !state.marks
 		&& !state.mentions
-		&& !state.reactions) {
+		&& !state.reactions
+		&& !state.polls) {
 		return;
 	}
 	const auto updateCloudUnread = _cloudUnreadState.known && state.known;

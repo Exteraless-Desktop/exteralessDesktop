@@ -234,9 +234,10 @@ PhotoEditorMedia ReadPhotoEditorMedia(
 void ReadPhotoEditorMediaAsync(
 		const QString &path,
 		const QByteArray &content,
-		Fn<void(PhotoEditorMedia&&)> done) {
+		Fn<void(PhotoEditorMedia&&)> done,
+		std::optional<int64> maxSize) {
 	crl::async([=] {
-		auto media = ReadPhotoEditorMedia(path, content);
+		auto media = ReadPhotoEditorMedia(path, content, maxSize);
 		crl::on_main([=, media = std::move(media)]() mutable {
 			done(std::move(media));
 		});
@@ -611,6 +612,19 @@ void UpdateImageDetails(
 	file.preview.setDevicePixelRatio(style::DevicePixelRatio());
 }
 
+std::vector<not_null<DocumentData*>> ExtractStickersFromScene(
+		const Editor::Scene &scene) {
+	const auto allItems = scene.items();
+
+	return ranges::views::all(
+		allItems
+	) | ranges::views::filter([](const Editor::Scene::ItemPtr &i) {
+		return i->isVisible() && (i->type() == Editor::ItemSticker::Type);
+	}) | ranges::views::transform([](const Editor::Scene::ItemPtr &i) {
+		return static_cast<Editor::ItemSticker*>(i.get())->sticker();
+	}) | ranges::to_vector;
+}
+
 bool ApplyModifications(PreparedList &list, bool composeAnimated) {
 	auto applied = false;
 	const auto apply = [&](PreparedFile &file, QSize strictSize = {}) {
@@ -660,13 +674,8 @@ bool ApplyModifications(PreparedList &list, bool composeAnimated) {
 			image->modifications);
 		if (file.animationJob) {
 			auto &ids = file.animationJob->attachedStickerIds;
-			for (const auto &item : scene->items()) {
-				if (item->isVisible()
-					&& (item->type() == Editor::ItemSticker::Type)) {
-					const auto sticker
-						= static_cast<Editor::ItemSticker*>(item.get());
-					ids.push_back(sticker->sticker()->id);
-				}
+			for (const auto &document : ExtractStickersFromScene(*scene)) {
+				ids.push_back(document->id);
 			}
 			image->modifications = Editor::PhotoModifications();
 		}

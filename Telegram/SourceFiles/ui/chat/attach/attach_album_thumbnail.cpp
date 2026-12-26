@@ -47,8 +47,7 @@ AlbumThumbnail::AlbumThumbnail(
 	|| file.hasAudioEditScene())
 , _canEditVideo(file.canEditVideo())
 , _canShowHighQualityBadge(file.canUseHighQualityPhoto())
-, _canShowAnimatedBadge(file.hasAnimatedEditScene()
-	&& !file.hasAudioEditScene())
+, _canShowAnimatedBadge(file.hasSilentAnimatedEdit())
 , _videoQuality(file.videoQuality())
 , _ttlSeconds(file.ttlSeconds)
 , _isCompressedSticker(Core::IsMimeSticker(file.information->filemime))
@@ -231,10 +230,22 @@ void AlbumThumbnail::animateLayoutToInitial() {
 }
 
 void AlbumThumbnail::moveToLayout(const GroupMediaLayout &layout) {
-	using namespace Images;
-
 	animateLayoutToInitial();
 	_layout = layout;
+	prepareAlbumImage();
+}
+
+void AlbumThumbnail::setReorderOnly() {
+	_reorderOnly = true;
+}
+
+void AlbumThumbnail::setAlbumImage(QImage image) {
+	_fullPreview = std::move(image);
+	prepareAlbumImage();
+}
+
+void AlbumThumbnail::prepareAlbumImage() {
+	using namespace Images;
 
 	const auto width = _layout.geometry.width();
 	const auto height = _layout.geometry.height();
@@ -348,6 +359,9 @@ void AlbumThumbnail::paintInAlbum(
 		p.setOpacity(1.);
 	}
 
+	if (_reorderOnly) {
+		return;
+	}
 	_lastRectOfButtons = paintButtons(
 		p,
 		geometry,

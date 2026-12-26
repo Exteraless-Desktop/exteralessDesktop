@@ -363,9 +363,14 @@ void Reply::update(
 	const auto &fields = data->fields();
 	const auto &quote = fields.displayQuote();
 	const auto message = data->resolvedMessage.get();
-	const auto messageMedia = (message
-			&& (fields.todoItemId || !fields.pollOption.isEmpty()))
+	const auto restricted = message
+		&& !message->computeUnavailableReason().isEmpty();
+	const auto media = (message && !restricted)
 		? message->media()
+		: nullptr;
+	const auto messageMedia = (fields.todoItemId
+			|| !fields.pollOption.isEmpty())
+		? media
 		: nullptr;
 	const auto messageTodoList = messageMedia
 		? messageMedia->todolist()
@@ -380,11 +385,7 @@ void Reply::update(
 		&& taskIndex < messageTodoList->items.size())
 		? &messageTodoList->items[taskIndex]
 		: nullptr;
-	const auto messagePoll = messageMedia
-		? messageMedia->poll()
-		: message
-		? (message->media() ? message->media()->poll() : nullptr)
-		: nullptr;
+	const auto messagePoll = media ? media->poll() : nullptr;
 	const auto pollAnswer = (messagePoll && !fields.pollOption.isEmpty())
 		? messagePoll->answerByOption(fields.pollOption)
 		: nullptr;
@@ -411,13 +412,12 @@ void Reply::update(
 		: (messagePoll && fields.pollOption.isEmpty())
 		? &messagePoll->attachedMedia
 		: nullptr;
-	const auto hasPreview = (story && story->hasReplyPreview())
-		|| (message
-			&& message->media()
-			&& message->media()->hasReplyPreview())
-		|| (externalMedia && externalMedia->hasReplyPreview())
-		|| (pollMediaPtr
-			&& (pollMediaPtr->photo || pollMediaPtr->document));
+	const auto hasPreview = !restricted
+		&& ((story && story->hasReplyPreview())
+			|| (media && media->hasReplyPreview())
+			|| (externalMedia && externalMedia->hasReplyPreview())
+			|| (pollMediaPtr
+				&& (pollMediaPtr->photo || pollMediaPtr->document)));
 	_hasPreview = hasPreview ? 1 : 0;
 	_displaying = data->displaying() ? 1 : 0;
 	_multiline = data->multiline() ? 1 : 0;
@@ -452,7 +452,7 @@ void Reply::update(
 		? Ui::Text::Colorized(
 			Ui::Text::IconEmoji(&st::historyPollReplyIcon)
 		).append(messagePoll->question)
-		: (message && (quote.empty() || !fields.manualQuote))
+		: (message && (restricted || quote.empty() || !fields.manualQuote))
 		? message->inReplyText()
 		: !quote.empty()
 		? quote
@@ -483,7 +483,6 @@ void Reply::update(
 
 	if (_displaying) {
 		setLinkFrom(view, data);
-		const auto media = message ? message->media() : nullptr;
 		if (!media
 			|| !media->hasReplyPreview()
 			|| !media->hasSpoilerForPreview()) {
@@ -946,7 +945,8 @@ void Reply::paint(
 					: nullptr;
 				const auto media = message ? message->media() : nullptr;
 				const auto messagePoll = media ? media->poll() : nullptr;
-				const auto pollAnswer = messagePoll
+				const auto pollAnswer = (messagePoll
+						&& !data->fields().pollOption.isEmpty())
 					? messagePoll->answerByOption(
 						data->fields().pollOption)
 					: nullptr;
@@ -1137,8 +1137,9 @@ TextWithEntities Reply::ComposePreviewName(
 		}
 		return to->author();
 	}();
-	if (const auto media = (replyTo.todoItemId
-			|| !replyTo.pollOption.isEmpty())
+	if (const auto media = ((replyTo.todoItemId
+				|| !replyTo.pollOption.isEmpty())
+			&& to->computeUnavailableReason().isEmpty())
 		? to->media()
 		: nullptr) {
 		if (const auto todolist = media->todolist()) {

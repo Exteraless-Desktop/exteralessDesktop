@@ -1278,6 +1278,35 @@ void Message::refreshRightBadge() {
 	badge->width = ComputeRightBadgeWidth(badge);
 }
 
+int Message::fromNameMaxWidth() const {
+	const auto item = data();
+	const auto from = displayFrom();
+	validateFromNameText(from);
+	const auto &name = from
+		? _fromName
+		: item->displayHiddenSenderInfo()->nameText();
+	auto namew = st::msgPadding.left()
+		+ FromNameVerificationSkip(FromNameVerificationId(from))
+		+ name.maxWidth()
+		+ (_fromNameStatus
+			? st::dialogsPremiumIcon.icon.width()
+			: 0)
+		+ st::msgPadding.right();
+	const auto via = item->Get<HistoryMessageVia>();
+	if (via && !displayForwardedFrom()) {
+		namew += st::msgServiceFont->spacew
+			+ via->maxWidth
+			+ (_fromNameStatus ? st::msgServiceFont->spacew : 0);
+	}
+	if (const auto guestChat = item->Get<HistoryMessageGuestChat>()) {
+		namew += st::msgServiceFont->spacew + guestChat->maxWidth;
+	}
+	if (Has<RightBadge>()) {
+		namew += st::msgPadding.right() + rightBadgeWidth();
+	}
+	return namew;
+}
+
 int Message::rightBadgeWidth() const {
 	const auto badge = Get<RightBadge>();
 	return badge ? ComputeRightBadgeWidth(badge) : 0;
@@ -1438,18 +1467,11 @@ QSize Message::performCountOptimalSize() {
 	const auto item = data();
 
 	const auto replyData = item->Get<HistoryMessageReply>();
-	const auto &summary = item->summaryEntry();
-	const auto showSummaryReply = !summary.result.empty() && summary.shown;
 
 	if (replyData && !_hideReply) {
 		AddComponents(Reply::Bit());
 	} else {
 		RemoveComponents(Reply::Bit());
-	}
-	if (showSummaryReply) {
-		AddComponents(SummaryHeader::Bit());
-	} else {
-		RemoveComponents(SummaryHeader::Bit());
 	}
 
 	if (item->history()->peer->isMonoforum()) {
@@ -1498,6 +1520,15 @@ QSize Message::performCountOptimalSize() {
 		}
 	}
 	validateText();
+	const auto &summary = item->summaryEntry();
+	const auto showSummaryReply = !summary.result.empty()
+		&& summary.shown
+		&& !unavailableReasonShown();
+	if (showSummaryReply) {
+		AddComponents(SummaryHeader::Bit());
+	} else {
+		RemoveComponents(SummaryHeader::Bit());
+	}
 	validateInlineKeyboard(markup);
 	updateViewButtonExistence();
 	refreshTopicButton();
@@ -1649,28 +1680,7 @@ QSize Message::performCountOptimalSize() {
 			// Count parts in maxWidth(), don't count them in minHeight().
 			// They will be added in resizeGetHeight() anyway.
 			if (displayFromName()) {
-				const auto from = displayFrom();
-				validateFromNameText(from);
-				const auto &name = from
-					? _fromName
-					: item->displayHiddenSenderInfo()->nameText();
-				auto namew = st::msgPadding.left()
-					+ FromNameVerificationSkip(FromNameVerificationId(from))
-					+ name.maxWidth()
-					+ (_fromNameStatus
-						? st::dialogsPremiumIcon.icon.width()
-						: 0)
-					+ st::msgPadding.right();
-				if (via && !displayForwardedFrom()) {
-					namew += st::msgServiceFont->spacew + via->maxWidth
-						+ (_fromNameStatus ? st::msgServiceFont->spacew : 0);
-				}
-				if (const auto guestChat = item->Get<HistoryMessageGuestChat>()) {
-					namew += st::msgServiceFont->spacew + guestChat->maxWidth;
-				}
-				if (Has<RightBadge>()) {
-					namew += st::msgPadding.right() + rightBadgeWidth();
-				}
+				const auto namew = fromNameMaxWidth();
 				accumulate_max(maxWidth, namew);
 				accumulate_max(nonTextMax, namew);
 			} else if (via && !displayForwardedFrom()) {
@@ -1693,7 +1703,8 @@ QSize Message::performCountOptimalSize() {
 					: st::historyPsaIconSkip1;
 				auto namew = st::msgPadding.left() + forwarded->text.maxWidth() + skip1 + st::msgPadding.right();
 				if (via) {
-					namew += st::msgServiceFont->spacew + via->maxWidth;
+					namew += st::msgServiceFont->spacew
+			+ via->maxWidth;
 				}
 				accumulate_max(maxWidth, namew);
 				accumulate_max(nonTextMax, namew);
@@ -2752,11 +2763,15 @@ void Message::paintFromName(
 		trect.topLeft(),
 		nameFg,
 		context.now);
-	nameText->draw(p, {
-		.position = { availableLeft, trect.top() },
-		.availableWidth = nameAvailableWidth,
-		.elisionLines = 1,
-	});
+	if (nameAvailableWidth > 0) {
+		nameText->draw(
+			p,
+			{
+				.position = { availableLeft, trect.top() },
+				.availableWidth = nameAvailableWidth,
+				.elisionLines = 1,
+			});
+	}
 	const auto skipWidth = nameWidth
 		+ (_fromNameStatus && !hidePremiumStatuses
 			? (st::dialogsPremiumIcon.icon.width()
@@ -5208,6 +5223,8 @@ SelectedQuote Message::selectedQuote(TextSelection selection) const {
 	const auto &translated = item->translatedText();
 	const auto &original = item->originalText();
 	if (&translated != &original
+		|| unavailableReasonShown()
+		|| IsAnchoredEphemeral(item)
 		|| selection.empty()
 		|| selection == FullSelection) {
 		return {};
@@ -6061,6 +6078,14 @@ int Message::minWidthForMedia() const {
 		? 0
 		: infoWidth()
 			+ 2 * (st::msgDateImgDelta + st::msgDateImgPadding.x());
+	if (const auto badge = rightBadgeWidth(); badge && displayFromName()) {
+		const auto limit = st::msgPadding.left()
+			+ st::minPhotoSize
+			+ st::msgPadding.right()
+			+ badge
+			+ st::msgPadding.right();
+		accumulate_max(result, std::min(fromNameMaxWidth(), limit));
+	}
 	const auto views = data()->Get<HistoryMessageViews>();
 	if (data()->repliesAreComments() && !views->replies.text.isEmpty()) {
 		const auto limit = HistoryMessageViews::kMaxRecentRepliers;
@@ -7402,7 +7427,7 @@ bool Message::hasVisibleText() const {
 	const auto media = this->media();
 	if (hasRichPage()) {
 		return !media || !media->hideMessageText();
-	} else if (textItem->emptyText()) {
+	} else if (textItem->emptyText() && !unavailableReasonShown()) {
 		if (const auto media = textItem->media()) {
 			return media->storyExpired() || media->storyUnsupported();
 		}
@@ -7431,7 +7456,8 @@ QSize Message::performCountCurrentSize(int newWidth) {
 void Message::refreshInfoSkipBlock(HistoryItem *textItem) {
 	const auto media = this->media();
 	const auto hasTextSkipBlock = [&] {
-		if (!textItem || textItem->_text.empty()) {
+		if (!textItem
+			|| (textItem->_text.empty() && !unavailableReasonShown())) {
 			if (const auto media = data()->media()) {
 				return media->storyExpired() || media->storyUnsupported();
 			}
@@ -7500,6 +7526,7 @@ const HistoryMessageEdited *Message::displayedEditBadge() const {
 void Message::ensureSummarizeButton() const {
 	if (data()->canBeSummarized()
 		&& (context() != Context::MediaEditor)
+		&& !unavailableReasonShown()
 		/*&& item->originalText().text.size() >= kSummarizeThreshold*/) {
 		if (!_summarize) {
 			_summarize

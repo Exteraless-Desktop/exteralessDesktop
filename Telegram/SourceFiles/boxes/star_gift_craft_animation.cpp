@@ -472,7 +472,7 @@ void FailureAnimationCheck(
 	}
 	const auto elapsed = (now - state->animationStartTime);
 	const auto left = (state->animationDuration * Slowing()) - elapsed;
-	if (left <= 0 || left > kFailureFadeDuration * Slowing()) {
+	if (left > kFailureFadeDuration * Slowing()) {
 		return;
 	}
 	animation->started = true;
@@ -491,7 +491,7 @@ void FailureAnimationCheck(
 			cover.shown = true;
 			cover.shownAnimation.start([=] {
 				canvas->update();
-			}, 0., 1., left);
+			}, 0., 1., std::max(left / Slowing(), crl::time(1)));
 			break;
 		}
 	}
@@ -1395,7 +1395,9 @@ void SetupCraftProgressTitle(
 		auto p = QPainter(iconWidget);
 		p.setOpacity(opacity->current());
 		icon->paint(p, 0, 0);
-		if (!icon->animating() && icon->frameIndex() > 0) {
+		if (!anim::Disabled()
+			&& !icon->animating()
+			&& icon->frameIndex() > 0) {
 			startAnimation();
 		}
 	}, iconWidget->lifetime());
@@ -1794,6 +1796,9 @@ void StartCraftAnimation(
 				1.,
 				0.,
 				kLoadingFadeOutDuration);
+			state->loadingShownAnimation.setFinishedCallback([=] {
+				state->loadingAnimation->stop(anim::type::instant);
+			});
 		}
 		StartGiftFlight(state, raw, 0);
 	};
@@ -1888,6 +1893,9 @@ void StartCraftAnimation(
 			const auto elapsed = now - state->animationStartTime;
 			if (elapsed >= state->animationDuration * Slowing()) {
 				state->currentPhaseFinished = true;
+				if (state->failureShown.current()) {
+					return false;
+				}
 				if (success) {
 					const auto wasContent = box->height();
 					const auto wasTotal = box->parentWidget()->height();
@@ -1898,15 +1906,11 @@ void StartCraftAnimation(
 
 					box->setStyle(st::giftBox);
 
-					auto craftAnotherCallback = crl::guard(box, [=] {
-						retryWithNewGift([=] { box->closeBox(); });
-					});
-
 					const auto entry = EntryForUpgradedGift(
 						*state->craftResult,
 						0,
 						nullptr,
-						craftAnotherCallback);
+						crl::guard(box, state->retryWithNewGift));
 					Settings::GenericCreditsEntryBody(box, show, entry);
 					container->resizeToWidth(st::boxWideWidth);
 
@@ -1931,6 +1935,9 @@ void StartCraftAnimation(
 					raw->show();
 				}
 			}
+		}
+		if (state->currentPhaseFinished && state->failureShown.current()) {
+			return false;
 		}
 		if (success && success->finished) {
 			state->continuousAnimation.stop();

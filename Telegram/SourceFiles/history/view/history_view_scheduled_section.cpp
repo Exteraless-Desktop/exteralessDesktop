@@ -300,6 +300,7 @@ ScheduledWidget::~ScheduledWidget() {
 		box->closeBox();
 	}
 	_composeControls->closeSendAsFileBox();
+	_composeControls->cancelSendWithAiStyle();
 }
 
 void ScheduledWidget::topicDestroyed() {
@@ -405,6 +406,7 @@ void ScheduledWidget::setupComposeControls() {
 		}();
 	_composeControls->setHistory({
 		.history = _history.get(),
+		.lookupView = _inner->viewLookup(),
 		.sendActionFactory = [=] { return prepareSendAction({}); },
 		.writeRestriction = std::move(writeRestriction),
 	});
@@ -424,8 +426,8 @@ void ScheduledWidget::setupComposeControls() {
 	}, lifetime());
 
 	_composeControls->sendRequests(
-	) | rpl::on_next([=] {
-		send();
+	) | rpl::on_next([=](Api::SendOptions options) {
+		sendScheduled({ .skipAiRewrite = options.skipAiRewrite });
 	}, lifetime());
 
 	_composeControls->sendVoiceRequests(
@@ -451,7 +453,8 @@ void ScheduledWidget::setupComposeControls() {
 					options,
 					saveEditMsgRequestId,
 					spoiler,
-					data.videoCover);
+					data.videoCover,
+					data.albumOrder);
 			}
 		}
 	}, lifetime());
@@ -478,13 +481,22 @@ void ScheduledWidget::setupComposeControls() {
 		controller()->hideLayer(anim::type::normal);
 		const auto document = data.document;
 		const auto callback = crl::guard(this, [=](Api::SendOptions options) {
+			options.fromStickerSet = data.options.fromStickerSet;
 			auto messageToSend = Api::MessageToSend(
 				prepareSendAction(options));
 			messageToSend.textWithTags = data.caption;
 			sendExistingDocument(document, std::move(messageToSend));
 		});
-		controller()->show(
-			PrepareScheduleBox(this, _show, sendMenuDetails(), callback));
+		if (data.options.scheduled) {
+			callback(data.options);
+		} else {
+			controller()->show(PrepareScheduleBox(
+				this,
+				_show,
+				sendMenuDetails(),
+				callback,
+				data.options));
+		}
 	}, lifetime());
 
 	_composeControls->photoChosen(
@@ -684,6 +696,18 @@ void ScheduledWidget::sendingFilesConfirmed(
 	if (showSendingFilesError(*bundle)) {
 		return;
 	}
+	if (!options.scheduled) {
+		const auto callback = [=](Api::SendOptions chosen) {
+			sendingFilesConfirmed(bundle, chosen);
+		};
+		controller()->show(PrepareScheduleBox(
+			this,
+			_show,
+			sendMenuDetails(),
+			callback,
+			options));
+		return;
+	}
 	const auto compress = bundle->way.sendImagesAsPhotos();
 	const auto type = compress ? SendMediaType::Photo : SendMediaType::File;
 	auto action = prepareSendAction(options);
@@ -775,12 +799,11 @@ Api::SendAction ScheduledWidget::prepareSendAction(
 	return result;
 }
 
-void ScheduledWidget::send() {
-	const auto textWithTags = _composeControls->getTextWithAppliedMarkdown();
-	if (textWithTags.text.isEmpty() && !_composeControls->readyToForward()) {
-		return;
+bool ScheduledWidget::showSendMessageError(
+		const TextWithTags &textWithTags) const {
+	if (_composeControls->showEphemeralScheduleError(textWithTags.text)) {
+		return true;
 	}
-
 	const auto error = GetErrorForSending(
 		_history->peer,
 		{
@@ -793,20 +816,56 @@ void ScheduledWidget::send() {
 			.text = &textWithTags,
 			.ignoreSlowmodeCountdown = true,
 		});
-	if (error) {
-		Data::ShowSendErrorToast(controller(), _history->peer, error);
+	if (!error) {
+		return false;
+	}
+	Data::ShowSendErrorToast(controller(), _history->peer, error);
+	return true;
+}
+
+void ScheduledWidget::sendScheduled(Api::SendOptions initialOptions) {
+	const auto textWithTags = _composeControls->getTextWithAppliedMarkdown();
+	if (textWithTags.text.isEmpty() && !_composeControls->readyToForward()) {
+		return;
+	} else if (showSendMessageError(textWithTags)) {
 		return;
 	}
 	const auto callback = [=](Api::SendOptions options) { send(options); };
-	controller()->show(
-		PrepareScheduleBox(this, _show, sendMenuDetails(), callback));
+	controller()->show(PrepareScheduleBox(
+		this,
+		_show,
+		sendMenuDetails(),
+		callback,
+		initialOptions));
 }
 
 void ScheduledWidget::send(Api::SendOptions options) {
+	options.fromStickerSet = _composeControls->hasEmojiFromPack();
+	const auto intercepted = _composeControls->interceptSendWithAiStyle(
+		options,
+		[=] {
+			return showSendMessageError(
+				_composeControls->getTextWithAppliedMarkdown());
+		},
+		[=](TextWithTags result, Api::SendOptions chosen) {
+			sendTextWithTags(std::move(result), chosen);
+		});
+	if (intercepted) {
+		return;
+	}
+	sendTextWithTags(_composeControls->getTextWithAppliedMarkdown(), options);
+}
+
+void ScheduledWidget::sendTextWithTags(
+		TextWithTags textWithTags,
+		Api::SendOptions options) {
+	if (showSendMessageError(textWithTags)) {
+		return;
+	}
 	const auto webPageDraft = _composeControls->webPageDraft();
 
 	auto message = Api::MessageToSend(prepareSendAction(options));
-	message.textWithTags = _composeControls->getTextWithAppliedMarkdown();
+	message.textWithTags = std::move(textWithTags);
 	message.webPage = webPageDraft;
 
 	session().api().sendMessage(std::move(message));
@@ -841,7 +900,7 @@ void ScheduledWidget::sendVoice(
 		data.video,
 		data.videoSource,
 		prepareSendAction(options));
-	_composeControls->clearListenState();
+	_composeControls->clearListenState(data.preview);
 }
 
 void ScheduledWidget::edit(
@@ -849,7 +908,8 @@ void ScheduledWidget::edit(
 		Api::SendOptions options,
 		mtpRequestId *const saveEditMsgRequestId,
 		bool spoilered,
-		Api::VideoCoverEdit videoCover) {
+		Api::VideoCoverEdit videoCover,
+		std::shared_ptr<Api::AlbumOrder> albumOrder) {
 	if (*saveEditMsgRequestId) {
 		return;
 	}
@@ -899,7 +959,10 @@ void ScheduledWidget::edit(
 			*saveEditMsgRequestId = 0;
 		}
 
-		if (ranges::contains(Api::kDefaultEditMessagesErrors, error)) {
+		if (error == Api::kAlbumOrderFailed) {
+			controller()->showToast(
+				tr::lng_unconfirmed_auth_review_failed(tr::now));
+		} else if (ranges::contains(Api::kDefaultEditMessagesErrors, error)) {
 			controller()->showToast(tr::lng_edit_error(tr::now));
 		} else if (error == u"MESSAGE_NOT_MODIFIED"_q) {
 			_composeControls->cancelEditMessage();
@@ -920,7 +983,8 @@ void ScheduledWidget::edit(
 		crl::guard(this, done),
 		crl::guard(this, fail),
 		spoilered,
-		videoCover);
+		videoCover,
+		albumOrder);
 
 	_composeControls->hidePanelsAnimated();
 	_composeControls->focus();
@@ -1650,6 +1714,13 @@ Window::SectionActionResult ScheduledWidget::sendBotCommand(
 void ScheduledWidget::listSendBotCommand(
 		const QString &command,
 		const FullMsgId &context) {
+	const auto wrapped = Bot::WrapCommandInChat(
+		_history->peer,
+		command,
+		context);
+	if (_composeControls->showEphemeralScheduleError(wrapped)) {
+		return;
+	}
 	const auto callback = [=](Api::SendOptions options) {
 		const auto text = Bot::WrapCommandInChat(
 			_history->peer,

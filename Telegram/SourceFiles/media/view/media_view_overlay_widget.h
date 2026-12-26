@@ -187,6 +187,10 @@ private:
 		HistoryItem *item = nullptr;
 		MsgId topicRootId = 0;
 		PeerId monoforumPeerId = 0;
+
+		[[nodiscard]] bool valid() const {
+			return item || !v::is_null(data);
+		}
 	};
 	using InstantViewItem = std::variant<PhotoData*, DocumentData*>;
 	using InstantViewItems = std::vector<InstantViewItem>;
@@ -210,11 +214,16 @@ private:
 	struct StartStreaming {
 		StartStreaming() : continueStreaming(false), startTime(0) {
 		}
-		StartStreaming(bool continueStreaming, crl::time startTime)
+		StartStreaming(
+			bool continueStreaming,
+			crl::time startTime,
+			bool seekToStartTime = false)
 		: continueStreaming(continueStreaming)
+		, seekToStartTime(seekToStartTime)
 		, startTime(startTime) {
 		}
 		const bool continueStreaming = false;
+		const bool seekToStartTime = false;
 		const crl::time startTime = 0;
 	};
 
@@ -382,6 +391,7 @@ private:
 	[[nodiscard]] Entity entityForCollage(int index) const;
 	[[nodiscard]] Entity entityByIndex(int index) const;
 	[[nodiscard]] Entity entityForItemId(const FullMsgId &itemId) const;
+	[[nodiscard]] std::optional<Entity> nextSharedMediaEntity(int delta) const;
 	bool moveToEntity(const Entity &entity, int preloadDelta = 0);
 
 	void setContext(std::variant<
@@ -402,7 +412,7 @@ private:
 	[[nodiscard]] std::optional<SharedMediaKey> sharedMediaKey() const;
 	[[nodiscard]] std::optional<SharedMediaType> computeOverviewType() const;
 	bool validSharedMedia() const;
-	void validateSharedMedia();
+	void validateSharedMedia(int extendDelta = 0);
 	void handleSharedMediaUpdate(SharedMediaWithLastSlice &&update);
 
 	struct UserPhotos;

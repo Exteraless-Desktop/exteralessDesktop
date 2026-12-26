@@ -105,7 +105,9 @@ public:
 	void setExpandDown(bool expandDown);
 	void setLowersAfterAppearance(bool low);
 	void initGeometry(int innerTop);
+	[[nodiscard]] int collapsedTopInParent() const;
 	void beforeDestroy();
+	void enableMenuKeyboardNavigation();
 
 	void setOpaqueHeightExpand(int expand, Fn<void(int)> apply);
 
@@ -125,6 +127,13 @@ public:
 
 private:
 	static constexpr int kFramesCount = 32;
+
+	struct KeyboardNavigationState {
+		int index = -1;
+		QPoint pointerPosition;
+		bool enabled = false;
+		bool expanding = false;
+	};
 
 	struct ExpandingRects {
 		QRect categories;
@@ -175,6 +184,10 @@ private:
 	[[nodiscard]] bool inVisibleArea(QPoint position) const;
 	[[nodiscard]] int lookupSelectedIndex(QPoint position) const;
 	void setSelected(int index);
+	void activateStripSelection();
+	void paintKeyboardSelection(QPainter &p);
+	[[nodiscard]] bool handleMenuKey(QWidget *target, QKeyEvent *e);
+	void moveGridSelection(int key);
 
 	void expand();
 	void cacheExpandIcon();
@@ -235,6 +248,7 @@ private:
 	int _skipx = 0;
 	int _skipy = 0;
 	int _pressed = -1;
+	KeyboardNavigationState _keyboard;
 	crl::time _shownAt = 0;
 	bool _useTransparency = false;
 	bool _appearing = false;
@@ -264,7 +278,7 @@ AttachSelectorResult AttachSelectorToMenu(
 	not_null<HistoryItem*> item,
 	Fn<void(ChosenReaction)> chosen,
 	TextWithEntities about,
-	IconFactory iconFactory = nullptr);
+	std::optional<int> *collapsedTop = nullptr);
 
 [[nodiscard]] auto AttachSelectorToMenu(
 	not_null<Ui::PopupMenu*> menu,

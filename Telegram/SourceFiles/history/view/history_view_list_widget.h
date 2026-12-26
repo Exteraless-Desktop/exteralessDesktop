@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/view/history_view_cursor_state.h"
 #include "history/view/history_view_element.h"
 #include "history/view/history_view_keyboard_text_selection.h"
+#include "history/view/history_view_link_preview.h"
 #include "history/view/history_view_touch_scroll.h"
 #include "history/history_inner_widget_accessibility.h"
 #include "history/history_view_highlight_manager.h"
@@ -249,6 +250,7 @@ public:
 	virtual void listLaunchDrag(
 		std::unique_ptr<QMimeData> data,
 		Fn<void()> finished) = 0;
+	virtual PreviewDestination listSendDestination() { return {}; }
 	virtual Ui::ElasticScroll *listScrollArea() const { return nullptr; }
 	virtual bool listThanosEffectEnabled() const { return true; }
 	virtual bool listShowForumThreadBars() const { return false; }
@@ -378,6 +380,7 @@ public:
 	void restoreState(not_null<ListMemento*> memento);
 	std::optional<int> scrollTopForPosition(
 		Data::MessagePosition position) const;
+	[[nodiscard]] Fn<Element*(const HistoryItem*)> viewLookup() const;
 	Element *viewByPosition(Data::MessagePosition position) const;
 	std::optional<int> scrollTopForView(not_null<Element*> view) const;
 	[[nodiscard]] bool animatedScrolling() const;
@@ -804,7 +807,17 @@ private:
 	void itemRemoved(not_null<const HistoryItem*> item);
 	QPoint mapPointToItem(QPoint point, const Element *view) const;
 
-	void showContextMenu(QContextMenuEvent *e, bool showFromTouch = false);
+	struct HighlightedMenuTarget {
+		not_null<Element*> view;
+		QRect bounds;
+	};
+
+	void setupHighlightedMenuShortcut();
+	void showHighlightedMenu(not_null<Element*> view);
+	void showContextMenu(
+		QContextMenuEvent *e,
+		bool showFromTouch = false,
+		std::optional<HighlightedMenuTarget> highlighted = std::nullopt);
 	void reactionChosen(ChosenReaction reaction);
 
 	void touchResetSpeed();
@@ -1103,6 +1116,7 @@ private:
 	FullMsgId _barItemId;
 	rpl::variable<QString> _barText;
 
+	LinkPreview _linkPreview;
 	MouseAction _mouseAction = MouseAction::None;
 	TextSelectType _mouseSelectType = TextSelectType::Letters;
 	QPoint _mousePosition;

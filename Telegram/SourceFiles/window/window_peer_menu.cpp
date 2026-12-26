@@ -300,7 +300,7 @@ public:
 		Dialogs::EntryState request,
 		const PeerMenuCallback &addAction,
 		Fn<void()> restartBot);
-	void fill();
+	void fill(Fn<void()> selectChat);
 
 private:
 	using Section = Dialogs::EntryState::Section;
@@ -314,7 +314,7 @@ private:
 	void fillWelcomeMessagesActions();
 	void fillArchiveActions();
 	void fillSavedSublistActions();
-	void fillContextMenuActions();
+	void fillContextMenuActions(Fn<void()> selectChat);
 	void fillSearchResultMenuActions();
 	void fillMonoforumPeerActions();
 
@@ -905,18 +905,8 @@ void Filler::addToggleArchive() {
 }
 
 void Filler::addClearHistory() {
-	if (_topic || _peer->isMonoforum()) {
+	if (_topic || !CanClearHistory(_peer)) {
 		return;
-	}
-	const auto channel = _peer->asChannel();
-	const auto isGroup = _peer->isChat() || _peer->isMegagroup();
-	if (channel) {
-		if (!channel->amIn()) {
-			return;
-		} else if (!channel->canDeleteMessages()
-			&& (!isGroup || channel->isPublic() || channel->isForum())) {
-			return;
-		}
 	}
 	_addAction(
 		tr::lng_profile_clear_history(tr::now),
@@ -1116,13 +1106,13 @@ void Filler::addDirectMessages() {
 }
 
 void Filler::addExportChat() {
-	if (!_peer->canExportChatHistory()) {
+	if (!_peer->canExportChatHistory(_topic)) {
 		return;
 	}
 	const auto peer = _peer;
 	const auto navigation = _controller;
-	if (const auto topic = _thread->asTopic()) {
-		const auto topicRootId = topic->rootId();
+	if (_topic) {
+		const auto topicRootId = _topic->rootId();
 		_addAction(
 			tr::lng_profile_export_topic(tr::now),
 			[=] { PeerMenuExportTopic(navigation, peer, topicRootId); },
@@ -1759,7 +1749,7 @@ void Filler::addSendMoney() {
 	}
 }
 
-void Filler::fill() {
+void Filler::fill(Fn<void()> selectChat) {
 	if (_folder) {
 		fillArchiveActions();
 	} else if (_sublist && _peer->isSelf()) {
@@ -1772,7 +1762,9 @@ void Filler::fill() {
 	case Section::Scheduled: fillScheduledActions(); break;
 	case Section::WelcomeMessages: fillWelcomeMessagesActions(); break;
 	case Section::ContextMenu:
-	case Section::SubsectionTabsMenu: fillContextMenuActions(); break;
+	case Section::SubsectionTabsMenu:
+		fillContextMenuActions(std::move(selectChat));
+		break;
 	case Section::SearchResultMenu: fillSearchResultMenuActions(); break;
 	case Section::SavedSublist: fillMonoforumPeerActions(); break;
 	default: Unexpected("_request.section in Filler::fill.");
@@ -1925,6 +1917,7 @@ void Filler::fillChatsListActions() {
 	addNewMembers();
 	addBoostChat();
 	addVideoChat();
+	addExportChat();
 	_addAction(PeerMenuCallback::Args{ .isSeparator = true });
 	addReport();
 	if (_peer->asChannel()->amIn()) {
@@ -1957,7 +1950,7 @@ void Filler::addVideoChat() {
 	});
 }
 
-void Filler::fillContextMenuActions() {
+void Filler::fillContextMenuActions(Fn<void()> selectChat) {
 	const auto history = _request.key.history();
 	const auto channel = history ? history->peer->asChannel() : nullptr;
 	if (channel && !channel->amIn() && !history->inChatList()) {
@@ -1984,6 +1977,12 @@ void Filler::fillContextMenuActions() {
 	addBanFromChannel();
 	addClearHistory();
 	AyuUi::AddDeleteOwnMessagesAction(_peer, _topic, _controller, _addAction);
+	if (selectChat) {
+		_addAction(
+			tr::lng_dialogs_select(tr::now),
+			std::move(selectChat),
+			&st::menuIconSelect);
+	}
 	addDeleteChat();
 	addLeaveChat();
 	addDeleteTopic();
@@ -2081,6 +2080,9 @@ void Filler::fillRepliesActions() {
 	addBoostChat();
 	addCreatePoll();
 	addCreateTodoList();
+	if (_topic) {
+		addExportChat();
+	}
 	addToggleTopicClosed();
 	addDeleteTopic();
 }
@@ -2291,11 +2293,18 @@ void PeerMenuExportTopic(
 		not_null<Window::SessionNavigation*> navigation,
 		not_null<PeerData*> peer,
 		MsgId topicRootId) {
-	base::call_delayed(st::defaultPopupMenu.showDuration, [=] {
-		const auto topic = peer->forumTopicFor(topicRootId);
-		const auto topicTitle = topic ? topic->title() : QString();
-		Core::App().exportManager().startTopic(peer, topicRootId, topicTitle);
-	});
+	base::call_delayed(
+		st::defaultPopupMenu.showDuration,
+		crl::guard(navigation, [=] {
+			const auto topic = peer->forumTopicFor(topicRootId);
+			if (!topic || !peer->canExportChatHistory(topic)) {
+				return;
+			}
+			Core::App().exportManager().startTopic(
+				peer,
+				topicRootId,
+				topic->title());
+		}));
 }
 
 void PeerMenuDeleteContact(
@@ -4316,6 +4325,19 @@ void ToggleHistoryArchived(
 		callback);
 }
 
+bool CanClearHistory(not_null<PeerData*> peer) {
+	if (peer->isMonoforum()) {
+		return false;
+	}
+	const auto channel = peer->asChannel();
+	return !channel
+		|| (channel->amIn()
+			&& (channel->canDeleteMessages()
+				|| (peer->isMegagroup()
+					&& !channel->isPublic()
+					&& !channel->isForum())));
+}
+
 Fn<void()> ClearHistoryHandler(
 		not_null<Window::SessionController*> controller,
 		not_null<PeerData*> peer) {
@@ -4324,6 +4346,31 @@ Fn<void()> ClearHistoryHandler(
 			controller->show(Box<DeleteMessagesBox>(peer, true));
 		}
 	};
+}
+
+void LeaveAsCreator(
+		std::shared_ptr<Ui::Show> show,
+		not_null<PeerData*> peer,
+		std::shared_ptr<mtpRequestId> requestId,
+		Fn<void()> leave) {
+	if (*requestId > 0) {
+		return;
+	}
+	*requestId = peer->session().api().request(
+		MTPmessages_GetFutureChatCreatorAfterLeave(
+			peer->input()
+	)).done([=](const MTPUser &result) {
+		*requestId = 0;
+		if (result.type() == mtpc_userEmpty) {
+			leave();
+		} else {
+			const auto user = peer->owner().processUser(result);
+			show->show(Box(SelectFutureOwnerbox, peer, user, leave));
+		}
+	}).fail([=](const MTP::Error &error) {
+		*requestId = 0;
+		leave();
+	}).send();
 }
 
 Fn<void()> DeleteAndLeaveHandler(
@@ -4341,24 +4388,7 @@ Fn<void()> DeleteAndLeaveHandler(
 		const auto requestId = std::make_shared<mtpRequestId>(0);
 		const auto show = controller->uiShow();
 		const auto leaveAsCreator = [=](Fn<void()> leave) {
-			if (*requestId > 0) {
-				return;
-			}
-			*requestId = peer->session().api().request(
-				MTPmessages_GetFutureChatCreatorAfterLeave(
-					peer->input()
-			)).done([=](const MTPUser &result) {
-				*requestId = 0;
-				if (result.type() == mtpc_userEmpty) {
-					leave();
-				} else {
-					const auto user = peer->owner().processUser(result);
-					show->show(Box(SelectFutureOwnerbox, peer, user, leave));
-				}
-			}).fail([=](const MTP::Error &error) {
-				*requestId = 0;
-				leave();
-			}).send();
+			LeaveAsCreator(show, peer, requestId, leave);
 		};
 		return [=] {
 			if (controller->showFrozenError() || (*requestId > 0)) {
@@ -4391,8 +4421,14 @@ void FillDialogsEntryMenu(
 		not_null<SessionController*> controller,
 		Dialogs::EntryState request,
 		const PeerMenuCallback &callback,
-		Fn<void()> restartBot) {
-	Filler(controller, request, callback, std::move(restartBot)).fill();
+		Fn<void()> restartBot,
+		Fn<void()> selectChat) {
+	auto filler = Filler(
+		controller,
+		request,
+		callback,
+		std::move(restartBot));
+	filler.fill(std::move(selectChat));
 }
 
 bool FillVideoChatMenu(

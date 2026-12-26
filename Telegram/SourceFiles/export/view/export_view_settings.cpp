@@ -197,6 +197,7 @@ void SettingsWidget::setupFullExportOptions(
 		container,
 		tr::lng_export_option_public_channels(tr::now),
 		Type::PublicChannels);
+	addLimitsLabel(container);
 }
 
 void SettingsWidget::setupMediaOptions(
@@ -424,17 +425,15 @@ void SettingsWidget::addLimitsLabel(
 		std::move(fromLink),
 		lt_till,
 		std::move(tillLink),
-		tr::marked
-	) | rpl::after_next([=] {
-		container->resizeToWidth(container->width());
-	});
+		tr::marked);
 
 	const auto label = container->add(
 		object_ptr<Ui::FlatLabel>(
 			container,
 			std::move(datesText),
 			st::boxLabel),
-		st::exportLimitsPadding);
+		st::exportLimitsPadding,
+		style::al_justify);
 
 	const auto removeTime = [](TimeId dateTime) {
 		return base::unixtime::serialize(
@@ -481,10 +480,11 @@ void SettingsWidget::addLimitsLabel(
 					settings.singlePeerFrom = limit;
 				});
 			};
+			const auto till = readData().singlePeerTill;
 			editDateLimit(
 				readData().singlePeerFrom,
 				0,
-				readData().singlePeerTill,
+				(till > 0) ? (till - 1) : 0,
 				tr::lng_export_from_beginning(),
 				done);
 		} else if (url == u"internal:edit_from_time"_q) {
@@ -512,8 +512,7 @@ void SettingsWidget::addLimitsLabel(
 		} else if (url == u"internal:edit_till"_q) {
 			const auto done = [=](TimeId limit) {
 				changeData([&](Settings &settings) {
-					if (limit <= settings.singlePeerFrom
-							&& settings.singlePeerFrom) {
+					if (limit > 0 && limit <= settings.singlePeerFrom) {
 						settings.singlePeerTill = settings.singlePeerFrom
 							+ kOffset;
 					} else {

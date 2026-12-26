@@ -34,6 +34,7 @@ namespace Api {
 struct MessageToSend;
 struct SendOptions;
 struct SendAction;
+struct AlbumOrder;
 struct VideoCoverEdit;
 } // namespace Api
 
@@ -235,8 +236,13 @@ private:
 
 	[[nodiscard]] Api::SendAction prepareSendAction(
 		Api::SendOptions options) const;
-	void send();
+	[[nodiscard]] bool showSendMessageError(
+		const TextWithTags &textWithTags) const;
+	void sendScheduled(Api::SendOptions initialOptions);
 	void send(Api::SendOptions options);
+	void sendTextWithTags(
+		TextWithTags textWithTags,
+		Api::SendOptions options);
 	void sendVoice(const Controls::VoiceToSend &data);
 	void sendVoice(
 		const Controls::VoiceToSend &data,
@@ -246,7 +252,8 @@ private:
 		Api::SendOptions options,
 		mtpRequestId *const saveEditMsgRequestId,
 		bool spoilered,
-		Api::VideoCoverEdit videoCover);
+		Api::VideoCoverEdit videoCover,
+		std::shared_ptr<Api::AlbumOrder> albumOrder);
 	void highlightSingleNewMessage(const Data::MessagesSlice &slice);
 	void chooseAttach();
 	[[nodiscard]] SendMenu::Details sendMenuDetails() const override;

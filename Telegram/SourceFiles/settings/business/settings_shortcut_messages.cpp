@@ -217,7 +217,7 @@ private:
 	bool sendExistingDocument(
 		not_null<DocumentData*> document,
 		Api::SendOptions options,
-		std::optional<MsgId> localId);
+		TextWithTags caption);
 	void sendExistingPhoto(not_null<PhotoData*> photo);
 	bool sendExistingPhoto(
 		not_null<PhotoData*> photo,
@@ -241,7 +241,8 @@ private:
 		Api::SendOptions options,
 		mtpRequestId *const saveEditMsgRequestId,
 		bool spoilered,
-		Api::VideoCoverEdit videoCover);
+		Api::VideoCoverEdit videoCover,
+		std::shared_ptr<Api::AlbumOrder> albumOrder);
 	void chooseAttach(std::optional<bool> overrideSendImagesAsPhotos);
 	[[nodiscard]] FullReplyTo replyTo() const;
 	void doSetInnerFocus();
@@ -665,6 +666,7 @@ void ShortcutMessages::setupComposeControls() {
 	});
 	_composeControls->setHistory({
 		.history = _history.get(),
+		.lookupView = _inner->viewLookup(),
 		.sendActionFactory = [=] { return prepareSendAction({}); },
 		.writeRestriction = std::move(writeRestriction),
 	});
@@ -700,7 +702,8 @@ void ShortcutMessages::setupComposeControls() {
 					data.options,
 					saveEditMsgRequestId,
 					spoiler,
-					data.videoCover);
+					data.videoCover,
+					data.albumOrder);
 			}
 		}
 	}, lifetime());
@@ -725,7 +728,10 @@ void ShortcutMessages::setupComposeControls() {
 	_composeControls->fileChosen(
 	) | rpl::on_next([=](ChatHelpers::FileChosen data) {
 		_controller->hideLayer(anim::type::normal);
-		sendExistingDocument(data.document, {}, std::nullopt);
+		sendExistingDocument(
+			data.document,
+			data.options,
+			std::move(data.caption));
 	}, lifetime());
 
 	_composeControls->photoChosen(
@@ -1219,11 +1225,12 @@ void ShortcutMessages::sendVoice(ComposeControls::VoiceToSend &&data) {
 		std::move(action));
 
 	_composeControls->cancelReplyMessage();
-	_composeControls->clearListenState();
+	_composeControls->clearListenState(data.preview);
 	finishSending();
 }
 
 void ShortcutMessages::send(Api::SendOptions options) {
+	options.fromStickerSet = _composeControls->hasEmojiFromPack();
 	if (showPremiumRequired()) {
 		return;
 	}
@@ -1245,7 +1252,8 @@ void ShortcutMessages::edit(
 		Api::SendOptions options,
 		mtpRequestId *const saveEditMsgRequestId,
 		bool spoilered,
-		Api::VideoCoverEdit videoCover) {
+		Api::VideoCoverEdit videoCover,
+		std::shared_ptr<Api::AlbumOrder> albumOrder) {
 	if (*saveEditMsgRequestId) {
 		return;
 	}
@@ -1295,7 +1303,10 @@ void ShortcutMessages::edit(
 			*saveEditMsgRequestId = 0;
 		}
 
-		if (ranges::contains(Api::kDefaultEditMessagesErrors, error)) {
+		if (error == Api::kAlbumOrderFailed) {
+			_controller->showToast(
+				tr::lng_unconfirmed_auth_review_failed(tr::now));
+		} else if (ranges::contains(Api::kDefaultEditMessagesErrors, error)) {
 			_controller->showToast(tr::lng_edit_error(tr::now));
 		} else if (error == u"MESSAGE_NOT_MODIFIED"_q) {
 			_composeControls->cancelEditMessage();
@@ -1316,7 +1327,8 @@ void ShortcutMessages::edit(
 		crl::guard(this, done),
 		crl::guard(this, fail),
 		spoilered,
-		videoCover);
+		videoCover,
+		albumOrder);
 
 	_composeControls->hidePanelsAnimated();
 	doSetInnerFocus();
@@ -1502,15 +1514,14 @@ void ShortcutMessages::doSetInnerFocus() {
 bool ShortcutMessages::sendExistingDocument(
 		not_null<DocumentData*> document,
 		Api::SendOptions options,
-		std::optional<MsgId> localId) {
+		TextWithTags caption) {
 	if (showPremiumRequired()) {
 		return false;
 	}
 
-	Api::SendExistingDocument(
-		Api::MessageToSend(prepareSendAction(options)),
-		document,
-		localId);
+	auto message = Api::MessageToSend(prepareSendAction(options));
+	message.textWithTags = std::move(caption);
+	Api::SendExistingDocument(std::move(message), document);
 
 	_composeControls->clearFieldAfterStickerSend();
 	_composeControls->cancelReplyMessage();

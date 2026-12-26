@@ -142,6 +142,7 @@ public:
 	History *listTranslateHistory() override;
 	void listAddTranslatedItems(
 		not_null<TranslateTracker*> tracker) override;
+	PreviewDestination listSendDestination() override;
 	Ui::ElasticScroll *listScrollArea() const override;
 	bool listThanosEffectEnabled() const override;
 

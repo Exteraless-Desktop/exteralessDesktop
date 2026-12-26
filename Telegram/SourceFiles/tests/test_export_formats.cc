@@ -19,7 +19,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtCore/QJsonDocument>
 #include <QtCore/QLocale>
 #include <QtCore/QTemporaryDir>
-#include <QtCore/QTimeZone>
 
 #include <cstdio>
 
@@ -631,6 +630,28 @@ void EmulateDownloads(MessagesSlice &result, const SliceFixture &slice) {
 	return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
+[[nodiscard]] QString CheckEmptyJsonExport() {
+	const auto directory = QTemporaryDir();
+	if (!directory.isValid()) {
+		return directory.errorString();
+	}
+	auto settings = Settings();
+	settings.path = directory.path() + '/';
+	settings.format = Output::Format::Json;
+	auto writer = Output::CreateWriter(settings.format);
+	if (!writer->start(settings, FixtureEnvironment(), nullptr)
+		|| !writer->writeDialogsStart(DialogsInfo())
+		|| !writer->writeDialogsEnd()
+		|| !writer->finish()) {
+		return u"could not write an export with no dialogs"_q;
+	}
+	const auto path = writer->mainFilePath();
+	writer.reset();
+	return QJsonDocument::fromJson(ReadFile(path)).isObject()
+		? QString()
+		: u"result.json is not a JSON object"_q;
+}
+
 [[nodiscard]] std::vector<HtmlRecord> SplitRecords(const QByteArray &page) {
 	const auto start = QByteArray("<div class=\"message ");
 	const auto marker = QByteArray("id=\"message");
@@ -1044,18 +1065,10 @@ void EmulateDownloads(MessagesSlice &result, const SliceFixture &slice) {
 	});
 }
 
-[[nodiscard]] QByteArray Zone() {
-	return QTimeZone::systemTimeZone().displayName(
-		QTimeZone::StandardTime,
-		QTimeZone::OffsetName).toUtf8();
-}
-
 [[nodiscard]] QByteArray DateHtml(const char *title, const char *time) {
 	return "<div class=\"pull_right date details\" title=\""
 		+ QByteArray(title)
-		+ ' '
-		+ Zone()
-		+ "\">\n"
+		+ " UTC+03:00\">\n"
 		+ time
 		+ '\n';
 }
@@ -1065,9 +1078,7 @@ void EmulateDownloads(MessagesSlice &result, const SliceFixture &slice) {
 		+ QByteArray(name)
 		+ "<span class=\"date details\" title=\""
 		+ date
-		+ ' '
-		+ Zone()
-		+ "\"> "
+		+ " UTC+03:00\"> "
 		+ date
 		+ "</span>";
 }
@@ -1612,6 +1623,7 @@ void EmulateDownloads(MessagesSlice &result, const SliceFixture &slice) {
 		const Outputs &outputs,
 		const std::vector<ActionRow> &rows) {
 	auto result = std::vector<std::pair<QString, QString>>();
+	result.emplace_back(u"json.empty_dialogs"_q, CheckEmptyJsonExport());
 	for (const auto &check : Checks()) {
 		result.emplace_back(
 			QString::fromLatin1(check.name),

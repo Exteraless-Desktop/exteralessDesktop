@@ -17,7 +17,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "boxes/share_box.h"
 #include "boxes/sticker_set_box.h"
 #include "boxes/stickers_box.h"
-#include "boxes/stickers_box.h"
 #include "chat_helpers/stickers_list_footer.h"
 #include "chat_helpers/stickers_lottie.h"
 #include "core/application.h"
@@ -41,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_session_settings.h"
 #include "media/clip/media_clip_reader.h"
 #include "menu/menu_send.h" // SendMenu::FillSendMenu
+#include "settings/sections/settings_stickers.h"
 #include "storage/storage_account.h"
 #include "ui/boxes/confirm_box.h"
 #include "ui/controls/tabbed_search.h"
@@ -340,16 +340,7 @@ StickersListWidget::StickersListWidget(
 		setupSearch();
 	}
 
-	_settings->addClickHandler([=] {
-		if (const auto window = _show->resolveWindow()) {
-			// While media viewer can't show StickersBox.
-			using Section = StickersBox::Section;
-			window->show(
-				Box<StickersBox>(_show, Section::Installed, _isMasks));
-			Core::App().hideMediaView();
-			Window::ActivateWindow(window);
-		}
-	});
+	_settings->addClickHandler([=] { openSettings(); });
 
 	session().downloaderTaskFinished(
 	) | rpl::on_next([=] {
@@ -368,6 +359,34 @@ StickersListWidget::StickersListWidget(
 	}, lifetime());
 
 	if (!_isEffects) {
+		session().data().stickers().setDeleted(
+		) | rpl::on_next([=](uint64 id) {
+			clearSelection();
+			const auto belongs = [=](not_null<DocumentData*> document) {
+				const auto sticker = document->sticker();
+				return sticker && sticker->set.id == id;
+			};
+			std::erase_if(_filteredStickers, belongs);
+			for (auto &[query, ids] : _searchSetsCache) {
+				std::erase(ids, id);
+			}
+			for (auto &[query, ids] : _searchStickersCache) {
+				std::erase_if(ids, [&](DocumentId documentId) {
+					return belongs(session().data().document(documentId));
+				});
+			}
+			const auto row = ranges::find(_officialSets, id, &Set::id);
+			if (row != end(_officialSets)) {
+				if (row - begin(_officialSets) < _featuredSetsCount) {
+					--_featuredSetsCount;
+				}
+				_officialSets.erase(row);
+			}
+			refreshStickers();
+			if (_section == Section::Search) {
+				refreshSearchRows();
+			}
+		}, lifetime());
 		session().data().stickers().recentUpdated(_isMasks
 			? Data::StickersType::Masks
 			: Data::StickersType::Stickers
@@ -458,17 +477,7 @@ object_ptr<TabbedSelector::InnerFooter> StickersListWidget::createFooter() {
 	}, _footer->lifetime());
 
 	_footer->openSettingsRequests(
-	) | rpl::on_next([=] {
-		const auto onlyFeatured = !_isMasks && _mySets.empty();
-		_show->showBox(Box<StickersBox>(
-			_show,
-			(onlyFeatured
-				? StickersBox::Section::Featured
-				: _isMasks
-				? StickersBox::Section::Masks
-				: StickersBox::Section::Installed),
-			onlyFeatured ? false : _isMasks));
-	}, _footer->lifetime());
+	) | rpl::on_next([=] { openSettings(); }, _footer->lifetime());
 
 	return result;
 }
@@ -3110,7 +3119,9 @@ base::unique_qptr<Ui::PopupMenu> StickersListWidget::fillContextMenu(
 	auto menu = base::make_unique_q<Ui::PopupMenu>(this, st().menu);
 
 	const auto document = set.stickers[sticker->index].document;
+	const auto fromSet = (set.set != nullptr);
 	const auto send = crl::guard(this, [=](Api::SendOptions options) {
+		options.fromStickerSet = fromSet;
 		_chosen.fire({
 			.document = document,
 			.options = options,
@@ -3369,9 +3380,11 @@ void StickersListWidget::mouseReleaseEvent(QMouseEvent *e) {
 					sticker->section,
 					sticker->index,
 					document);
+				const auto fromSet = (set.set != nullptr);
 				const auto sendStickerCallback = crl::guard(this, [=] {
 					_chosen.fire({
 						.document = document,
+						.options = { .fromStickerSet = fromSet },
 						.messageSendingFrom = from,
 					});
 				});
@@ -3735,6 +3748,17 @@ void StickersListWidget::refreshSearchIndex() {
 		const auto string = set.title + ' ' + set.shortName;
 		const auto list = TextUtilities::PrepareSearchWords(string);
 		_searchIndex.emplace_back(set.id, list);
+	}
+}
+
+void StickersListWidget::openSettings() {
+	if (_isMasks) {
+		_show->showBox(
+			Box<StickersBox>(_show, StickersBox::Section::Masks, true));
+	} else if (const auto window = _show->resolveWindow()) {
+		window->showSettings(Settings::StickersId());
+		Core::App().hideMediaView();
+		Window::ActivateWindow(window);
 	}
 }
 
@@ -4572,38 +4596,10 @@ object_ptr<Ui::BoxContent> MakeConfirmRemoveSetBox(
 							MTP_string(set->shortName)))
 					).send();
 				}
-				auto writeRecent = false;
-				auto &recent = session->data().stickers().getRecentPack();
-				for (auto i = recent.begin(); i != recent.cend();) {
-					if (set->stickers.indexOf(i->first) >= 0) {
-						i = recent.erase(i);
-						writeRecent = true;
-					} else {
-						++i;
-					}
-				}
-				set->flags &= ~SetFlag::Installed;
-				set->installDate = TimeId(0);
-				auto &orderRef = (set->type() == Data::StickersType::Emoji)
-					? session->data().stickers().emojiSetsOrderRef()
-					: (set->type() == Data::StickersType::Masks)
-					? session->data().stickers().maskSetsOrderRef()
-					: session->data().stickers().setsOrderRef();
-				const auto removeIndex = orderRef.indexOf(setId);
-				if (removeIndex >= 0) {
-					orderRef.removeAt(removeIndex);
-				}
-				if (set->type() == Data::StickersType::Emoji) {
-					session->local().writeInstalledCustomEmoji();
-				} else if (set->type() == Data::StickersType::Masks) {
-					session->local().writeInstalledMasks();
-				} else {
-					session->local().writeInstalledStickers();
-				}
-				if (writeRecent) {
-					session->saveSettings();
-				}
-				session->data().stickers().notifyUpdated(set->type());
+				session->data().stickers().removeFromInstalled(
+					set->type(),
+					{ setId },
+					Data::Stickers::Removal::Uninstall);
 			}
 		},
 		.confirmText = tr::lng_stickers_remove_pack_confirm(),

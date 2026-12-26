@@ -469,6 +469,10 @@ void Selector::setLowersAfterAppearance(bool low) {
 	_lowersAfterAppearance = low;
 }
 
+int Selector::collapsedTopInParent() const {
+	return y() + _outer.top() + marginsForShadow().top();
+}
+
 void Selector::initGeometry(int innerTop) {
 	const auto margins = marginsForShadow();
 	const auto parent = parentWidget()->rect();
@@ -520,6 +524,9 @@ void Selector::initGeometry(int innerTop) {
 }
 
 void Selector::beforeDestroy() {
+	if (_keyboard.enabled) {
+		QCoreApplication::instance()->removeEventFilter(this);
+	}
 	if (_list) {
 		_list->beforeHiding();
 	}
@@ -558,7 +565,10 @@ void Selector::updateShowState(
 	} else if (_toggling && !isHidden()) {
 		hide();
 	}
-	if (!_appearing && !_low && _lowersAfterAppearance) {
+	if (!_appearing
+		&& !_low
+		&& _lowersAfterAppearance
+		&& !(_keyboard.enabled && _expandScheduled)) {
 		_low = true;
 		lower();
 	}
@@ -686,6 +696,7 @@ void Selector::paintCollapsed(QPainter &p) {
 	} else {
 		p.fillRect(_outer.marginsRemoved(marginsForShadow()), _st.bg);
 	}
+	paintKeyboardSelection(p);
 	_strip->paint(
 		p,
 		_inner.topLeft() + QPoint(_skipx, _skipy - skipYBubbleUpShift()),
@@ -856,7 +867,12 @@ void Selector::finishExpand() {
 		_footer->show();
 	}
 	_scroll->show();
-	_list->afterShown();
+	if (_keyboard.expanding) {
+		setFocus(Qt::OtherFocusReason);
+		moveGridSelection(Qt::Key_Home);
+	} else {
+		_list->afterShown();
+	}
 	_show->session().api().updateCustomEmoji();
 }
 
@@ -882,18 +898,8 @@ void Selector::showEvent(QShowEvent *e) {
 	_shownAt = crl::now();
 }
 
-bool Selector::eventFilter(QObject *obj, QEvent *e) {
-	if (_expandScheduled
-		&& e->type() == QEvent::MouseButtonPress
-		&& !QRect(mapToGlobal(QPoint(0, 0)), size()).contains(
-			static_cast<QMouseEvent*>(e)->globalPosition().toPoint())) {
-		_escapes.fire({});
-	}
-	return RpWidget::eventFilter(obj, e);
-}
-
 void Selector::mouseMoveEvent(QMouseEvent *e) {
-	if (!_strip) {
+	if (!_strip || _keyboard.index >= 0) {
 		return;
 	}
 	setSelected(lookupSelectedIndex(e->pos()));
@@ -936,7 +942,7 @@ void Selector::setSelected(int index) {
 }
 
 void Selector::leaveEventHook(QEvent *e) {
-	if (!_strip) {
+	if (!_strip || _keyboard.index >= 0) {
 		return;
 	}
 	setSelected(-1);
@@ -974,6 +980,10 @@ void Selector::mouseReleaseEvent(QMouseEvent *e) {
 #endif // !Q_OS_UNIX
 	}
 	_pressed = -1;
+	activateStripSelection();
+}
+
+void Selector::activateStripSelection() {
 	const auto selected = _strip->selected();
 	if (selected == Strip::AddedButton::Expand) {
 		expand();
@@ -1061,7 +1071,6 @@ void Selector::expand() {
 				+ additionalBottom
 				- shift
 				- parentGrown);
-		raise();
 		if (additionalTop > 0) {
 			_outer.translate(0, additionalTop);
 			_outerWithBubble.translate(0, additionalTop);
@@ -1073,12 +1082,19 @@ void Selector::expand() {
 			}
 		}
 	}
+	if (_keyboard.enabled
+		|| additionalBottom > 0
+		|| additionalTop > 0) {
+		raise();
+	}
 	if (_bubbleUp) {
 		_bubbleUp = false;
 		paintBackgroundToBuffer();
 	}
 	clearMask();
-	QCoreApplication::instance()->installEventFilter(this);
+	if (!_keyboard.enabled) {
+		QCoreApplication::instance()->installEventFilter(this);
+	}
 
 	createList();
 	cacheExpandIcon();
@@ -1397,7 +1413,7 @@ AttachSelectorResult AttachSelectorToMenu(
 		not_null<HistoryItem*> item,
 		Fn<void(ChosenReaction)> chosen,
 		TextWithEntities about,
-		IconFactory iconFactory) {
+		std::optional<int> *collapsedTop) {
 	const auto &settings = AyuSettings::getInstance();
 	if (!AyuUi::needToShowItem(settings.showReactionsPanelInContextMenu())) {
 		return AttachSelectorResult::Skipped;
@@ -1418,8 +1434,7 @@ AttachSelectorResult AttachSelectorToMenu(
 		st::reactPanelEmojiPan,
 		controller->uiShow(),
 		Data::LookupPossibleReactions(item, true),
-		std::move(about),
-		std::move(iconFactory));
+		std::move(about));
 	if (!result) {
 		return result.error();
 	}
@@ -1448,6 +1463,9 @@ AttachSelectorResult AttachSelectorToMenu(
 		}
 	});
 
+	if (collapsedTop) {
+		*collapsedTop = selector->collapsedTopInParent();
+	}
 	return AttachSelectorResult::Attached;
 }
 
