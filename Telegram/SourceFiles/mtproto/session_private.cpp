@@ -1488,6 +1488,8 @@ void SessionPrivate::handleReceived() {
 		const auto badTime = (lag < -60) || (lag > kMaxServerTimeLag);
 		if (badTime) {
 			DEBUG_LOG(("MTP Info: bad server time from msg_id: %1, my time: %2").arg(serverTime).arg(clientTime));
+		} else if (serverTime > clientTime) {
+			base::unixtime::update(serverTime);
 		}
 
 		bool wasConnected = (getState() == ConnectedState);

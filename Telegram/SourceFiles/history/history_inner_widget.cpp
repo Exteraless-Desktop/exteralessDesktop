@@ -127,7 +127,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/widgets/popup_menu.h"
 #include "ui/delayed_activation.h"
 #include "ui/inactive_press.h"
-#include "ui/painter.h"
 #include "ui/power_saving.h"
 #include "ui/rect.h"
 #include "ui/screen_reader_mode.h"
@@ -140,6 +139,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_menu_icons.h"
 
+#include <QtGui/QPainter>
 #include <QtGui/QClipboard>
 #include <QtWidgets/QApplication>
 #include <QtCore/QCoreApplication>
@@ -161,7 +161,6 @@ namespace {
 
 constexpr auto kScrollDateHideTimeout = 800;
 constexpr auto kScrollDateHideOnDayCrossingTimeout = crl::time(3000);
-constexpr auto kUnloadHeavyPartsPages = 2;
 constexpr auto kClearUserpicsAfter = 50;
 
 // Helper binary search for an item in a list that is not completely
@@ -1471,7 +1470,7 @@ auto HistoryInner::selectedItemsForExport() const
 }
 
 void HistoryInner::paintEmpty(
-		Painter &p,
+		QPainter &p,
 		not_null<const Ui::ChatStyle*> st,
 		int width,
 		int height) {
@@ -1515,7 +1514,7 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
 		mouseActionUpdate();
 	}
 
-	Painter p(this);
+	auto p = QPainter(this);
 	auto clip = e->rect();
 
 	auto context = preparePaintContext(clip);
@@ -4793,7 +4792,6 @@ void HistoryInner::visibleAreaUpdated(int top, int bottom) {
 	_visibleAreaTop = top;
 	_visibleAreaBottom = bottom;
 	markReadMetricsStale();
-	const auto visibleAreaHeight = bottom - top;
 
 	// if history has pending resize events we should not update scrollTopItem
 	if (hasPendingResizedItems()) {
@@ -4835,16 +4833,11 @@ void HistoryInner::visibleAreaUpdated(int top, int bottom) {
 	}
 
 	// Unload lottie animations.
-	const auto pages = kUnloadHeavyPartsPages;
-	const auto from = _visibleAreaTop - pages * visibleAreaHeight;
-	const auto till = _visibleAreaBottom + pages * visibleAreaHeight;
-	session().data().unloadHeavyViewParts(_elementDelegate, from, till);
-	if (_migratedElementDelegate) {
-		session().data().unloadHeavyViewParts(
-			_migratedElementDelegate,
-			from,
-			till);
-	}
+	session().data().unloadHeavyViewParts(
+		_elementDelegate,
+		_migrated ? _migrated->delegateMixin()->delegate().get() : nullptr,
+		top,
+		bottom);
 	checkActivation();
 
 	_emojiInteractions->visibleAreaUpdated(
@@ -6962,21 +6955,34 @@ QAccessible::Role HistoryInner::accessibilityChildSubItemRole() const {
 	return QAccessible::Cell;
 }
 
-QString HistoryInner::accessibilityChildSubItemName(
-		int row,
-		int column) const {
+auto HistoryInner::accessibilitySubItemAt(int row, int column) const
+-> std::optional<HistoryView::MessageSubItem> {
 	const auto barIndex = accessibilityUnreadBarIndex();
 	if (barIndex >= 0 && row == barIndex) {
-		return {};
+		return std::nullopt;
 	}
 	const auto &active = computeActiveColumns(row);
 	if (column < 0 || column >= int(active.size())) {
-		return {};
+		return std::nullopt;
 	}
-	return HistoryView::MessageSubItemLabel(active[column]);
+	return active[column];
 }
 
-QString HistoryInner::accessibilityChildSubItemValue(
+QString HistoryInner::accessibilityChildSubItemDescription(
+		int row,
+		int column) const {
+	const auto item = accessibilitySubItemAt(row, column);
+	return item ? HistoryView::MessageSubItemLabel(*item) : QString();
+}
+
+QString HistoryInner::accessibilityChildSubItemIdentifier(
+		int row,
+		int column) const {
+	const auto item = accessibilitySubItemAt(row, column);
+	return item ? HistoryView::MessageSubItemIdentifier(*item) : QString();
+}
+
+QString HistoryInner::accessibilityChildSubItemName(
 		int row,
 		int column) const {
 	const auto barIndex = accessibilityUnreadBarIndex();

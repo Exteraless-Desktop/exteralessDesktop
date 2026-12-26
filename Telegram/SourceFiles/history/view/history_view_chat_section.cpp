@@ -125,7 +125,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/widgets/labels.h"
 #include "ui/widgets/popup_menu.h"
 #include "ui/widgets/scroll_area.h"
-#include "ui/painter.h"
 #include "ui/rect.h"
 #include "ui/screen_reader_mode.h"
 #include "ui/ui_utility.h"
@@ -140,6 +139,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_layers.h"
 #include "styles/style_window.h"
 
+#include <QtGui/QPainter>
 #include <limits>
 #include <QtCore/QMimeData>
 
@@ -5045,7 +5045,7 @@ void ChatWidget::paintEvent(QPaintEvent *e) {
 
 	const auto bar = suggestOptionsBarRect();
 	if (!bar.isEmpty()) {
-		auto p = Painter(this);
+		auto p = QPainter(this);
 		p.fillRect(myrtlrect(bar), st::historyReplyBg);
 		_suggestOptions->paintBar(p, bar.x(), bar.y(), width());
 	}
@@ -5110,6 +5110,16 @@ void ChatWidget::updateInnerVisibleArea() {
 		auto state = ListMemento();
 		_inner->saveState(&state);
 		saveHistoryScrollState(state);
+		const auto max = _inner->height();
+		const auto top = std::clamp(scrollTop, 0, max);
+		const auto bottom = std::clamp(scrollTop + _scroll->height(), 0, max);
+		if (top < bottom) {
+			session().data().unloadHeavyViewParts(
+				nullptr,
+				_inner.data(),
+				top,
+				bottom);
+		}
 	}
 	if (_lastScrollTop != scrollTop) {
 		if (!_synteticScrollEvent) {
@@ -6451,7 +6461,7 @@ void ChatWidget::listOpenDocument(
 }
 
 void ChatWidget::listPaintEmpty(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &context) {
 	if (_aboutView && _aboutView->view()) {
 		return;

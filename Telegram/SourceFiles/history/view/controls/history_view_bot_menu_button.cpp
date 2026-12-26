@@ -14,7 +14,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/text/text_lottie_custom_emoji.h"
 #include "ui/text/text_utilities.h"
 #include "ui/emoji_config.h"
-#include "ui/painter.h"
 #include "ui/rect.h"
 
 #include "styles/style_chat.h"
@@ -296,7 +295,7 @@ void BotMenuButton::paintEvent(QPaintEvent *e) {
 	}
 	const auto &st = st::historyBotMenuButton;
 	const auto over = isOver() || isDown();
-	Painter p(this);
+	auto p = QPainter(this);
 	p.setPen(over ? st.textFgOver : st.textFg);
 	auto local = st::defaultTextPalette;
 	local.linkFg = over ? st.numbersTextFgOver : st.numbersTextFg;

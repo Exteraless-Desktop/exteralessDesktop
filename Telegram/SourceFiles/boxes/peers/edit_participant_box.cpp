@@ -308,7 +308,7 @@ int EditParticipantBox::Inner::resizeGetHeight(int newWidth) {
 }
 
 void EditParticipantBox::Inner::paintEvent(QPaintEvent *e) {
-	Painter p(this);
+	auto p = QPainter(this);
 
 	p.fillRect(e->rect(), st::boxBg);
 
@@ -339,7 +339,8 @@ void EditParticipantBox::Inner::paintEvent(QPaintEvent *e) {
 	}();
 	p.setFont(st::contactsStatusFont);
 	p.setPen(st::contactsStatusFg);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		namex,
 		st::rightsPhotoMargin.top() + st::rightsStatusTop,
 		width(),

@@ -1164,7 +1164,7 @@ bool InnerWidget::myView(not_null<const Element*> view) const {
 		&& (view->delegate().get() == this);
 }
 
-void InnerWidget::paintEmpty(Painter &p, not_null<const Ui::ChatStyle*> st) {
+void InnerWidget::paintEmpty(QPainter &p, not_null<const Ui::ChatStyle*> st) {
 	const auto &padding = st::historyAdminLogEmptyPadding;
 	const auto rectWidth = st::historyAdminLogEmptyWidth;
 	const auto innerWidth = rectWidth - padding.left() - padding.right();

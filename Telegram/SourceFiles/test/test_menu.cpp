@@ -1824,15 +1824,16 @@ void HarnessCustomRow::handleKeyPress(not_null<QKeyEvent*> e) {
 }
 
 void HarnessCustomRow::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 	const auto &padding = _st.itemPadding;
 	const auto &font = _st.itemStyle.font;
 	p.fillRect(rect(), isSelected() ? _st.itemBgOver : _st.itemBg);
 	p.setFont(font);
 	p.setPen(_enabled ? _st.itemFg : _st.itemFgDisabled);
-	p.drawTextLeft(padding.left(), padding.top(), width(), _label);
+	Ui::DrawTextLeft(p, padding.left(), padding.top(), width(), _label);
 	p.setPen(_st.itemFgShortcut);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		padding.left(),
 		padding.top() + font->height,
 		width(),

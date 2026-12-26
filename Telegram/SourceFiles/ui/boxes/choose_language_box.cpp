@@ -173,7 +173,7 @@ int Row::resizeGetHeight(int newWidth) {
 }
 
 void Row::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 
 	const auto paintOver = (isOver() || isDown()) && !isDisabled();
 	SettingsButton::paintBg(p, e->rect(), paintOver);
@@ -202,7 +202,8 @@ void Row::paintEvent(QPaintEvent *e) {
 
 	p.setPen(paintOver ? _st.statusFgOver : _st.statusFg);
 	p.setFont(st::contactsStatusFont);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		left,
 		_st.statusPosition.y(),
 		width() - left - right,

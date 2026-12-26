@@ -12279,7 +12279,7 @@ void HistoryWidget::updateField() {
 	rtlupdate(0, fieldAreaTop, width(), height() - fieldAreaTop);
 }
 
-void HistoryWidget::drawField(Painter &p, const QRect &rect) {
+void HistoryWidget::drawField(QPainter &p, const QRect &rect) {
 	_repaintFieldScheduled = false;
 
 	auto backy = _field->y() - st::historySendPadding;
@@ -12295,8 +12295,8 @@ void HistoryWidget::drawField(Painter &p, const QRect &rect) {
 		backy -= st::historyReplyHeight;
 		backh += st::historyReplyHeight;
 	}
-	p.setInactive(
-		controller()->isGifPausedAtLeastFor(Window::GifPauseReason::Any));
+	const auto paused = controller()->isGifPausedAtLeastFor(
+		Window::GifPauseReason::Any);
 	p.fillRect(myrtlrect(0, backy, width(), backh), st::historyReplyBg);
 
 	const auto media = (!_previewDrawPreview
@@ -12357,20 +12357,27 @@ void HistoryWidget::drawField(Painter &p, const QRect &rect) {
 			- _fieldBarCancel->width()
 			- st::msgReplyPadding.right();
 
-		_previewTitle.drawElided(
+		_previewTitle.draw(
 			p,
-			previewLeft,
-			textTop,
-			elidedWidth);
+			{
+				.position = { previewLeft, textTop },
+				.availableWidth = elidedWidth,
+				.paused = paused,
+				.elisionLines = 1,
+			});
 		p.setPen(st::historyComposeAreaFg);
-		_previewDescription.drawElided(
+		_previewDescription.draw(
 			p,
-			previewLeft,
-			textTop + st::msgServiceNameFont->height,
-			elidedWidth);
+			{
+				.position = QPoint(
+					previewLeft,
+					textTop + st::msgServiceNameFont->height),
+				.availableWidth = elidedWidth,
+				.paused = paused,
+				.elisionLines = 1,
+			});
 	} else if (_editMsgId || _replyTo || (!hasForward && _kbReplyTo)) {
 		const auto now = crl::now();
-		const auto paused = p.inactive();
 		const auto pausedSpoiler = paused || On(PowerSaving::kChatSpoiler);
 		auto replyLeft = st::historyReplySkip;
 		if (_suggestOptions) {
@@ -12433,14 +12440,19 @@ void HistoryWidget::drawField(Painter &p, const QRect &rect) {
 				if (_editMsgId) {
 					paintEditHeader(p, rect, replyLeft, backy);
 				} else {
-					_replyToName.drawElided(
+					_replyToName.draw(
 						p,
-						replyLeft,
-						backy + st::msgReplyPadding.top(),
-						width()
-							- replyLeft
-							- _fieldBarCancel->width()
-							- st::msgReplyPadding.right());
+						{
+							.position = QPoint(
+								replyLeft,
+								backy + st::msgReplyPadding.top()),
+							.availableWidth = width()
+								- replyLeft
+								- _fieldBarCancel->width()
+								- st::msgReplyPadding.right(),
+							.paused = paused,
+							.elisionLines = 1,
+						});
 				}
 				p.setPen(st::historyComposeAreaFg);
 				_replyEditMsgText.draw(p, {
@@ -12485,14 +12497,14 @@ void HistoryWidget::drawField(Painter &p, const QRect &rect) {
 			- x
 			- _fieldBarCancel->width()
 			- st::msgReplyPadding.right();
-		_forwardPanel->paint(p, x, backy, available, width());
+		_forwardPanel->paint(p, x, backy, available, width(), paused);
 	} else if (_suggestOptions) {
 		_suggestOptions->paintBar(p, 0, backy, width());
 	}
 }
 
 void HistoryWidget::paintEditHeader(
-		Painter &p,
+		QPainter &p,
 		const QRect &rect,
 		int left,
 		int top) const {
@@ -12502,7 +12514,8 @@ void HistoryWidget::paintEditHeader(
 	}
 
 	p.setFont(st::msgServiceNameFont);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		left,
 		top + st::msgReplyPadding.top(),
 		width(),
@@ -12581,7 +12594,7 @@ void HistoryWidget::paintEvent(QPaintEvent *e) {
 		this,
 		e->rect());
 
-	Painter p(this);
+	auto p = QPainter(this);
 	const auto clip = e->rect();
 	if (_list) {
 		const auto restrictionHidden = fieldOrDisabledShown()
@@ -12618,7 +12631,8 @@ void HistoryWidget::paintEvent(QPaintEvent *e) {
 
 		p.setPen(st->msgServiceFg());
 		p.setFont(st::msgServiceFont->f);
-		p.drawTextLeft(
+		Ui::DrawTextLeft(
+			p,
 			tr.left() + st::msgPadding.left(),
 			tr.top() + st::msgServicePadding.top(),
 			width(),

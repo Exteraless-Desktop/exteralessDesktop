@@ -296,10 +296,10 @@ private:
 	void updateShownMessageText();
 	void customEmojiRepaint();
 
-	void paintWebPage(Painter &p, not_null<PeerData*> peer);
-	void paintEditOrReplyToMessage(Painter &p);
-	void paintEditTimeLeft(Painter &p, int textLeft, int availableWidth);
-	void paintForwardInfo(Painter &p);
+	void paintWebPage(QPainter &p, bool paused);
+	void paintEditOrReplyToMessage(QPainter &p, bool paused);
+	void paintEditTimeLeft(QPainter &p, int textLeft, int availableWidth);
+	void paintForwardInfo(QPainter &p, bool paused);
 
 	bool hasPreview() const;
 
@@ -415,8 +415,8 @@ void FieldHeader::init() {
 
 	paintRequest(
 	) | rpl::on_next([=] {
-		Painter p(this);
-		p.setInactive(_show->paused(Window::GifPauseReason::Any));
+		auto p = QPainter(this);
+		const auto paused = _show->paused(Window::GifPauseReason::Any);
 		p.fillRect(rect(), st::historyComposeAreaBg);
 
 		const auto position = st::historyReplyIconPosition;
@@ -437,13 +437,11 @@ void FieldHeader::init() {
 		}
 
 		if (_preview.parsed) {
-			paintWebPage(
-				p,
-				_history ? _history->peer : _data->session().user());
+			paintWebPage(p, paused);
 		} else if (isEditingMessage() || displayedReplyingToMessage()) {
-			paintEditOrReplyToMessage(p);
+			paintEditOrReplyToMessage(p, paused);
 		} else if (readyToForward()) {
-			paintForwardInfo(p);
+			paintForwardInfo(p, paused);
 		}
 	}, lifetime());
 
@@ -715,7 +713,7 @@ bool FieldHeader::mediaEditCoverUploading() const {
 	return _mediaEditManager.videoCoverUploading();
 }
 
-void FieldHeader::paintWebPage(Painter &p, not_null<PeerData*> context) {
+void FieldHeader::paintWebPage(QPainter &p, bool paused) {
 	Expects(!!_preview.parsed);
 
 	const auto textTop = st::msgReplyPadding.top();
@@ -735,21 +733,29 @@ void FieldHeader::paintWebPage(Painter &p, not_null<PeerData*> context) {
 		- st::msgReplyPadding.right();
 
 	p.setPen(st::historyReplyNameFg);
-	_preview.title.drawElided(
+	_preview.title.draw(
 		p,
-		previewLeft,
-		textTop,
-		elidedWidth);
+		{
+			.position = { previewLeft, textTop },
+			.availableWidth = elidedWidth,
+			.paused = paused,
+			.elisionLines = 1,
+		});
 
 	p.setPen(st::historyComposeAreaFg);
-	_preview.description.drawElided(
+	_preview.description.draw(
 		p,
-		previewLeft,
-		textTop + st::msgServiceNameFont->height,
-		elidedWidth);
+		{
+			.position = QPoint(
+				previewLeft,
+				textTop + st::msgServiceNameFont->height),
+			.availableWidth = elidedWidth,
+			.paused = paused,
+			.elisionLines = 1,
+		});
 }
 
-void FieldHeader::paintEditOrReplyToMessage(Painter &p) {
+void FieldHeader::paintEditOrReplyToMessage(QPainter &p, bool paused) {
 	_repaintScheduled = false;
 
 	const auto replySkip = st::historyReplySkip;
@@ -833,7 +839,7 @@ void FieldHeader::paintEditOrReplyToMessage(Painter &p) {
 				p,
 				to,
 				Ui::DefaultImageSpoiler().frame(
-					_shownPreviewSpoiler->index(crl::now(), p.inactive())));
+					_shownPreviewSpoiler->index(crl::now(), paused)));
 		}
 		MediaEditManager::PaintPreviewHover(p, to, overEdit);
 		_mediaEditManager.paintCoverUpload(p, to);
@@ -846,32 +852,37 @@ void FieldHeader::paintEditOrReplyToMessage(Painter &p) {
 
 	p.setPen(st::historyReplyNameFg);
 	p.setFont(st::msgServiceNameFont);
-	_shownMessageName.drawElided(
+	_shownMessageName.draw(
 		p,
-		textLeft,
-		st::msgReplyPadding.top(),
-		textAvailableWidth);
+		{
+			.position = { textLeft, st::msgReplyPadding.top() },
+			.availableWidth = textAvailableWidth,
+			.paused = paused,
+			.elisionLines = 1,
+		});
 	if (isEditingMessage()) {
 		paintEditTimeLeft(p, textLeft, textAvailableWidth);
 	}
 
 	p.setPen(st::historyComposeAreaFg);
-	_shownMessageText.draw(p, {
-		.position = QPoint(
-			textLeft,
-			st::msgReplyPadding.top() + st::msgServiceNameFont->height),
-		.availableWidth = textAvailableWidth,
-		.palette = &st::historyComposeAreaPalette,
-		.spoiler = Ui::Text::DefaultSpoilerCache(),
-		.now = crl::now(),
-		.pausedEmoji = p.inactive() || On(PowerSaving::kEmojiChat),
-		.pausedSpoiler = p.inactive() || On(PowerSaving::kChatSpoiler),
-		.elisionLines = 1,
-	});
+	_shownMessageText.draw(
+		p,
+		{
+			.position = QPoint(
+				textLeft,
+				st::msgReplyPadding.top() + st::msgServiceNameFont->height),
+			.availableWidth = textAvailableWidth,
+			.palette = &st::historyComposeAreaPalette,
+			.spoiler = Ui::Text::DefaultSpoilerCache(),
+			.now = crl::now(),
+			.pausedEmoji = paused || On(PowerSaving::kEmojiChat),
+			.pausedSpoiler = paused || On(PowerSaving::kChatSpoiler),
+			.elisionLines = 1,
+		});
 }
 
 void FieldHeader::paintEditTimeLeft(
-		Painter &p,
+		QPainter &p,
 		int textLeft,
 		int availableWidth) {
 	if (!_shownMessage
@@ -922,7 +933,7 @@ void FieldHeader::paintEditTimeLeft(
 		editTimeLeftText);
 }
 
-void FieldHeader::paintForwardInfo(Painter &p) {
+void FieldHeader::paintForwardInfo(QPainter &p, bool paused) {
 	_repaintScheduled = false;
 
 	const auto replySkip = st::historyReplySkip;
@@ -930,7 +941,7 @@ void FieldHeader::paintForwardInfo(Painter &p) {
 		- replySkip
 		- _cancel->width()
 		- st::msgReplyPadding.right();
-	_forwardPanel->paint(p, replySkip, 0, availableWidth, width());
+	_forwardPanel->paint(p, replySkip, 0, availableWidth, width(), paused);
 }
 
 void FieldHeader::updateVisible() {

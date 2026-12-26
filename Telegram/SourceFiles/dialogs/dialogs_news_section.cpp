@@ -362,7 +362,7 @@ void NewsSection::TopBar::resizeEvent(QResizeEvent *e) {
 }
 
 void NewsSection::TopBar::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 	p.fillRect(e->rect(), st::topBarBg);
 
 	const auto shift = searchTop() + height();
@@ -383,7 +383,8 @@ void NewsSection::TopBar::paintEvent(QPaintEvent *e) {
 		: _title;
 	p.setPen(st::dialogsNameFg);
 	p.setFont(font);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		left,
 		shift + (height() - font->height) / 2,
 		width(),

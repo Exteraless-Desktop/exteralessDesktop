@@ -97,7 +97,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/widgets/popup_menu.h"
 #include "ui/widgets/scroll_area.h"
 #include "ui/inactive_press.h"
-#include "ui/painter.h"
 #include "ui/power_saving.h"
 #include "ui/rect.h"
 #include "ui/screen_reader_mode.h"
@@ -110,6 +109,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_window.h" // columnMaximalWidthLeft
 
+#include <QtGui/QPainter>
+#include <QtWidgets/QApplication>
 #include <QtCore/QMimeData>
 #include <QtGui/QPainter>
 #include <QtWidgets/QApplication>
@@ -3602,7 +3603,7 @@ void ListWidget::paintEvent(QPaintEvent *e) {
 		_userpicsCache.clear();
 	});
 
-	Painter p(this);
+	auto p = QPainter(this);
 
 	_pathGradient->startFrame(
 		0,
@@ -3808,7 +3809,7 @@ void ListWidget::paintEvent(QPaintEvent *e) {
 }
 
 void ListWidget::paintUserpics(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &context,
 		QRect clip) {
 	if (_context == Context::ShortcutMessages) {
@@ -3919,7 +3920,7 @@ ListWidget::VideoUserpic *ListWidget::validateVideoUserpic(
 }
 
 void ListWidget::paintDates(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &context,
 		QRect clip) {
 	if (HidesDates(_context)) {
@@ -3974,7 +3975,7 @@ void ListWidget::paintDates(
 }
 
 void ListWidget::paintForumThreadBars(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &context,
 		QRect clip) {
 	p.setOpacity(1.);
@@ -6415,6 +6416,27 @@ void ListWidget::setupThanosEffect() {
 		lifetime());
 }
 
+Fn<bool(QRect)> ListWidget::elementEmojiRepaint(
+		not_null<const Element*> view,
+		const QPainter &p) const {
+	const auto origin = QTransform::fromTranslate(0, itemTop(view));
+	if (p.device() != this
+		|| p.worldTransform() != origin
+		|| !collapseGaps().empty()) {
+		return nullptr;
+	}
+	const auto size = QSize(view->width(), view->height());
+	return [=](QRect rect) {
+		if (view->pendingResize()
+			|| size != QSize(view->width(), view->height())
+			|| !collapseGaps().empty()) {
+			return false;
+		}
+		view->repaint(rect);
+		return true;
+	};
+}
+
 void ListWidget::repaintItem(const Element *view) {
 	if (!view) {
 		return;
@@ -7230,21 +7252,34 @@ QAccessible::Role ListWidget::accessibilityChildSubItemRole() const {
 	return QAccessible::Cell;
 }
 
-QString ListWidget::accessibilityChildSubItemName(
-		int row,
-		int column) const {
+auto ListWidget::accessibilitySubItemAt(int row, int column) const
+-> std::optional<HistoryView::MessageSubItem> {
 	const auto barIndex = accessibilityUnreadBarIndex();
 	if (barIndex >= 0 && row == barIndex) {
-		return {};
+		return std::nullopt;
 	}
 	const auto &active = computeActiveColumns(row);
 	if (column < 0 || column >= int(active.size())) {
-		return {};
+		return std::nullopt;
 	}
-	return HistoryView::MessageSubItemLabel(active[column]);
+	return active[column];
 }
 
-QString ListWidget::accessibilityChildSubItemValue(
+QString ListWidget::accessibilityChildSubItemDescription(
+		int row,
+		int column) const {
+	const auto item = accessibilitySubItemAt(row, column);
+	return item ? HistoryView::MessageSubItemLabel(*item) : QString();
+}
+
+QString ListWidget::accessibilityChildSubItemIdentifier(
+		int row,
+		int column) const {
+	const auto item = accessibilitySubItemAt(row, column);
+	return item ? HistoryView::MessageSubItemIdentifier(*item) : QString();
+}
+
+QString ListWidget::accessibilityChildSubItemName(
 		int row,
 		int column) const {
 	const auto barIndex = accessibilityUnreadBarIndex();

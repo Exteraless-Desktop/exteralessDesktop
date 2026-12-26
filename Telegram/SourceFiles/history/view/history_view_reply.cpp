@@ -172,7 +172,7 @@ void ValidateBackgroundEmoji(
 				QImage::Format_ARGB32_Premultiplied);
 			data->firstGiftFrame.fill(Qt::transparent);
 			data->firstGiftFrame.setDevicePixelRatio(style::DevicePixelRatio());
-			auto p = Painter(&data->firstGiftFrame);
+			auto p = QPainter(&data->firstGiftFrame);
 			data->gift->paint(p, {
 				.textColor = QColor(255, 255, 255),
 				.position = QPoint(0, 0),
@@ -201,7 +201,7 @@ void ValidateBackgroundEmoji(
 			QImage::Format_ARGB32_Premultiplied);
 		data->firstFrameMask.fill(Qt::transparent);
 		data->firstFrameMask.setDevicePixelRatio(style::DevicePixelRatio());
-		auto p = Painter(&data->firstFrameMask);
+		auto p = QPainter(&data->firstFrameMask);
 		data->emoji->paint(p, {
 			.textColor = QColor(255, 255, 255),
 			.position = QPoint(0, 0),
@@ -828,7 +828,7 @@ QSize Reply::countMultilineOptimalSize(
 }
 
 void Reply::paint(
-		Painter &p,
+		QPainter &p,
 		not_null<const Element*> view,
 		const Ui::ChatPaintContext &context,
 		int x,
@@ -1028,18 +1028,23 @@ void Reply::paint(
 						colorIndexPlusOne - 1,
 						colorCollectible)
 					: stm->msgServiceFg->c);
-				_name.drawLeftElided(
+				_name.draw(
 					p,
-					x + st::historyReplyPadding.left() + previewSkip,
-					y + st::historyReplyPadding.top(),
-					namew,
-					w + 2 * x,
-					_nameTwoLines ? 2 : 1);
+					{
+						.position = style::rtlpoint(
+							x + st::historyReplyPadding.left() + previewSkip,
+							y + st::historyReplyPadding.top(),
+							w + 2 * x - namew),
+						.availableWidth = namew,
+						.palette = context.textPalette,
+						.paused = context.paused,
+						.elisionLines = _nameTwoLines ? 2 : 1,
+					});
 
 				p.setPen(inBubble
 					? stm->historyTextFg
 					: st->msgImgReplyBarColor());
-				view->prepareCustomEmojiPaint(p, context, _text);
+				view->prepareCustomEmojiPaint(_text);
 				auto replyToTextPalette = &(!inBubble
 					? st->imgReplyTextPalette()
 					: useColorCollectible
@@ -1066,12 +1071,12 @@ void Reply::paint(
 					.pausedSpoiler = pausedSpoiler,
 					.elisionLines = 1,
 				});
-				p.setTextPalette(stm->textPalette);
 			}
 		} else {
 			p.setFont(st::msgDateFont);
 			p.setPen(cache->icon);
-			p.drawTextLeft(
+			Ui::DrawTextLeft(
+				p,
 				textLeft,
 				(y
 					+ st::historyReplyPadding.top()

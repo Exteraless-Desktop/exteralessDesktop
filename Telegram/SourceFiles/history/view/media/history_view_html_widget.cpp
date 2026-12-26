@@ -20,13 +20,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/chat/chat_style.h"
 #include "ui/style/style_core_direction.h"
 #include "ui/style/style_core_scale.h"
+#include "ui/cached_round_corners.h"
 #include "ui/painter.h"
 #include "ui/round_rect.h"
 
-#include <QtGui/QGuiApplication>
-
 #include "styles/style_chat.h"
 #include "styles/style_tgw.h"
+
+#include <QtGui/QPainter>
+#include <QtGui/QGuiApplication>
 
 // AyuGram includes
 #include "ayu/ayu_settings.h"
@@ -206,7 +208,7 @@ QRect HtmlWidget::runButtonRect() const {
 }
 
 void HtmlWidget::drawRunButton(
-		Painter &p,
+		QPainter &p,
 		const PaintContext &context) const {
 	const auto accent = context.messageStyle()->msgServiceFg->c;
 	const auto &font = st::ayuWidgetRunFont;
@@ -513,7 +515,7 @@ QPointF HtmlWidget::gesturePoint(QPoint point) const {
 	return QPointF(width - css.x(), css.y());
 }
 
-void HtmlWidget::draw(Painter &p, const PaintContext &context) const {
+void HtmlWidget::draw(QPainter &p, const PaintContext &context) const {
 	const auto card = cardRect();
 	if (card.isEmpty()) {
 		return;
@@ -534,7 +536,7 @@ void HtmlWidget::draw(Painter &p, const PaintContext &context) const {
 }
 
 void HtmlWidget::drawRuntime(
-		Painter &p,
+		QPainter &p,
 		const PaintContext &context,
 		QRect card) const {
 	rememberPlacement();
@@ -581,7 +583,7 @@ void HtmlWidget::drawRuntime(
 }
 
 void HtmlWidget::drawStopped(
-		Painter &p,
+		QPainter &p,
 		const PaintContext &context,
 		QRect card) const {
 	const auto sti = context.imageStyle();

@@ -29,6 +29,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/dragging_scroll_manager.h"
 #include "ui/rp_widget.h"
 
+class QPainter;
+
 struct ClickHandlerContext;
 struct HistorySelectedTextParts;
 
@@ -203,7 +205,7 @@ public:
 		FullMsgId context,
 		bool showInMediaView) = 0;
 	virtual void listPaintEmpty(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &context) = 0;
 	virtual QString listElementAuthorRank(not_null<const Element*> view) = 0;
 	virtual bool listElementHideTopicButton(not_null<const Element*> view) = 0;
@@ -256,6 +258,7 @@ public:
 	virtual bool listShowForumThreadBars() const { return false; }
 	virtual AboutView *listAboutView() { return nullptr; }
 	virtual bool listInvertedOrder() { return false; }
+
 };
 
 class WindowListDelegate : public ListDelegate {
@@ -568,6 +571,9 @@ public:
 	void elementShowHiddenSenderTooltip(
 		FullMsgId itemId,
 		const TextWithEntities &text) override;
+	Fn<bool(QRect)> elementEmojiRepaint(
+		not_null<const Element*> view,
+		const QPainter &p) const override;
 	bool elementAnimationsPaused() override;
 	bool elementHideReply(not_null<const Element*> view) override;
 	bool elementShownUnread(not_null<const Element*> view) override;
@@ -623,7 +629,9 @@ public:
 	QAccessible::Role accessibilityChildSubItemRole() const override;
 	QString accessibilityChildSubItemName(
 		int row, int column) const override;
-	QString accessibilityChildSubItemValue(
+	QString accessibilityChildSubItemDescription(
+		int row, int column) const override;
+	QString accessibilityChildSubItemIdentifier(
 		int row, int column) const override;
 	bool accessibilityChildSupportsActions(int index) const override;
 	quintptr accessibilityChildIdentity(int index) const override;
@@ -687,6 +695,8 @@ private:
 	void pruneAccessibilityIdentities();
 	[[nodiscard]] auto computeActiveColumns(int row) const
 		-> const std::vector<HistoryView::MessageSubItem> &;
+	[[nodiscard]] auto accessibilitySubItemAt(int row, int column) const
+		-> std::optional<HistoryView::MessageSubItem>;
 
 	struct MouseState {
 		MouseState();
@@ -977,16 +987,16 @@ private:
 		not_null<const HistoryView::Element*> view);
 
 	void paintUserpics(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &context,
 		QRect clip);
 	VideoUserpic *validateVideoUserpic(not_null<PeerData*> peer);
 	void paintDates(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &context,
 		QRect clip);
 	void paintForumThreadBars(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &context,
 		QRect clip);
 
