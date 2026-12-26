@@ -564,6 +564,9 @@ void MainWindow::updateIsActive() {
 	const auto isActive = computeIsActive();
 	if (_isActive != isActive) {
 		_isActive = isActive;
+		if (const auto controller = sessionController()) {
+			controller->notifyGifPauseLevelChanged();
+		}
 	}
 }
 
@@ -644,7 +647,7 @@ void MainWindow::handleStateChanged(Qt::WindowState state) {
 
 void MainWindow::handleActiveChanged(bool active) {
 	checkActivation();
-	if (active) {
+	if (active && isActiveWindow()) {
 		Core::App().windowActivated(&controller());
 	}
 	if (const auto controller = sessionController()) {
