@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "settings/sections/settings_business.h"
 #include "settings/sections/settings_premium.h"
 #include "ui/boxes/confirm_box.h"
+#include "ui/cached_round_corners.h"
 #include "ui/chat/chat_style.h"
 #include "ui/chat/chat_theme.h"
 #include "ui/controls/feature_list.h"
@@ -48,7 +49,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/vertical_list.h"
 #include "window/window_session_controller.h"
 
-#include "styles/style_calls.h"
 #include "styles/style_credits.h" // upgradeGiftSubtext
 #include "styles/style_info.h" // infoStarsUnderstood
 #include "styles/style_layers.h"
@@ -790,7 +790,7 @@ struct VideoPreviewDocument {
 
 		using namespace Images;
 		auto rounding = CornersMaskRef(
-			Images::CornersMask(ImageRoundRadius::Large));
+			Ui::CachedCornersMasks(st::roundRadiusLarge));
 		if (alignToBottom) {
 			rounding.p[kBottomLeft] = rounding.p[kBottomRight] = nullptr;
 		} else {
@@ -1751,7 +1751,7 @@ void UpgradedStoriesPreviewBox(
 		.icon = &st::settingsStoriesIconViews,
 	});
 	entries.push_back({
-		.title = tr::lng_premium_stories_subtitle_expiration(),
+		.title = tr::lng_premium_stories_subtitle_period(),
 		.about = tr::lng_premium_stories_about_expiration(WithEntities),
 		.icon = &st::settingsStoriesIconExpiration,
 	});
@@ -1761,12 +1761,12 @@ void UpgradedStoriesPreviewBox(
 		.icon = &st::settingsStoriesIconDownload,
 	});
 	entries.push_back({
-		.title = tr::lng_premium_stories_subtitle_caption(),
+		.title = tr::lng_premium_stories_subtitle_longer_captions(),
 		.about = tr::lng_premium_stories_about_caption(WithEntities),
 		.icon = &st::settingsStoriesIconCaption,
 	});
 	entries.push_back({
-		.title = tr::lng_premium_stories_subtitle_links(),
+		.title = tr::lng_premium_stories_subtitle_caption_formatting(),
 		.about = tr::lng_premium_stories_about_links(WithEntities),
 		.icon = &st::settingsStoriesIconLinks,
 	});
@@ -1775,12 +1775,6 @@ void UpgradedStoriesPreviewBox(
 		? st::storiesPremiumPreviewLimits
 		: st::defaultPremiumLimits;
 	Ui::Premium::ShowListBox(box, listStyle, std::move(entries));
-
-	Ui::AddDividerText(
-		box->verticalLayout(),
-		tr::lng_premium_stories_about_mobile(),
-		st::defaultBoxDividerLabelPadding,
-		dark ? st::groupCallDividerLabel : st::defaultDividerLabel);
 }
 
 void TelegramBusinessPreviewBox(
