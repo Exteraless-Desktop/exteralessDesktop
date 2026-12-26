@@ -1847,8 +1847,6 @@ void IvHistoryViewSlideshowBlock::paintRoundedFrame(
 	q.setPen(p.pen());
 	q.setBrush(p.brush());
 	q.setRenderHints(p.renderHints());
-	q.setInactive(p.inactive());
-	q.setTextPalette(p.textPalette());
 	q.translate(-_geometry.topLeft());
 	q.setClipRect(visible);
 	paintFrame(q, context, visible, st);

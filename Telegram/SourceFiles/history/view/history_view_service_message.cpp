@@ -753,7 +753,7 @@ void Service::draw(QPainter &p, PaintContext context) const {
 		p.translate(gestureShift, 0);
 	}
 
-	p.setTextPalette(st->serviceTextPalette());
+	context.textPalette = &st->serviceTextPalette();
 
 	const auto media = this->media();
 	const auto mediaDisplayed = media && media->isDisplayed();
@@ -770,7 +770,7 @@ void Service::draw(QPainter &p, PaintContext context) const {
 		g.setHeight(g.height() - reactionsHeight);
 		const auto reactionsPosition = QPoint(reactionsLeft + g.left(), g.top() + g.height() + st::mediaInBubbleSkip);
 		p.translate(reactionsPosition);
-		prepareCustomEmojiPaint(p, context, *_reactions);
+		prepareCustomEmojiPaint(*_reactions);
 		_reactions->paint(p, context, g.width(), context.clip.translated(-reactionsPosition));
 		if (context.reactionInfo) {
 			context.reactionInfo->position = reactionsPosition;
@@ -828,7 +828,7 @@ void Service::draw(QPainter &p, PaintContext context) const {
 		p.setBrush(Qt::NoBrush);
 		p.setPen(st->msgServiceFg());
 		p.setFont(st::msgServiceFont);
-		prepareCustomEmojiPaint(p, context, text());
+		prepareCustomEmojiPaint(text());
 		const auto selection = !gramTransfer
 			? context.selection
 			: (context.selection == FullSelection)

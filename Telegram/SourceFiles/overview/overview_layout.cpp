@@ -1202,22 +1202,33 @@ void Voice::paint(
 			Ui::Text::PaintContext{
 				.position = nameRect.topLeft(),
 				.availableWidth = namewidth,
-				.palette = &p.textPalette(),
-				.paused = p.inactive()
-					|| (context && context->paused),
+				.paused = context && context->paused,
 				.pausedEmoji = On(PowerSaving::kEmojiChat),
 				.elisionLines = 1,
 			});
 	}
 
-	if (clip.intersects(style::rtlrect(nameleft, statustop, namewidth, st::normalFont->height, _width))) {
+	const auto statusRect = style::rtlrect(
+		nameleft,
+		statustop,
+		namewidth,
+		st::normalFont->height,
+		_width);
+	if (clip.intersects(statusRect)) {
 		p.setFont(st::normalFont);
 		p.setPen(selected ? st::mediaInFgSelected : st::mediaInFg);
 		int32 unreadx = nameleft;
 		if (_status.size() == Ui::FileStatusSizeLoaded || _status.size() == Ui::FileStatusSizeReady) {
-			p.setTextPalette(selected ? st::mediaInPaletteSelected : st::mediaInPalette);
-			_details.drawLeftElided(p, nameleft, statustop, namewidth, _width);
-			p.restoreTextPalette();
+			_details.draw(
+				p,
+				{
+					.position = statusRect.topLeft(),
+					.availableWidth = namewidth,
+					.palette = selected
+						? &st::mediaInPaletteSelected
+						: &st::mediaInPalette,
+					.elisionLines = 1,
+				});
 			unreadx += _details.maxWidth();
 		} else {
 			int32 statusw = st::normalFont->width(_status.text());
@@ -1563,7 +1574,9 @@ void Document::paint(
 					st::songCoverOverlayFg,
 					_dataMedia,
 					inner,
-					selected);
+					selected
+						? &st::defaultTextPalette.selectOverlay
+						: nullptr);
 			if (!coverDrawn) {
 				if (selected) {
 					p.setBrush(st::msgFileInBgSelected);

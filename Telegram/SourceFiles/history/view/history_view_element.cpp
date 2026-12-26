@@ -1484,15 +1484,11 @@ void Element::clearCustomEmojiRepaint() const {
 	data()->_flags &= ~MessageFlag::CustomEmojiRepainting;
 }
 
-void Element::prepareCustomEmojiPaint(
-		Painter &p,
-		const PaintContext &context,
-		const Ui::Text::String &text) const {
+void Element::prepareCustomEmojiPaint(const Ui::Text::String &text) const {
 	if (!text.hasPersistentAnimation()) {
 		return;
 	}
 	clearCustomEmojiRepaint();
-	p.setInactive(context.paused);
 	if (!(_flags & Flag::HeavyCustomEmoji)) {
 		_flags |= Flag::HeavyCustomEmoji;
 		history()->owner().registerHeavyViewPart(const_cast<Element*>(this));
@@ -1500,14 +1496,11 @@ void Element::prepareCustomEmojiPaint(
 }
 
 void Element::prepareCustomEmojiPaint(
-		Painter &p,
-		const PaintContext &context,
 		const Reactions::InlineList &reactions) const {
 	if (!reactions.hasCustomEmoji()) {
 		return;
 	}
 	clearCustomEmojiRepaint();
-	p.setInactive(context.paused);
 	if (!(_flags & Flag::HeavyCustomEmoji)) {
 		_flags |= Flag::HeavyCustomEmoji;
 		history()->owner().registerHeavyViewPart(const_cast<Element*>(this));

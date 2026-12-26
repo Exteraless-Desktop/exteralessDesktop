@@ -4639,8 +4639,7 @@ void MarkdownArticle::Impl::paint(
 	} else if (!_revealLineCounts.counts.empty()) {
 		_revealLineCounts = {};
 	}
-	const auto &previousTextPalette = p.textPalette();
-	p.setTextPalette(textPalette);
+	local.textPalette = &textPalette;
 	PaintBlocks(
 		p,
 		_blocks,
@@ -4651,7 +4650,6 @@ void MarkdownArticle::Impl::paint(
 		std::max(_width, 1),
 		st,
 		local);
-	p.setTextPalette(previousTextPalette);
 	_retainedBlocks.clear();
 	_blocksPainted = true;
 }

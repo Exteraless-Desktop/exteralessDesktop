@@ -1028,18 +1028,23 @@ void Reply::paint(
 						colorIndexPlusOne - 1,
 						colorCollectible)
 					: stm->msgServiceFg->c);
-				_name.drawLeftElided(
+				_name.draw(
 					p,
-					x + st::historyReplyPadding.left() + previewSkip,
-					y + st::historyReplyPadding.top(),
-					namew,
-					w + 2 * x,
-					_nameTwoLines ? 2 : 1);
+					{
+						.position = style::rtlpoint(
+							x + st::historyReplyPadding.left() + previewSkip,
+							y + st::historyReplyPadding.top(),
+							w + 2 * x - namew),
+						.availableWidth = namew,
+						.palette = context.textPalette,
+						.paused = context.paused,
+						.elisionLines = _nameTwoLines ? 2 : 1,
+					});
 
 				p.setPen(inBubble
 					? stm->historyTextFg
 					: st->msgImgReplyBarColor());
-				view->prepareCustomEmojiPaint(p, context, _text);
+				view->prepareCustomEmojiPaint(_text);
 				auto replyToTextPalette = &(!inBubble
 					? st->imgReplyTextPalette()
 					: useColorCollectible
@@ -1066,7 +1071,6 @@ void Reply::paint(
 					.pausedSpoiler = pausedSpoiler,
 					.elisionLines = 1,
 				});
-				p.setTextPalette(stm->textPalette);
 			}
 		} else {
 			p.setFont(st::msgDateFont);

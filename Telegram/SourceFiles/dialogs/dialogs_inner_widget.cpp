@@ -1239,8 +1239,6 @@ void InnerWidget::showSavedSublists() {
 void InnerWidget::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
 
-	p.setInactive(
-		_controller->isGifPausedAtLeastFor(Window::GifPauseReason::Any));
 	if (!_savedSublists && _controller->contentOverlapped(this, e)) {
 		return;
 	}
@@ -2342,7 +2340,14 @@ void InnerWidget::paintPeerSearchResult(
 	}
 
 	p.setPen(context.active ? st::dialogsTextFgActive : st::dialogsNameFg);
-	result->name.drawElided(p, rectForName.left(), rectForName.top(), rectForName.width());
+	result->name.draw(
+		p,
+		{
+			.position = rectForName.topLeft(),
+			.availableWidth = rectForName.width(),
+			.paused = context.paused,
+			.elisionLines = 1,
+		});
 }
 
 QBrush InnerWidget::currentBg() const {

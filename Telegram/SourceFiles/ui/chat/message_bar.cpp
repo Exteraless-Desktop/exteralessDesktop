@@ -379,7 +379,7 @@ void MessageBar::paint(QPainter &p) {
 		? (shiftTo - shiftFull)
 		: (shiftTo + shiftFull);
 	const auto now = crl::now();
-	const auto paused = p.inactive();
+	const auto paused = _customEmojiPaused();
 	const auto pausedSpoiler = paused || On(PowerSaving::kChatSpoiler);
 
 	paintLeftBar(p);
@@ -466,7 +466,14 @@ void MessageBar::paint(QPainter &p) {
 			p.setOpacity(1.);
 		} else {
 			p.setPen(_st.titleFg);
-			_title.drawLeftElided(p, body.x(), body.y(), body.width(), width);
+			_title.draw(
+				p,
+				{
+					.position = style::rtlrect(body, width).topLeft(),
+					.availableWidth = body.width(),
+					.paused = paused,
+					.elisionLines = 1,
+				});
 		}
 	} else {
 		p.setOpacity(1. - progress);

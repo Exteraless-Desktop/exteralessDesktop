@@ -346,34 +346,40 @@ void ReplyPillHeader::paintEvent(QPaintEvent *e) {
 				to,
 				pixmap,
 				Ui::DefaultImageSpoiler().frame(
-					_previewSpoiler->index(crl::now(), p.inactive())),
+					_previewSpoiler->index(crl::now(), paused)),
 				_spoilerCache);
 		}
 	}
 
+	const auto contentTop = pillRect.top() + st::msgReplyPadding.top();
 	p.setPen(st::historyReplyNameFg);
 	p.setFont(st::msgServiceNameFont);
-	_shownMessageName.drawElided(
+	_shownMessageName.draw(
 		p,
-		contentLeft,
-		pillRect.top() + st::msgReplyPadding.top(),
-		contentAvailable);
+		{
+			.position = { contentLeft, contentTop },
+			.availableWidth = contentAvailable,
+			.paused = paused,
+			.elisionLines = 1,
+		});
 
 	p.setPen(st::historyComposeAreaFg);
-	_shownMessageText.draw(p, {
-		.position = QPoint(
-			contentLeft,
-			pillRect.top()
-				+ st::msgReplyPadding.top()
-				+ st::msgServiceNameFont->height),
-		.availableWidth = contentAvailable,
-		.palette = &st::historyComposeAreaPalette,
-		.spoiler = Ui::Text::DefaultSpoilerCache(),
-		.now = crl::now(),
-		.pausedEmoji = p.inactive() || On(PowerSaving::kEmojiChat),
-		.pausedSpoiler = p.inactive() || On(PowerSaving::kChatSpoiler),
-		.elisionLines = 1,
-	});
+	_shownMessageText.draw(
+		p,
+		{
+			.position = {
+				contentLeft,
+				contentTop + st::msgServiceNameFont->height,
+			},
+			.availableWidth = contentAvailable,
+			.palette = &st::historyComposeAreaPalette,
+			.spoiler = Ui::Text::DefaultSpoilerCache(),
+			.now = crl::now(),
+			.paused = paused,
+			.pausedEmoji = On(PowerSaving::kEmojiChat),
+			.pausedSpoiler = On(PowerSaving::kChatSpoiler),
+			.elisionLines = 1,
+		});
 }
 
 } // namespace SendFiles

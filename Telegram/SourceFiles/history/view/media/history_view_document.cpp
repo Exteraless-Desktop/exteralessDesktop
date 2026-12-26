@@ -845,13 +845,16 @@ void Document::draw(
 			paintPlaybackBlobs(p, context, inner);
 		}
 
+		const auto selectionOverlay = context.selected()
+			? &context.textPalette->selectOverlay
+			: nullptr;
 		const auto coverDrawn = _data->isSongWithCover()
 			&& DrawThumbnailAsSongCover(
 				p,
 				context.st->songCoverOverlayFg(),
 				_dataMedia,
 				inner,
-				context.selected());
+				selectionOverlay);
 		if (!coverDrawn) {
 			if (_transcribedRound) {
 				if (const auto voice = Get<HistoryDocumentVoice>()) {
@@ -864,7 +867,7 @@ void Document::draw(
 								st::transparent,
 								_dataMedia,
 								inner,
-								context.selected());
+								selectionOverlay);
 						}
 					}
 				}
@@ -1127,8 +1130,8 @@ void Document::draw(
 			.position = { st::msgPadding.left(), bottom },
 			.availableWidth = captionw,
 			.clip = context.clip,
-			.palette = &p.textPalette(),
-			.paused = p.inactive(),
+			.palette = context.textPalette,
+			.paused = context.paused,
 			.selection = selection,
 			.highlight = range.empty() ? nullptr : &highlight,
 		});
@@ -1145,7 +1148,7 @@ void Document::draw(
 	}
 	if (captioned) {
 		p.setPen(stm->historyTextFg);
-		_parent->prepareCustomEmojiPaint(p, context, captioned->caption);
+		_parent->prepareCustomEmojiPaint(captioned->caption);
 
 		auto highlightRequest = context.computeHighlightCache();
 		captioned->caption.draw(p, {
@@ -2183,7 +2186,7 @@ bool DrawThumbnailAsSongCover(
 		const style::color &colored,
 		const std::shared_ptr<Data::DocumentMedia> &dataMedia,
 		const QRect &rect,
-		bool selected) {
+		const style::color *selectionOverlay) {
 	if (!dataMedia) {
 		return false;
 	}
@@ -2205,10 +2208,10 @@ bool DrawThumbnailAsSongCover(
 	} else {
 		return false;
 	}
-	if (selected) {
+	if (selectionOverlay) {
 		auto selectedCover = Images::Colored(
 			cover.toImage(),
-			p.textPalette().selectOverlay);
+			*selectionOverlay);
 		cover = QPixmap::fromImage(
 			std::move(selectedCover),
 			Qt::ColorOnly);
