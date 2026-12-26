@@ -563,7 +563,8 @@ QSize Document::countOptimalSize() {
 						? Ui::Text::LottieEmojiContext(std::move(descriptor))
 						: Ui::Text::MarkedContext());
 				hasTranscribe = true;
-				if (const auto skipBlockWidth = _parent->hasVisibleText()
+				if (const auto skipBlockWidth = (_parent->hasVisibleText()
+						|| !isBubbleBottom())
 					? 0
 					: _parent->skipBlockWidth()) {
 					voice->transcribeText.updateSkipBlock(
@@ -1055,14 +1056,23 @@ void Document::draw(
 		if (inTTLViewer && !voice->once) {
 			voice->once = std::make_unique<Ui::VoiceOnceParticles>();
 		}
-		PaintWaveform(p,
-			context,
-			_transcribedRound ? _data->round() : _data->voice(),
-			namewidth + st::msgWaveformSkip,
-			progress,
-			inTTLViewer,
-			_voiceHoverProgress,
-			inTTLViewer ? &voice->once->waveform : nullptr);
+		if (voice->playback && !inTTLViewer) {
+			voice->playback->waveformWidth = namewidth + st::msgWaveformSkip;
+		}
+		if (!voice->playback
+			|| voice->playback->blobsRect.isEmpty()
+			|| context.clip.isEmpty()
+			|| context.clip.right() >= nameleft) {
+			PaintWaveform(
+				p,
+				context,
+				_transcribedRound ? _data->round() : _data->voice(),
+				namewidth + st::msgWaveformSkip,
+				progress,
+				inTTLViewer,
+				_voiceHoverProgress,
+				inTTLViewer ? &voice->once->waveform : nullptr);
+		}
 		p.restore();
 	} else if (const auto named = Get<HistoryDocumentNamed>()) {
 		p.setPen(stm->historyFileNameFg);
@@ -1250,7 +1260,8 @@ void Document::ensureDataMediaCreated() const {
 }
 
 bool Document::downloadInCorner() const {
-	return _data->isAudioFile()
+	return !_hideCornerDownload
+		&& _data->isAudioFile()
 		&& _realParent->allowsMediaDownloadControls()
 		&& _data->canBeStreamed()
 		&& !_data->inappPlaybackFailed();
@@ -1955,6 +1966,18 @@ void Document::paintPlaybackBlobs(
 			1.);
 	}
 
+	const auto margin = int(playback.blobs->maxRadius())
+		+ st::lineWidth
+		- inner.width() / 2;
+	const auto bounds = inner.adjusted(-margin, -margin, margin, margin);
+	playback.blobsRect = (_parent->media() == this
+		&& !_transcribedRound
+		&& !context.gestureHorizontal.visualTranslationFor(
+			_realParent->id.bare)
+		&& !_parent->delegate()->elementInSelectionMode(_parent).progress)
+		? bounds.translated(_parent->mediaTopLeft())
+		: QRect();
+
 	const auto &waveform = voiceData->waveform;
 	auto loudness = 0.;
 	if (!waveform.isEmpty() && waveform.at(0) >= 0) {
@@ -1994,17 +2017,30 @@ bool Document::voiceProgressAnimationCallback(crl::time now) {
 	}
 	if (const auto voice = Get<HistoryDocumentVoice>()) {
 		if (voice->playback) {
-			const auto dt = (now - voice->playback->progressAnimation.started())
+			auto &playback = *voice->playback;
+			const auto activeWidth = [&] {
+				return base::SafeRound(
+					playback.waveformWidth * playback.progress.current());
+			};
+			const auto before = activeWidth();
+			const auto dt = (now - playback.progressAnimation.started())
 				/ float64(2 * kAudioVoiceMsgUpdateView);
 			if (dt >= 1.) {
-				voice->playback->progressAnimation.stop();
-				voice->playback->progress.finish();
+				playback.progressAnimation.stop();
+				playback.progress.finish();
 			} else {
-				voice->playback->progress.update(
-					std::min(dt, 1.),
-					anim::linear);
+				playback.progress.update(std::min(dt, 1.), anim::linear);
 			}
-			repaint();
+			if (dt < 1.
+				&& !playback.blobsRect.isEmpty()
+				&& playback.waveformWidth > 0
+				&& before == activeWidth()
+				&& !voice->seeking()
+				&& voice->transcribeText.isEmpty()) {
+				_parent->repaint(playback.blobsRect);
+			} else {
+				repaint();
+			}
 			return (dt < 1.);
 		}
 	}
