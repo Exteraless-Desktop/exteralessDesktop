@@ -2731,7 +2731,11 @@ void Message::paintFromName(
 				.internal = {
 					.forceFirstFrame = AyuFeatures::MessageShot::isTakingShot(),
 				},
-			});
+			};
+			_fromNameStatus->custom->paintWithRepaint(
+				p,
+				statusContext,
+				delegate()->elementEmojiRepaint(this, p));
 		} else if (from && from->isPremium()) {
 			st::dialogsPremiumIcon.icon.paint(p, x, y, width(), color);
 		}
