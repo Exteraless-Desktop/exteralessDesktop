@@ -6531,6 +6531,15 @@ base::unique_qptr<Ui::PopupMenu> ChatWidget::listFillSenderUserpicMenu(
 	return menu->empty() ? nullptr : std::move(menu);
 }
 
+PreviewDestination ChatWidget::listSendDestination() {
+	if ((_sublist && !_monoforumPeerId)
+		|| (_peer->amMonoforumAdmin() && !_monoforumPeerId)
+		|| (_topic && _topic->creating())) {
+		return {};
+	}
+	return { cornerButtonsThread(), _repliesRootId };
+}
+
 Ui::ElasticScroll *ChatWidget::listScrollArea() const {
 	return _scroll.get();
 }
