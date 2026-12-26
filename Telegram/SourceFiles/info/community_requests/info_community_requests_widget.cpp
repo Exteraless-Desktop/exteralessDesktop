@@ -195,17 +195,18 @@ public:
 	[[nodiscard]] virtual QSize rowRejectButtonSize() = 0;
 	virtual void rowUpdateRow(not_null<Row*> row) = 0;
 	virtual void rowPaintAccept(
-		Painter &p,
+		QPainter &p,
 		QRect geometry,
 		std::unique_ptr<Ui::RippleAnimation> &ripple,
 		int outerWidth,
 		bool over) = 0;
 	virtual void rowPaintReject(
-		Painter &p,
+		QPainter &p,
 		QRect geometry,
 		std::unique_ptr<Ui::RippleAnimation> &ripple,
 		int outerWidth,
 		bool over) = 0;
+
 };
 
 void MessageGroupOwnerBox(
@@ -332,7 +333,7 @@ public:
 	float64 opacity() override;
 
 	void paintStatusText(
-		Painter &p,
+		QPainter &p,
 		const style::PeerListItem &st,
 		int x,
 		int y,
@@ -354,7 +355,7 @@ public:
 		Fn<void()> updateCallback) override;
 	void elementsStopLastRipple() override;
 	void elementsPaint(
-		Painter &p,
+		QPainter &p,
 		int outerWidth,
 		bool selected,
 		int selectedElement) override;
@@ -370,7 +371,7 @@ private:
 	[[nodiscard]] int pillTop() const;
 	[[nodiscard]] int clusterWidth() const;
 	[[nodiscard]] Pills computePills(int outerWidth) const;
-	void paintPill(Painter &p, QRect pill) const;
+	void paintPill(QPainter &p, QRect pill) const;
 
 	const not_null<RowDelegate*> _delegate;
 	UserData *_requestedBy = nullptr;
@@ -457,7 +458,7 @@ Row::Row(
 }
 
 PaintRoundImageCallback Row::generatePaintUserpicCallback(bool forceRound) {
-	return [=](Painter &p, int x, int y, int outerWidth, int size) {
+	return [=](QPainter &p, int x, int y, int outerWidth, int size) {
 		if (_composedCache.isNull() || _composedCacheSize != size) {
 			_composedCacheSize = size;
 			const auto badge = st::requestSuggestBadgeSize;
@@ -576,7 +577,7 @@ QMargins Row::rightActionMargins() const {
 	return QMargins(0, pillTop(), st::requestMembersRightSkip, 0);
 }
 
-void Row::paintPill(Painter &p, QRect pill) const {
+void Row::paintPill(QPainter &p, QRect pill) const {
 	auto hq = PainterHighQualityEnabler(p);
 	const auto radius = pill.height() / 2;
 	p.setPen(Qt::NoPen);
@@ -585,7 +586,7 @@ void Row::paintPill(Painter &p, QRect pill) const {
 }
 
 void Row::paintStatusText(
-		Painter &p,
+		QPainter &p,
 		const style::PeerListItem &st,
 		int x,
 		int y,
@@ -734,7 +735,7 @@ void Row::elementsStopLastRipple() {
 }
 
 void Row::elementsPaint(
-		Painter &p,
+		QPainter &p,
 		int outerWidth,
 		bool selected,
 		int selectedElement) {
@@ -809,13 +810,13 @@ public:
 	QSize rowRejectButtonSize() override;
 	void rowUpdateRow(not_null<Row*> row) override;
 	void rowPaintAccept(
-		Painter &p,
+		QPainter &p,
 		QRect geometry,
 		std::unique_ptr<Ui::RippleAnimation> &ripple,
 		int outerWidth,
 		bool over) override;
 	void rowPaintReject(
-		Painter &p,
+		QPainter &p,
 		QRect geometry,
 		std::unique_ptr<Ui::RippleAnimation> &ripple,
 		int outerWidth,
@@ -823,7 +824,7 @@ public:
 
 private:
 	void paintButton(
-		Painter &p,
+		QPainter &p,
 		QRect geometry,
 		const style::RoundButton &st,
 		const Ui::RoundRect &rect,
@@ -1160,7 +1161,7 @@ QSize Controller::rowRejectButtonSize() {
 }
 
 void Controller::rowPaintAccept(
-		Painter &p,
+		QPainter &p,
 		QRect geometry,
 		std::unique_ptr<Ui::RippleAnimation> &ripple,
 		int outerWidth,
@@ -1179,7 +1180,7 @@ void Controller::rowPaintAccept(
 }
 
 void Controller::rowPaintReject(
-		Painter &p,
+		QPainter &p,
 		QRect geometry,
 		std::unique_ptr<Ui::RippleAnimation> &ripple,
 		int outerWidth,
@@ -1198,7 +1199,7 @@ void Controller::rowPaintReject(
 }
 
 void Controller::paintButton(
-		Painter &p,
+		QPainter &p,
 		QRect geometry,
 		const style::RoundButton &st,
 		const Ui::RoundRect &rect,

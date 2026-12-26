@@ -203,8 +203,8 @@ void ReplyPillHeader::resizeEvent(QResizeEvent *e) {
 void ReplyPillHeader::paintEvent(QPaintEvent *e) {
 	_repaintScheduled = false;
 
-	Painter p(this);
-	p.setInactive(_show->paused(Window::GifPauseReason::Layer));
+	auto p = QPainter(this);
+	const auto paused = _show->paused(Window::GifPauseReason::Layer);
 
 	const auto left = st::boxPhotoPadding.left();
 	const auto right = st::boxPhotoPadding.right();

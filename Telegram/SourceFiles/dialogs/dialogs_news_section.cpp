@@ -362,7 +362,7 @@ void NewsSection::TopBar::resizeEvent(QResizeEvent *e) {
 }
 
 void NewsSection::TopBar::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 	p.fillRect(e->rect(), st::topBarBg);
 
 	const auto shift = searchTop() + height();

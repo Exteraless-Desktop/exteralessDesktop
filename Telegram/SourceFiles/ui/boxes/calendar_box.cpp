@@ -1148,7 +1148,7 @@ protected:
 private:
 	void setTextFromMonth(QDate month);
 	void setText(QString text);
-	void paintDayNames(Painter &p, QRect clip);
+	void paintDayNames(QPainter &p, QRect clip);
 
 	const style::CalendarSizes &_st;
 	const style::CalendarColors &_styleColors;
@@ -1210,7 +1210,7 @@ void CalendarBox::Title::setText(QString text) {
 }
 
 void CalendarBox::Title::paintEvent(QPaintEvent *e) {
-	Painter p(this);
+	auto p = QPainter(this);
 
 	const auto clip = e->rect();
 
@@ -1241,7 +1241,7 @@ void CalendarBox::Title::paintEvent(QPaintEvent *e) {
 	paintDayNames(p, clip);
 }
 
-void CalendarBox::Title::paintDayNames(Painter &p, QRect clip) {
+void CalendarBox::Title::paintDayNames(QPainter &p, QRect clip) {
 	p.setFont(st::calendarDaysFont);
 	p.setPen(st::calendarDaysFg);
 	auto y = st::calendarTitleHeight + _st.padding.top();

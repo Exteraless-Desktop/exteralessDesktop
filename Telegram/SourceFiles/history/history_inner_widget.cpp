@@ -127,7 +127,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/widgets/popup_menu.h"
 #include "ui/delayed_activation.h"
 #include "ui/inactive_press.h"
-#include "ui/painter.h"
 #include "ui/power_saving.h"
 #include "ui/rect.h"
 #include "ui/screen_reader_mode.h"
@@ -140,6 +139,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_menu_icons.h"
 
+#include <QtGui/QPainter>
 #include <QtGui/QClipboard>
 #include <QtWidgets/QApplication>
 #include <QtCore/QCoreApplication>
@@ -1471,7 +1471,7 @@ auto HistoryInner::selectedItemsForExport() const
 }
 
 void HistoryInner::paintEmpty(
-		Painter &p,
+		QPainter &p,
 		not_null<const Ui::ChatStyle*> st,
 		int width,
 		int height) {
@@ -1515,7 +1515,7 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
 		mouseActionUpdate();
 	}
 
-	Painter p(this);
+	auto p = QPainter(this);
 	auto clip = e->rect();
 
 	auto context = preparePaintContext(clip);

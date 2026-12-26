@@ -111,7 +111,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/delayed_activation.h"
 #include "ui/dynamic_image.h"
 #include "ui/dynamic_thumbnails.h"
-#include "ui/painter.h"
 #include "ui/power_saving.h"
 #include "ui/rect.h"
 #include "ui/ui_utility.h"
@@ -125,6 +124,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_layers.h"
 #include "styles/style_menu_icons.h"
 
+#include <QtGui/QPainter>
 #include <QtGui/QClipboard>
 #include <QtGui/QGuiApplication>
 #include <QtGui/QPainter>
@@ -162,7 +162,7 @@ private:
 	void prepare();
 	[[nodiscard]] int countAboutWidth(int outerWidth) const;
 	void resizeToMenuWidth(int width);
-	void paint(Painter &p);
+	void paint(QPainter &p);
 
 	const style::Menu &_st;
 
@@ -193,7 +193,7 @@ RevertAction::RevertAction(
 
 	paintRequest(
 	) | rpl::on_next([=] {
-		Painter p(this);
+		auto p = QPainter(this);
 		paint(p);
 	}, lifetime());
 
@@ -242,7 +242,7 @@ void RevertAction::resizeToMenuWidth(int width) {
 	update();
 }
 
-void RevertAction::paint(Painter &p) {
+void RevertAction::paint(QPainter &p) {
 	const auto selected = isSelected();
 	if (selected && _st.itemBgOver->c.alpha() < 255) {
 		p.fillRect(0, 0, width(), _height, _st.itemBg);

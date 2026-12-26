@@ -273,7 +273,7 @@ void AddTextWithBadge(
 		return base::EventFilterResult::Continue;
 	});
 	content->paintRequest() | rpl::on_next([=] {
-		auto p = Painter(content);
+		auto p = QPainter(content);
 		const auto active = button->isOver() || button->isDown();
 		p.setFont(font);
 		p.setPen(active ? st.textFgOver : st.textFg);
@@ -544,7 +544,7 @@ private:
 	[[nodiscard]] QSize boundingBoxSize() const;
 
 	void paintSticker(
-		Painter &p,
+		QPainter &p,
 		int index,
 		QPoint position,
 		bool paused,
@@ -1976,7 +1976,7 @@ void StickerSetBox::Inner::fillDeleteStickerBox(
 	}
 	sticker->paintRequest(
 	) | rpl::on_next([=] {
-		auto p = Painter(sticker);
+		auto p = QPainter(sticker);
 		if ([[maybe_unused]] const auto strong = weak.get()) {
 			const auto paused = On(PowerSaving::kStickersPanel)
 				|| show->paused(ChatHelpers::PauseReason::Layer);
@@ -2177,7 +2177,7 @@ int StickerSetBox::Inner::stickerFromGlobalPos(const QPoint &p) const {
 }
 
 void StickerSetBox::Inner::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 
 	_repaintScheduled = false;
 
@@ -2462,7 +2462,7 @@ void StickerSetBox::Inner::shakeTransform(
 }
 
 void StickerSetBox::Inner::paintSticker(
-		Painter &p,
+		QPainter &p,
 		int index,
 		QPoint position,
 		bool paused,

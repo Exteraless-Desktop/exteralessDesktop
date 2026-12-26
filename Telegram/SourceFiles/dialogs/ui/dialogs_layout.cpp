@@ -348,7 +348,7 @@ int PaintWideCounter(
 }
 
 void PaintFolderEntryText(
-		Painter &p,
+		QPainter &p,
 		not_null<Data::Folder*> folder,
 		const PaintContext &context,
 		QRect rect) {
@@ -387,7 +387,7 @@ void PaintFolderEntryText(
 }
 
 void PaintCommunityEntryText(
-		Painter &p,
+		QPainter &p,
 		not_null<Data::CommunityInfo*> info,
 		const PaintContext &context,
 		QRect rect) {
@@ -457,7 +457,7 @@ void PaintDialogDate(
 
 template <typename PaintItemCallback>
 void PaintRow(
-		Painter &p,
+		QPainter &p,
 		not_null<const BasicRow*> row,
 		QRect geometry,
 		not_null<Entry*> entry,
@@ -1188,7 +1188,7 @@ const style::VerifiedBadge &VerifiedStyle(const PaintContext &context) {
 }
 
 void RowPainter::Paint(
-		Painter &p,
+		QPainter &p,
 		not_null<const Row*> row,
 		VideoUserpic *videoUserpic,
 		const PaintContext &context) {
@@ -1338,7 +1338,7 @@ void RowPainter::Paint(
 }
 
 void RowPainter::Paint(
-		Painter &p,
+		QPainter &p,
 		not_null<const FakeRow*> row,
 		const PaintContext &context) {
 	const auto item = row->item();
@@ -1489,7 +1489,7 @@ int CollapsedRowTextBaseline() {
 }
 
 void PaintCollapsedRow(
-		Painter &p,
+		QPainter &p,
 		const BasicRow &row,
 		Data::Folder *folder,
 		const QString &text,

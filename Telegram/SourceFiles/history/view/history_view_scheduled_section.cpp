@@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 
+#include <QtGui/QPainter>
 #include <QtCore/QMimeData>
 
 // AyuGram includes
@@ -1815,7 +1816,7 @@ void ScheduledWidget::listOpenDocument(
 }
 
 void ScheduledWidget::listPaintEmpty(
-	Painter &p,
+	QPainter &p,
 	const Ui::ChatPaintContext &context) {
 }
 

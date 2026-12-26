@@ -345,7 +345,7 @@ void OpenLinkPreviewWidget::paintEvent(QPaintEvent *e) {
 	if (!media) {
 		return;
 	}
-	auto p = Painter(this);
+	auto p = QPainter(this);
 	auto context = _theme->preparePaintContext(
 		_style.get(),
 		rect(),
@@ -752,7 +752,7 @@ struct Poll::Part {
 
 	[[nodiscard]] virtual int countHeight(int innerWidth) const = 0;
 	virtual void draw(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int innerWidth,
 		int outerWidth,
@@ -782,7 +782,7 @@ struct Poll::Footer : public Poll::Part {
 
 	int countHeight(int innerWidth) const override;
 	void draw(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int innerWidth,
 		int outerWidth,
@@ -976,7 +976,7 @@ int Poll::Footer::countHeight(int innerWidth) const {
 }
 
 void Poll::Footer::draw(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int innerWidth,
 		int outerWidth,
@@ -1213,7 +1213,7 @@ struct Poll::AddOption : public Poll::Part {
 
 	int countHeight(int innerWidth) const override;
 	void draw(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int innerWidth,
 		int outerWidth,
@@ -1269,7 +1269,7 @@ int Poll::AddOption::countHeight(int innerWidth) const {
 }
 
 void Poll::AddOption::draw(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int innerWidth,
 		int outerWidth,
@@ -1371,7 +1371,7 @@ struct Poll::Header : public Poll::Part {
 
 	int countHeight(int innerWidth) const override;
 	void draw(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int innerWidth,
 		int outerWidth,
@@ -1415,12 +1415,12 @@ struct Poll::Header : public Poll::Part {
 		TextSelection selection) const;
 	void updateRecentVoters();
 	void paintRecentVoters(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int top,
 		const PaintContext &context) const;
 	void paintShowSolution(
-		Painter &p,
+		QPainter &p,
 		int right,
 		int top,
 		const PaintContext &context) const;
@@ -1438,7 +1438,7 @@ struct Poll::Header : public Poll::Part {
 	[[nodiscard]] int countSolutionBlockHeight(int innerWidth) const;
 	[[nodiscard]] int countSolutionMediaHeight(int mediaWidth) const;
 	void paintSolutionBlock(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int top,
 		int paintw,
@@ -1477,7 +1477,7 @@ int Poll::Header::countHeight(int innerWidth) const {
 }
 
 void Poll::Header::draw(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int innerWidth,
 		int outerWidth,
@@ -1811,7 +1811,7 @@ struct Poll::Options : public Poll::Part {
 
 	int countHeight(int innerWidth) const override;
 	void draw(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int innerWidth,
 		int outerWidth,
@@ -1850,7 +1850,7 @@ struct Poll::Options : public Poll::Part {
 	void resetAnswersAnimation() const;
 	void radialAnimationCallback() const;
 	void paintAnswer(
-		Painter &p,
+		QPainter &p,
 		const Answer &answer,
 		const AnswerGeometry &geometry,
 		int previousOverflow,
@@ -1861,14 +1861,14 @@ struct Poll::Options : public Poll::Part {
 		int outerWidth,
 		const PaintContext &context) const;
 	void paintRadio(
-		Painter &p,
+		QPainter &p,
 		const Answer &answer,
 		int left,
 		int top,
 		int topPadding,
 		const PaintContext &context) const;
 	void paintPercent(
-		Painter &p,
+		QPainter &p,
 		const QString &percent,
 		int percentWidth,
 		int left,
@@ -1877,7 +1877,7 @@ struct Poll::Options : public Poll::Part {
 		int outerWidth,
 		const PaintContext &context) const;
 	void paintFilling(
-		Painter &p,
+		QPainter &p,
 		bool chosen,
 		bool correct,
 		float64 filling,
@@ -1933,7 +1933,7 @@ int Poll::Options::countHeight(int innerWidth) const {
 }
 
 void Poll::Options::draw(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int innerWidth,
 		int outerWidth,
@@ -3458,7 +3458,7 @@ void Poll::Options::updateAnswerVotes() {
 	}
 }
 
-void Poll::draw(Painter &p, const PaintContext &context) const {
+void Poll::draw(QPainter &p, const PaintContext &context) const {
 	if (width() < st::msgPadding.left() + st::msgPadding.right() + 1) return;
 	auto paintw = width();
 
@@ -3503,7 +3503,7 @@ void Poll::Options::radialAnimationCallback() const {
 }
 
 void Poll::Header::paintRecentVoters(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int top,
 		const PaintContext &context) const {
@@ -3555,7 +3555,7 @@ void Poll::Header::paintRecentVoters(
 }
 
 void Poll::Header::paintShowSolution(
-		Painter &p,
+		QPainter &p,
 		int right,
 		int top,
 		const PaintContext &context) const {
@@ -3590,7 +3590,7 @@ void Poll::Header::paintShowSolution(
 }
 
 void Poll::Header::paintSolutionBlock(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int top,
 		int paintw,
@@ -3703,7 +3703,7 @@ void Poll::Header::paintSolutionBlock(
 }
 
 void Poll::Options::paintAnswer(
-		Painter &p,
+		QPainter &p,
 		const Answer &answer,
 		const AnswerGeometry &geometry,
 		int previousOverflow,
@@ -4001,7 +4001,7 @@ void Poll::Options::paintAnswer(
 }
 
 void Poll::Options::paintRadio(
-		Painter &p,
+		QPainter &p,
 		const Answer &answer,
 		int left,
 		int top,
@@ -4091,7 +4091,7 @@ void Poll::Options::paintRadio(
 }
 
 void Poll::Options::paintPercent(
-		Painter &p,
+		QPainter &p,
 		const QString &percent,
 		int percentWidth,
 		int left,
@@ -4117,7 +4117,7 @@ void Poll::Options::paintPercent(
 }
 
 void Poll::Options::paintFilling(
-		Painter &p,
+		QPainter &p,
 		bool chosen,
 		bool correct,
 		float64 filling,
@@ -4452,7 +4452,7 @@ QMargins Poll::bubbleRollRepaintMargins() const {
 }
 
 void Poll::paintBubbleFireworks(
-		Painter &p,
+		QPainter &p,
 		const QRect &bubble,
 		crl::time ms) const {
 	if (!_fireworksAnimation || _fireworksAnimation->paint(p, bubble)) {

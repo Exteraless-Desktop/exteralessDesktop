@@ -413,7 +413,7 @@ void AlbumThumbnail::prepareCache(QSize size, int shrink) {
 	}
 	_albumCache.fill(Qt::transparent);
 	{
-		Painter p(&_albumCache);
+		auto p = QPainter(&_albumCache);
 		const auto to = QRect(QPoint(), size).marginsRemoved(
 			{ shrink, shrink, shrink, shrink }
 		);
@@ -542,7 +542,7 @@ void AlbumThumbnail::drawSimpleFrame(QPainter &p, QRect to, QSize size) const {
 }
 
 void AlbumThumbnail::paintPhoto(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int top,
 		int outerWidth,
@@ -598,7 +598,7 @@ void AlbumThumbnail::paintPhoto(
 }
 
 void AlbumThumbnail::paintFile(
-		Painter &p,
+		QPainter &p,
 		int left,
 		int top,
 		int outerWidth) {

@@ -1859,7 +1859,7 @@ int Message::marginBottom() const {
 	return result;
 }
 
-void Message::draw(Painter &p, const PaintContext &context) const {
+void Message::draw(QPainter &p, PaintContext context) const {
 	auto g = countGeometry();
 	if (g.width() < 1) {
 		return;
@@ -2457,7 +2457,7 @@ void Message::draw(Painter &p, const PaintContext &context) const {
 }
 
 void Message::paintCommentsButton(
-		Painter &p,
+		QPainter &p,
 		QRect &g,
 		const PaintContext &context) const {
 	if (AyuFeatures::MessageShot::isTakingShot()) {
@@ -2611,7 +2611,7 @@ void Message::paintCommentsButton(
 }
 
 void Message::paintFromNameVerification(
-		Painter &p,
+		QPainter &p,
 		DocumentId iconId,
 		QPoint position,
 		QColor color,
@@ -2644,7 +2644,7 @@ void Message::paintFromNameVerification(
 }
 
 void Message::paintFromName(
-		Painter &p,
+		QPainter &p,
 		QRect &trect,
 		const PaintContext &context) const {
 	const auto item = data();
@@ -2914,7 +2914,7 @@ void Message::paintFromName(
 }
 
 void Message::paintEphemeralBadge(
-		Painter &p,
+		QPainter &p,
 		QRect &trect,
 		const PaintContext &context) const {
 	const auto badge = Get<EphemeralBadge>();
@@ -2938,7 +2938,7 @@ void Message::paintEphemeralBadge(
 }
 
 void Message::paintTopicButton(
-		Painter &p,
+		QPainter &p,
 		QRect &trect,
 		const PaintContext &context) const {
 	const auto button = displayedTopicButton();
@@ -3003,7 +3003,7 @@ void Message::paintTopicButton(
 }
 
 void Message::paintForwardedInfo(
-		Painter &p,
+		QPainter &p,
 		QRect &trect,
 		const PaintContext &context) const {
 	if (displayForwardedFrom()) {
@@ -3131,7 +3131,7 @@ void Message::paintForwardedInfo(
 }
 
 void Message::paintReplyInfo(
-		Painter &p,
+		QPainter &p,
 		QRect &trect,
 		const PaintContext &context) const {
 	if (const auto reply = Get<Reply>()) {
@@ -3148,7 +3148,7 @@ void Message::paintReplyInfo(
 }
 
 void Message::paintSummaryHeaderInfo(
-		Painter &p,
+		QPainter &p,
 		QRect &trect,
 		const PaintContext &context) const {
 	if (const auto summaryHeader = Get<SummaryHeader>()) {
@@ -3165,7 +3165,7 @@ void Message::paintSummaryHeaderInfo(
 }
 
 void Message::paintViaBotIdInfo(
-		Painter &p,
+		QPainter &p,
 		QRect &trect,
 		const PaintContext &context) const {
 	const auto item = data();
@@ -3191,7 +3191,7 @@ void Message::paintViaBotIdInfo(
 }
 
 void Message::paintText(
-		Painter &p,
+		QPainter &p,
 		QRect &trect,
 		const PaintContext &context) const {
 	if (!hasVisibleText()) {
@@ -3323,7 +3323,7 @@ void Message::paintText(
 }
 
 void Message::paintRichText(
-		Painter &p,
+		QPainter &p,
 		not_null<HistoryMessageRichPage*> rich,
 		QRect rect,
 		const PaintContext &context) const {
@@ -3884,7 +3884,7 @@ void Message::toggleTopicButtonRipple(bool pressed) {
 }
 
 void Message::paintLinkRipple(
-		Painter &p,
+		QPainter &p,
 		const ClickHandlerPtr &handler,
 		QRect linkRect,
 		QPoint textPosition) const {
@@ -5550,7 +5550,7 @@ int Message::reactionsOptimalWidth() const {
 }
 
 void Message::drawInfo(
-		Painter &p,
+		QPainter &p,
 		const PaintContext &context,
 		int right,
 		int bottom,
@@ -6228,7 +6228,7 @@ bool Message::displayGoToOriginal() const {
 }
 
 void Message::drawRightAction(
-		Painter &p,
+		QPainter &p,
 		const PaintContext &context,
 		int left,
 		int top,
@@ -7545,7 +7545,7 @@ void Message::ensureSummarizeButton() const {
 }
 
 void Message::paintSummarize(
-		Painter &p,
+		QPainter &p,
 		int x,
 		int y,
 		bool right,

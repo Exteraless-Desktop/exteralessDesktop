@@ -183,7 +183,7 @@ private:
 	const CurrentData _current;
 	const PreviewType _type;
 	Ui::ChatStyle _st;
-	Painter *_p = nullptr;
+	QPainter *_p = nullptr;
 
 	QRect _rect;
 	QRect _inner;
@@ -429,7 +429,7 @@ QImage Generator::generate() {
 	result.fill(bg);
 
 	{
-		Painter p(&result);
+		auto p = QPainter(&result);
 		auto hq = PainterHighQualityEnabler(p);
 		_p = &p;
 		setTextPalette(st::defaultTextPalette);
@@ -1204,7 +1204,11 @@ int DefaultPreviewTitleHeight() {
 	return st::defaultWindowTitle.height;
 }
 
-void DefaultPreviewWindowTitle(Painter &p, const style::palette &palette, QRect body, int outerWidth) {
+void DefaultPreviewWindowTitle(
+		QPainter &p,
+		const style::palette &palette,
+		QRect body,
+		int outerWidth) {
 	auto titleRect = QRect(body.x(), body.y() - st::defaultWindowTitle.height, body.width(), st::defaultWindowTitle.height);
 	p.fillRect(titleRect, QColor(0, 0, 0));
 	p.fillRect(titleRect, st::titleBgActive[palette]);
@@ -1224,7 +1228,7 @@ void DefaultPreviewWindowFramePaint(QImage &preview, const style::palette &palet
 		QImage::Format_ARGB32_Premultiplied);
 	mask.setDevicePixelRatio(style::DevicePixelRatio());
 	{
-		Painter p(&mask);
+		auto p = QPainter(&mask);
 		p.setCompositionMode(QPainter::CompositionMode_Source);
 		shadow.paint(p, 0, 0, shadow.width(), QColor(0, 0, 0));
 	}
@@ -1252,7 +1256,7 @@ void DefaultPreviewWindowFramePaint(QImage &preview, const style::palette &palet
 		QImage::Format_ARGB32_Premultiplied);
 	topLeft.setDevicePixelRatio(style::DevicePixelRatio());
 	{
-		Painter p(&topLeft);
+		auto p = QPainter(&topLeft);
 		p.setCompositionMode(QPainter::CompositionMode_Source);
 		shadow.paint(p, 0, 0, shadow.width());
 	}
@@ -1262,7 +1266,7 @@ void DefaultPreviewWindowFramePaint(QImage &preview, const style::palette &palet
 	auto bottomRight = topLeft.mirrored(true, true);
 	auto bottomLeft = topLeft.mirrored(false, true);
 
-	Painter p(&preview);
+	auto p = QPainter(&preview);
 	DefaultPreviewWindowTitle(p, palette, body, outerWidth);
 
 	auto inner = QRect(

@@ -603,7 +603,7 @@ bool Gif::hideMessageText() const {
 	return _data->isVideoMessage();
 }
 
-void Gif::draw(Painter &p, const PaintContext &context) const {
+void Gif::draw(QPainter &p, const PaintContext &context) const {
 	if (width() < st::msgPadding.left() + st::msgPadding.right() + 1) return;
 
 	_smallGroupPart = false;
@@ -1138,7 +1138,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
 }
 
 void Gif::paintTranscribe(
-		Painter &p,
+		QPainter &p,
 		int x,
 		int y,
 		bool right,
@@ -1155,7 +1155,7 @@ void Gif::paintTranscribe(
 }
 
 void Gif::paintTimestampMark(
-		Painter &p,
+		QPainter &p,
 		QRect rthumb,
 		std::optional<Ui::BubbleRounding> rounding) const {
 	if (_videoTimestamp <= 0 && _videoPosition < crl::time(200)) {
@@ -1172,7 +1172,7 @@ void Gif::paintTimestampMark(
 }
 
 void Gif::paintRoundPlaybackProgress(
-		Painter &p,
+		QPainter &p,
 		const PaintContext &context,
 		QRect rthumb,
 		bool inTTLViewer) const {
@@ -1188,7 +1188,7 @@ void Gif::paintRoundPlaybackProgress(
 }
 
 void Gif::drawSpoilerTag(
-		Painter &p,
+		QPainter &p,
 		QRect rthumb,
 		const PaintContext &context,
 		Fn<QImage()> generateBackground) const {
@@ -1359,7 +1359,7 @@ void Gif::validateSpoilerImageCache(
 }
 
 void Gif::drawCornerStatus(
-		Painter &p,
+		QPainter &p,
 		const PaintContext &context,
 		QPoint position) const {
 	if (!needCornerStatusDisplay()) {
@@ -1794,7 +1794,7 @@ QSize Gif::sizeForGrouping(int width) const {
 }
 
 void Gif::drawGrouped(
-		Painter &p,
+		QPainter &p,
 		const PaintContext &context,
 		const QRect &geometry,
 		RectParts sides,

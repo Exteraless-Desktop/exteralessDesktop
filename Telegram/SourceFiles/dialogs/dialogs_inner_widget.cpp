@@ -1237,7 +1237,7 @@ void InnerWidget::showSavedSublists() {
 }
 
 void InnerWidget::paintEvent(QPaintEvent *e) {
-	Painter p(this);
+	auto p = QPainter(this);
 
 	p.setInactive(
 		_controller->isGifPausedAtLeastFor(Window::GifPauseReason::Any));
@@ -1434,8 +1434,7 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
 					if (view) {
 						view->resetLastPaintGeometry();
 					}
-					auto q = Painter(&image);
-					q.setInactive(p.inactive());
+					auto q = QPainter(&image);
 					Ui::RowPainter::Paint(q, row, nullptr, context);
 					auto cached = CachedRow();
 					cached.badge = badge.emojiStatusRect();
@@ -2141,7 +2140,7 @@ Ui::VideoUserpic *InnerWidget::validateVideoUserpic(
 	)).first->second.get();
 }
 
-void InnerWidget::paintCollapsedRows(Painter &p, QRect clip) const {
+void InnerWidget::paintCollapsedRows(QPainter &p, QRect clip) const {
 	auto index = 0;
 	const auto rowHeight = st::dialogsImportantBarHeight;
 	for (const auto &row : _collapsedRows) {
@@ -2161,7 +2160,7 @@ void InnerWidget::paintCollapsedRows(Painter &p, QRect clip) const {
 }
 
 void InnerWidget::paintCollapsedRow(
-		Painter &p,
+		QPainter &p,
 		not_null<const CollapsedRow*> row,
 		bool selected) const {
 	Expects(row->folder != nullptr);
@@ -2209,7 +2208,7 @@ bool InnerWidget::isSearchResultActive(
 }
 
 void InnerWidget::paintPeerSearchResult(
-		Painter &p,
+		QPainter &p,
 		not_null<const PeerSearchResult*> result,
 		const Ui::PaintContext &context) {
 	QRect fullRect(0, 0, context.width, st::dialogsRowHeight);
@@ -2354,7 +2353,7 @@ QBrush InnerWidget::currentBg() const {
 }
 
 void InnerWidget::paintSearchTags(
-		Painter &p,
+		QPainter &p,
 		const Ui::PaintContext &context) const {
 	Expects(_searchTags != nullptr);
 
@@ -2508,7 +2507,7 @@ void InnerWidget::performDrag() {
 	pixmap.setDevicePixelRatio(style::DevicePixelRatio());
 	pixmap.fill(Qt::transparent);
 	if (const auto draw = PaintUserpicCallback(history->peer, true)) {
-		auto p = Painter(&pixmap);
+		auto p = QPainter(&pixmap);
 		p.setOpacity(0.7);
 		const auto pos = (st.height - st.photoSize) / 2;
 		draw(p, pos, pos, st.height, st.photoSize);
@@ -4287,7 +4286,7 @@ void InnerWidget::invalidateLoadedUserpics() {
 }
 
 void InnerWidget::paintCachedRowOverlays(
-		Painter &p,
+		QPainter &p,
 		not_null<Row*> row,
 		uint64 rowId,
 		const Ui::PaintContext &context) {
@@ -4332,7 +4331,7 @@ void InnerWidget::paintCachedRowOverlays(
 }
 
 void InnerWidget::paintAnimatedPreview(
-		Painter &p,
+		QPainter &p,
 		not_null<Ui::MessageView*> view,
 		CachedRow &cached,
 		const Ui::PaintContext &context) {
@@ -4350,8 +4349,7 @@ void InnerWidget::paintAnimatedPreview(
 	if (cached.bandDirty) {
 		cached.bandDirty = false;
 		cached.band.fill(st::dialogsBg->c);
-		auto q = Painter(&cached.band);
-		q.setInactive(p.inactive());
+		auto q = QPainter(&cached.band);
 		q.translate(-geometry.topLeft());
 		view->paint(q, geometry, context);
 	}

@@ -68,7 +68,7 @@ private:
 
 	int contentHeight() const override;
 
-	void paint(Painter &p);
+	void paint(QPainter &p);
 	void prepare(const QString &text1);
 
 	const style::Menu &_st;
@@ -111,7 +111,7 @@ TwoTextAction::TwoTextAction(
 
 	paintRequest(
 	) | rpl::on_next([=] {
-		Painter p(this);
+		auto p = QPainter(this);
 		paint(p);
 	}, lifetime());
 
@@ -119,7 +119,7 @@ TwoTextAction::TwoTextAction(
 	prepare(text1);
 }
 
-void TwoTextAction::paint(Painter &p) {
+void TwoTextAction::paint(QPainter &p) {
 	const auto selected = isSelected();
 	if (selected && _st.itemBgOver->c.alpha() < 255) {
 		p.fillRect(0, 0, width(), _height, _st.itemBg);

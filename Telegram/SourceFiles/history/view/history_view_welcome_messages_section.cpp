@@ -46,6 +46,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 
+#include <QtGui/QPainter>
+
 // AyuGram includes
 #include "ayu/features/message_shot/message_shot.h"
 
@@ -1197,7 +1199,7 @@ void WelcomeMessagesWidget::listOpenDocument(
 }
 
 void WelcomeMessagesWidget::listPaintEmpty(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &context) {
 	const auto &icon = st::welcomeEmptyIcon;
 	const auto fg = context.st->msgServiceFg();

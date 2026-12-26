@@ -60,7 +60,7 @@ public:
 		QColor bg = QColor(0, 0, 0, 0));
 
 	void draw(
-		Painter &p,
+		QPainter &p,
 		not_null<const MediaGeneric*> owner,
 		const PaintContext &context,
 		int outerWidth) const override;
@@ -101,7 +101,7 @@ public:
 		ClickHandlerPtr link);
 
 	void draw(
-		Painter &p,
+		QPainter &p,
 		not_null<const MediaGeneric*> owner,
 		const PaintContext &context,
 		int outerWidth) const override;
@@ -112,7 +112,7 @@ public:
 
 private:
 	void setupPen(
-		Painter &p,
+		QPainter &p,
 		not_null<const MediaGeneric*> owner,
 		const PaintContext &context) const override;
 	int elisionLines() const override;
@@ -131,7 +131,7 @@ public:
 		std::shared_ptr<Ui::DynamicImage> image);
 
 	void draw(
-		Painter &p,
+		QPainter &p,
 		not_null<const MediaGeneric*> owner,
 		const PaintContext &context,
 		int outerWidth) const override;
@@ -175,7 +175,7 @@ TextBubblePart::TextBubblePart(
 }
 
 void TextBubblePart::draw(
-		Painter &p,
+		QPainter &p,
 		not_null<const MediaGeneric*> owner,
 		const PaintContext &context,
 		int outerWidth) const {
@@ -208,7 +208,7 @@ TextState TextBubblePart::textState(
 }
 
 void TextBubblePart::setupPen(
-		Painter &p,
+		QPainter &p,
 		not_null<const MediaGeneric*> owner,
 		const PaintContext &context) const {
 	p.setPen(_backdrop.textColor);
@@ -239,7 +239,7 @@ UniqueGiftMessagePart::UniqueGiftMessagePart(
 }
 
 void UniqueGiftMessagePart::draw(
-		Painter &p,
+		QPainter &p,
 		not_null<const MediaGeneric*> owner,
 		const PaintContext &context,
 		int outerWidth) const {
@@ -347,7 +347,7 @@ ButtonPart::ButtonPart(
 }
 
 void ButtonPart::draw(
-		Painter &p,
+		QPainter &p,
 		not_null<const MediaGeneric*> owner,
 		const PaintContext &context,
 		int outerWidth) const {
@@ -592,7 +592,7 @@ auto UniqueGiftBg(
 	std::shared_ptr<Data::UniqueGift> gift,
 	std::shared_ptr<UniqueGiftBgCache> cache)
 -> Fn<void(
-		Painter&,
+		QPainter&,
 		const Ui::ChatPaintContext&,
 		not_null<const MediaGeneric*>)> {
 	struct State {
@@ -609,7 +609,7 @@ auto UniqueGiftBg(
 	[[maybe_unused]] const auto preload = state->pattern->ready();
 
 	return [=](
-			Painter &p,
+			QPainter &p,
 			const Ui::ChatPaintContext &context,
 			not_null<const MediaGeneric*> media) {
 		auto hq = PainterHighQualityEnabler(p);
@@ -764,7 +764,7 @@ auto AuctionBg(
 	TimeId startDate,
 	TimeId endDate)
 -> Fn<void(
-		Painter&,
+		QPainter&,
 		const Ui::ChatPaintContext&,
 		not_null<const MediaGeneric*>)> {
 	struct State {
@@ -790,7 +790,7 @@ auto AuctionBg(
 	state->particles->setColor(backdrop.textColor);
 
 	return [=](
-			Painter &p,
+			QPainter &p,
 			const Ui::ChatPaintContext &context,
 			not_null<const MediaGeneric*> media) {
 		auto hq = PainterHighQualityEnabler(p);
@@ -909,7 +909,7 @@ TextPartColored::TextPartColored(
 }
 
 void TextPartColored::setupPen(
-		Painter &p,
+		QPainter &p,
 		not_null<const MediaGeneric*> owner,
 		const PaintContext &context) const {
 	p.setPen(_color(context));
@@ -937,7 +937,7 @@ AttributeTable::AttributeTable(
 }
 
 void AttributeTable::draw(
-		Painter &p,
+		QPainter &p,
 		not_null<const MediaGeneric*> owner,
 		const PaintContext &context,
 		int outerWidth) const {

@@ -362,7 +362,7 @@ NotificationsCount::NotificationsCount(
 }
 
 void NotificationsCount::paintEvent(QPaintEvent *e) {
-	Painter p(this);
+	auto p = QPainter(this);
 
 	auto contentLeft = getContentLeft();
 
@@ -484,7 +484,7 @@ void NotificationsCount::prepareNotificationSampleSmall() {
 	sampleImage.setDevicePixelRatio(style::DevicePixelRatio());
 	sampleImage.fill(st::notificationBg->c);
 	{
-		Painter p(&sampleImage);
+		auto p = QPainter(&sampleImage);
 		auto hq = PainterHighQualityEnabler(p);
 
 		p.setPen(Qt::NoPen);
@@ -542,7 +542,7 @@ void NotificationsCount::prepareNotificationSampleLarge() {
 	sampleImage.setDevicePixelRatio(style::DevicePixelRatio());
 	sampleImage.fill(st::notificationBg->c);
 	{
-		Painter p(&sampleImage);
+		auto p = QPainter(&sampleImage);
 		p.fillRect(0, 0, w - st::notifyBorderWidth, st::notifyBorderWidth, st::notifyBorder->b);
 		p.fillRect(w - st::notifyBorderWidth, 0, st::notifyBorderWidth, h - st::notifyBorderWidth, st::notifyBorder->b);
 		p.fillRect(st::notifyBorderWidth, h - st::notifyBorderWidth, w - st::notifyBorderWidth, st::notifyBorderWidth, st::notifyBorder->b);
@@ -748,7 +748,7 @@ void NotificationsCount::SampleWidget::hideFast() {
 }
 
 void NotificationsCount::SampleWidget::paintEvent(QPaintEvent *e) {
-	Painter p(this);
+	auto p = QPainter(this);
 	p.drawPixmap(0, 0, _cache);
 }
 
@@ -779,7 +779,7 @@ public:
 	void setPreviewShown(bool shown);
 
 	int resizeGetHeight(int newWidth);
-	void paint(Painter &p, int x, int y);
+	void paint(QPainter &p, int x, int y);
 
 private:
 	int _width = 0;
@@ -841,7 +841,7 @@ int NotifyPreview::resizeGetHeight(int newWidth) {
 	return _height;
 }
 
-void NotifyPreview::paint(Painter &p, int x, int y) {
+void NotifyPreview::paint(QPainter &p, int x, int y) {
 	if (!_width || !_height) {
 		return;
 	}
@@ -938,7 +938,7 @@ NotifyViewCheckboxes SetupNotifyViewOptions(
 
 	widget->paintRequest(
 	) | rpl::on_next([=](QRect rect) {
-		Painter p(widget);
+		auto p = QPainter(widget);
 		p.setClipRect(rect);
 		Window::SectionWidget::PaintBackground(
 			p,

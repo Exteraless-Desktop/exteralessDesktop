@@ -7020,7 +7020,7 @@ void OverlayWidget::paintRadialLoading(not_null<Renderer*> renderer) {
 }
 
 void OverlayWidget::paintRadialLoadingContent(
-		Painter &p,
+		QPainter &p,
 		QRect inner,
 		bool radial,
 		float64 radialOpacity) const {
@@ -7079,7 +7079,7 @@ void OverlayWidget::paintRadialLoadingContent(
 }
 
 void OverlayWidget::paintThemePreviewContent(
-		Painter &p,
+		QPainter &p,
 		QRect outer,
 		QRect clip) {
 	const auto fill = outer.intersected(clip);
@@ -7176,7 +7176,7 @@ void OverlayWidget::paintThemePreviewContent(
 }
 
 void OverlayWidget::paintDocumentBubbleContent(
-		Painter &p,
+		QPainter &p,
 		QRect outer,
 		QRect icon,
 		QRect clip) const {
@@ -7226,7 +7226,7 @@ void OverlayWidget::paintDocumentBubbleContent(
 }
 
 void OverlayWidget::paintSaveMsgContent(
-		Painter &p,
+		QPainter &p,
 		QRect outer,
 		QRect clip) {
 	p.setOpacity(_saveMsgAnimation.value(1.));
@@ -7307,7 +7307,7 @@ void OverlayWidget::showChapterIndicator(
 }
 
 void OverlayWidget::paintChapterContent(
-		Painter &p,
+		QPainter &p,
 		QRect outer,
 		QRect clip) {
 	const auto opacity = _chapterAnimation.value(1.);
@@ -7463,7 +7463,7 @@ void OverlayWidget::updateSpeedBoostRect() {
 }
 
 void OverlayWidget::paintSpeedBoostContent(
-		Painter &p,
+		QPainter &p,
 		QRect outer,
 		QRect clip) {
 	const auto opacity = _speedBoostAnimation.value(
@@ -7661,7 +7661,7 @@ float64 OverlayWidget::controlOpacity(
 }
 
 void OverlayWidget::paintFooterContent(
-		Painter &p,
+		QPainter &p,
 		QRect outer,
 		QRect clip,
 		float64 opacity) {
@@ -7728,7 +7728,7 @@ QRect OverlayWidget::footerGeometry() const {
 }
 
 void OverlayWidget::paintCaptionContent(
-		Painter &p,
+		QPainter &p,
 		QRect outer,
 		QRect clip,
 		float64 opacity) {
@@ -7798,7 +7798,7 @@ QRect OverlayWidget::captionGeometry() const {
 }
 
 void OverlayWidget::paintGroupThumbsContent(
-		Painter &p,
+		QPainter &p,
 		QRect outer,
 		QRect clip,
 		float64 opacity) {

@@ -1235,7 +1235,7 @@ int StickersListWidget::mediaButtonIndexAt(QPoint point) const {
 }
 
 void StickersListWidget::paintReactionButton(
-		Painter &p,
+		QPainter &p,
 		MediaButton &button,
 		QRect rect) {
 	auto hq = PainterHighQualityEnabler(p);
@@ -1327,7 +1327,7 @@ void StickersListWidget::checkWeatherSlide() {
 }
 
 void StickersListWidget::paintWeatherButton(
-		Painter &p,
+		QPainter &p,
 		MediaButton &button,
 		QRect rect) {
 	const auto &padding = st::stickersPhotoButtonPadding;
@@ -1430,7 +1430,7 @@ void StickersListWidget::pickMediaButtonReaction(MediaButton &button) {
 	button.reaction = list[base::RandomIndex(list.size())].id;
 }
 
-void StickersListWidget::paintMediaButtons(Painter &p, QRect clip) {
+void StickersListWidget::paintMediaButtons(QPainter &p, QRect clip) {
 	if (!mediaButtonsRowHeight()) {
 		return;
 	}
@@ -1867,7 +1867,7 @@ QRect StickersListWidget::stickerRect(int section, int sel) {
 }
 
 void StickersListWidget::paintEvent(QPaintEvent *e) {
-	Painter p(this);
+	auto p = QPainter(this);
 	auto clip = e->rect();
 	if (st().bg->c.alpha() > 0) {
 		p.fillRect(clip, st().bg);
@@ -1896,7 +1896,7 @@ void StickersListWidget::paintEvent(QPaintEvent *e) {
 	paintStickers(p, clip);
 }
 
-void StickersListWidget::paintSearchShortcuts(Painter &p, QRect clip) {
+void StickersListWidget::paintSearchShortcuts(QPainter &p, QRect clip) {
 	if (!searchShortcutsShown()
 		|| clip.bottom() < searchShortcutsTop()
 		|| clip.top() >= searchShortcutsTop() + searchShortcutsHeight()) {
@@ -2016,7 +2016,7 @@ void StickersListWidget::paintSearchShortcuts(Painter &p, QRect clip) {
 }
 
 void StickersListWidget::paintSearchShortcutIcon(
-		Painter &p,
+		QPainter &p,
 		Set &set,
 		QRect rect) {
 	if (set.stickers.empty()) {
@@ -2048,7 +2048,7 @@ void StickersListWidget::paintSearchShortcutIcon(
 	}
 }
 
-void StickersListWidget::paintStickers(Painter &p, QRect clip) {
+void StickersListWidget::paintStickers(QPainter &p, QRect clip) {
 	auto [fromColumn, toColumn] = Ui::RowsInRange(
 		clip.x() - stickersLeft(),
 		clip.x() + clip.width() - stickersLeft(),
@@ -2451,7 +2451,7 @@ int StickersListWidget::megagroupSetInfoLeft() const {
 }
 
 void StickersListWidget::paintMegagroupEmptySet(
-		Painter &p,
+		QPainter &p,
 		int y,
 		bool buttonSelected) {
 	p.setPen(st().headerFg);
@@ -2665,7 +2665,7 @@ QSize StickersListWidget::boundingBoxSize() const {
 }
 
 void StickersListWidget::paintSticker(
-		Painter &p,
+		QPainter &p,
 		Set &set,
 		int y,
 		int section,

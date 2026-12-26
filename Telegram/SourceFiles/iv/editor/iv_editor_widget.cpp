@@ -77,7 +77,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/widgets/scroll_area.h"
 #include "ui/click_handler.h"
 #include "ui/delayed_activation.h"
-#include "ui/painter.h"
 #include "ui/ui_utility.h"
 
 #include "styles/style_boxes.h"
@@ -87,6 +86,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_layers.h"
 #include "styles/style_menu_icons.h"
 
+#include <QtGui/QPainter>
 #include <QtCore/QCoreApplication>
 #include <QtCore/QDate>
 #include <QtCore/QEvent>
@@ -5261,7 +5261,7 @@ Widget::MediaControlLayout Widget::mediaControlLayout(
 	return { threeDots, plus, radial, layoutSwitch };
 }
 
-void Widget::paintMediaControls(Painter &p, QPoint topLeft) {
+void Widget::paintMediaControls(QPainter &p, QPoint topLeft) {
 	for (const auto &geo : _article->mediaBlockGeometries()) {
 		if (geo.visibleMediaRect.isEmpty()) {
 			continue;
@@ -5318,7 +5318,7 @@ void Widget::paintMediaControls(Painter &p, QPoint topLeft) {
 	}
 }
 
-void Widget::paintButtonRowControls(Painter &p, QPoint topLeft) {
+void Widget::paintButtonRowControls(QPainter &p, QPoint topLeft) {
 	for (const auto &rect : _article->buttonRowControlRects()) {
 		Markdown::PaintRoundButton(
 			p,
@@ -6284,8 +6284,7 @@ void Widget::paintEvent(QPaintEvent *e) {
 	if (!_article) {
 		return;
 	}
-	auto p = Painter(this);
-	p.setTextPalette(st::inTextPalette);
+	auto p = QPainter(this);
 	const auto topLeft = articleTopLeft();
 	p.save();
 	p.translate(topLeft);

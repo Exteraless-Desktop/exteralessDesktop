@@ -201,7 +201,7 @@ private:
 	return result;
 }
 
-void PaintSensitiveTag(Painter &p, QRect r) {
+void PaintSensitiveTag(QPainter &p, QRect r) {
 	auto text = Ui::Text::String();
 	text.setText(
 		st::semiboldTextStyle,
@@ -267,7 +267,7 @@ bool ItemBase::selectionConsumesClick(QPoint) const {
 }
 
 void ItemBase::paintCheckbox(
-		Painter &p,
+		QPainter &p,
 		QPoint position,
 		bool selected,
 		const PaintContext *context) {
@@ -474,7 +474,11 @@ int32 Photo::resizeGetHeight(int32 width) {
 	return _height;
 }
 
-void Photo::paint(Painter &p, const QRect &clip, TextSelection selection, const PaintContext *context) {
+void Photo::paint(
+		QPainter &p,
+		const QRect &clip,
+		TextSelection selection,
+		const PaintContext *context) {
 	const auto selected = (selection == FullSelection);
 	const auto widthChanged = (_pix.width()
 		!= (_width * style::DevicePixelRatio()));
@@ -742,7 +746,7 @@ int32 Video::resizeGetHeight(int32 width) {
 }
 
 void Video::paint(
-		Painter &p,
+		QPainter &p,
 		const QRect &clip,
 		TextSelection selection,
 		const PaintContext *context) {
@@ -1085,7 +1089,11 @@ void Voice::initDimensions() {
 	_minh = _st.songPadding.top() + _st.songThumbSize + _st.songPadding.bottom() + st::lineWidth;
 }
 
-void Voice::paint(Painter &p, const QRect &clip, TextSelection selection, const PaintContext *context) {
+void Voice::paint(
+		QPainter &p,
+		const QRect &clip,
+		TextSelection selection,
+		const PaintContext *context) {
 	ensureDataMediaCreated();
 	bool selected = (selection == FullSelection);
 	bool loaded = dataLoaded(), displayLoading = _data->displayLoading();
@@ -1507,7 +1515,11 @@ void Document::initDimensions() {
 	}
 }
 
-void Document::paint(Painter &p, const QRect &clip, TextSelection selection, const PaintContext *context) {
+void Document::paint(
+		QPainter &p,
+		const QRect &clip,
+		TextSelection selection,
+		const PaintContext *context) {
 	ensureDataMediaCreated();
 
 	const auto selected = (selection == FullSelection);
@@ -1717,7 +1729,7 @@ bool Document::elementsAnimating() const {
 }
 
 void Document::paintThumbnail(
-		Painter &p,
+		QPainter &p,
 		QRect rthumb,
 		bool wthumb,
 		bool withExt) {
@@ -1785,7 +1797,7 @@ QImage Document::dragPreviewImage() {
 	result.setDevicePixelRatio(ratio);
 	result.fill(Qt::transparent);
 
-	auto p = Painter(&result);
+	auto p = QPainter(&result);
 	auto hq = PainterHighQualityEnabler(p);
 	paintThumbnail(
 		p,
@@ -2392,7 +2404,11 @@ int32 Link::resizeGetHeight(int32 width) {
 	return _height;
 }
 
-void Link::paint(Painter &p, const QRect &clip, TextSelection selection, const PaintContext *context) {
+void Link::paint(
+		QPainter &p,
+		const QRect &clip,
+		TextSelection selection,
+		const PaintContext *context) {
 	auto selected = (selection == FullSelection);
 
 	const auto pixLeft = 0;
@@ -2531,7 +2547,7 @@ void Link::validateThumbnail() {
 		const auto size = QSize(st::linksPhotoSize, st::linksPhotoSize);
 		_thumbnail = QPixmap(size * style::DevicePixelRatio());
 		_thumbnail.fill(Qt::transparent);
-		auto p = Painter(&_thumbnail);
+		auto p = QPainter(&_thumbnail);
 		const auto index = _letter.isEmpty()
 			? 0
 			: (_letter[0].unicode() % 4);
@@ -2821,7 +2837,7 @@ void Gif::prepareThumbnail(QSize size, QSize frame) {
 }
 
 void Gif::paint(
-		Painter &p,
+		QPainter &p,
 		const QRect &clip,
 		TextSelection selection,
 		const PaintContext *context) {

@@ -2906,7 +2906,7 @@ void SendFilesBox::paintEvent(QPaintEvent *e) {
 	BoxContent::paintEvent(e);
 
 	if (!_titleText.isEmpty()) {
-		Painter p(this);
+		auto p = QPainter(this);
 
 		p.setFont(st::boxTitleFont);
 		p.setPen(getDelegate()->style().title.textFg);

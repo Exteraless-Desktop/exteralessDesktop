@@ -142,8 +142,8 @@ public:
 
 private:
 	void paintEvent(QPaintEvent *e) override;
-	void paintStickers(Painter &p, QRect clip);
-	void paintRows(Painter &p, QRect clip);
+	void paintStickers(QPainter &p, QRect clip);
+	void paintRows(QPainter &p, QRect clip);
 	void paintShadow(QPainter &p, int top);
 	void resizeEvent(QResizeEvent *e) override;
 
@@ -372,7 +372,7 @@ auto FieldAutocomplete::choosingProcesses() const
 FieldAutocomplete::~FieldAutocomplete() = default;
 
 void FieldAutocomplete::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 
 	const auto opacity = _opacityAnimation.value(_hiding ? 0. : 1.);
 	if (opacity < 1.) {
@@ -1131,7 +1131,7 @@ FieldAutocomplete::Inner::Inner(
 }
 
 void FieldAutocomplete::Inner::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 
 	const auto clip = e->rect();
 	if (clip != rect()) {
@@ -1152,7 +1152,7 @@ void FieldAutocomplete::Inner::paintShadow(QPainter &p, int top) {
 	p.fillRect(left, top, width() - left, st::lineWidth, st::shadowFg);
 }
 
-void FieldAutocomplete::Inner::paintStickers(Painter &p, QRect clip) {
+void FieldAutocomplete::Inner::paintStickers(QPainter &p, QRect clip) {
 	_pathGradient->startFrame(
 		0,
 		width(),
@@ -1255,7 +1255,7 @@ void FieldAutocomplete::Inner::paintStickers(Painter &p, QRect clip) {
 	}
 }
 
-void FieldAutocomplete::Inner::paintRows(Painter &p, QRect clip) {
+void FieldAutocomplete::Inner::paintRows(QPainter &p, QRect clip) {
 	const auto mentionLeft = 2 * st::mentionPadding.left()
 		+ st::mentionPhotoSize;
 	const auto mentionWidth = width()

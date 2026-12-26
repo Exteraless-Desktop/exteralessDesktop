@@ -246,9 +246,9 @@ private:
 		bool installedSet);
 
 	bool shiftingAnimationCallback(crl::time now);
-	void paintRow(Painter &p, not_null<Row*> row, int index);
-	void paintRowThumbnail(Painter &p, not_null<Row*> row, int left);
-	void paintFakeButton(Painter &p, not_null<Row*> row, int index);
+	void paintRow(QPainter &p, not_null<Row*> row, int index);
+	void paintRowThumbnail(QPainter &p, not_null<Row*> row, int left);
+	void paintFakeButton(QPainter &p, not_null<Row*> row, int index);
 	void clear();
 	void updateCursor();
 	void setActionSel(int actionSel);
@@ -377,7 +377,7 @@ void StickersBox::CounterWidget::setCounter(int counter) {
 }
 
 void StickersBox::CounterWidget::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 
 	if (!_text.isEmpty()) {
 		const auto unreadRight = rtl() ? 0 : width();
@@ -811,7 +811,7 @@ void StickersBox::loadMoreArchived() {
 void StickersBox::paintEvent(QPaintEvent *e) {
 	BoxContent::paintEvent(e);
 
-	auto p = Painter(this);
+	auto p = QPainter(this);
 
 	if (_slideAnimation) {
 		_slideAnimation->paintFrame(p, 0, topSkip(), width());
@@ -1322,7 +1322,7 @@ void StickersBox::Inner::setInnerFocus() {
 }
 
 void StickersBox::Inner::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 
 	const auto clip = e->rect();
 	p.fillRect(clip, st::boxBg);
@@ -1438,7 +1438,7 @@ QRect StickersBox::Inner::relativeButtonRect(
 }
 
 void StickersBox::Inner::paintRow(
-		Painter &p,
+		QPainter &p,
 		not_null<Row*> row,
 		int index) {
 	const auto yShift = int(base::SafeRound(row->yShift.current()));
@@ -1558,7 +1558,7 @@ void StickersBox::Inner::paintRow(
 }
 
 void StickersBox::Inner::paintRowThumbnail(
-		Painter &p,
+		QPainter &p,
 		not_null<Row*> row,
 		int left) {
 	const auto origin = Data::FileOriginStickerSet(
@@ -1715,7 +1715,7 @@ void StickersBox::Inner::updateRowThumbnail(not_null<Row*> row) {
 }
 
 void StickersBox::Inner::paintFakeButton(
-		Painter &p,
+		QPainter &p,
 		not_null<Row*> row,
 		int index) {
 	const auto removeButton = (_isInstalledTab && !row->removed);

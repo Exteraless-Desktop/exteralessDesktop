@@ -1637,7 +1637,7 @@ void TabbedSelector::Inner::preventHideWithBox(
 }
 
 void TabbedSelector::Inner::paintEmptySearchResults(
-		Painter &p,
+		QPainter &p,
 		const style::icon &icon,
 		const QString &text,
 		bool skipIcon) const {

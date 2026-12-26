@@ -296,10 +296,10 @@ private:
 	void updateShownMessageText();
 	void customEmojiRepaint();
 
-	void paintWebPage(Painter &p, not_null<PeerData*> peer);
-	void paintEditOrReplyToMessage(Painter &p);
-	void paintEditTimeLeft(Painter &p, int textLeft, int availableWidth);
-	void paintForwardInfo(Painter &p);
+	void paintWebPage(QPainter &p, bool paused);
+	void paintEditOrReplyToMessage(QPainter &p, bool paused);
+	void paintEditTimeLeft(QPainter &p, int textLeft, int availableWidth);
+	void paintForwardInfo(QPainter &p, bool paused);
 
 	bool hasPreview() const;
 
@@ -415,8 +415,8 @@ void FieldHeader::init() {
 
 	paintRequest(
 	) | rpl::on_next([=] {
-		Painter p(this);
-		p.setInactive(_show->paused(Window::GifPauseReason::Any));
+		auto p = QPainter(this);
+		const auto paused = _show->paused(Window::GifPauseReason::Any);
 		p.fillRect(rect(), st::historyComposeAreaBg);
 
 		const auto position = st::historyReplyIconPosition;
@@ -715,7 +715,7 @@ bool FieldHeader::mediaEditCoverUploading() const {
 	return _mediaEditManager.videoCoverUploading();
 }
 
-void FieldHeader::paintWebPage(Painter &p, not_null<PeerData*> context) {
+void FieldHeader::paintWebPage(QPainter &p, bool paused) {
 	Expects(!!_preview.parsed);
 
 	const auto textTop = st::msgReplyPadding.top();
@@ -749,7 +749,7 @@ void FieldHeader::paintWebPage(Painter &p, not_null<PeerData*> context) {
 		elidedWidth);
 }
 
-void FieldHeader::paintEditOrReplyToMessage(Painter &p) {
+void FieldHeader::paintEditOrReplyToMessage(QPainter &p, bool paused) {
 	_repaintScheduled = false;
 
 	const auto replySkip = st::historyReplySkip;
@@ -871,7 +871,7 @@ void FieldHeader::paintEditOrReplyToMessage(Painter &p) {
 }
 
 void FieldHeader::paintEditTimeLeft(
-		Painter &p,
+		QPainter &p,
 		int textLeft,
 		int availableWidth) {
 	if (!_shownMessage
@@ -922,7 +922,7 @@ void FieldHeader::paintEditTimeLeft(
 		editTimeLeftText);
 }
 
-void FieldHeader::paintForwardInfo(Painter &p) {
+void FieldHeader::paintForwardInfo(QPainter &p, bool paused) {
 	_repaintScheduled = false;
 
 	const auto replySkip = st::historyReplySkip;

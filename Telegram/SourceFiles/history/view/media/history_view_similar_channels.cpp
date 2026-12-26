@@ -153,7 +153,7 @@ void SimilarChannels::clickHandlerPressedChanged(
 	}
 }
 
-void SimilarChannels::draw(Painter &p, const PaintContext &context) const {
+void SimilarChannels::draw(QPainter &p, const PaintContext &context) const {
 	if (!_toggled) {
 		return;
 	}
@@ -205,7 +205,7 @@ void SimilarChannels::draw(Painter &p, const PaintContext &context) const {
 				}
 			});
 		}
-		auto cachedp = std::optional<Painter>();
+		auto cachedp = std::optional<QPainter>();
 		const auto cached = (geometry.x() < padding.left())
 			|| (right > width() - padding.right());
 		if (cached) {
