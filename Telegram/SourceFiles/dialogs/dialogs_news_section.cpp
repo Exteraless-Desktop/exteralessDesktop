@@ -8,11 +8,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "dialogs/dialogs_news_section.h"
 
 #include "api/api_news_feed.h"
+#include "api/api_news_settings.h"
+#include "apiwrap.h"
 #include "base/event_filter.h"
 #include "base/unique_qptr.h"
 #include "core/application.h"
 #include "core/core_screenshot_protection.h"
-#include "core/core_settings.h"
 #include "dialogs/ui/dialogs_pill.h"
 #include "dialogs/dialogs_news_interests.h"
 #include "dialogs/dialogs_news_list.h"
@@ -50,7 +51,6 @@ namespace {
 
 constexpr auto kSearchRequestDelay = crl::time(900);
 constexpr auto kSettingsSavedDuration = crl::time(4000);
-constexpr auto kPostsExpandedPref = "news-posts-expanded"_cs;
 
 struct TouchContact {
 	QPoint position;
@@ -179,7 +179,10 @@ void WatchTouchWindow(
 
 class NewsSection::TopBar final : public Ui::RpWidget {
 public:
-	TopBar(QWidget *parent, bool withBack);
+	TopBar(
+		QWidget *parent,
+		not_null<Api::NewsSettings*> settings,
+		bool withBack);
 
 	[[nodiscard]] rpl::producer<> backRequests() const;
 	[[nodiscard]] rpl::producer<> searchCancelRequests() const;
@@ -221,12 +224,14 @@ private:
 
 };
 
-NewsSection::TopBar::TopBar(QWidget *parent, bool withBack)
+NewsSection::TopBar::TopBar(
+	QWidget *parent,
+	not_null<Api::NewsSettings*> settings,
+	bool withBack)
 : RpWidget(parent)
 , _back(this, st::historyTopBarBack)
 , _expand(this, st::topBarSearch)
-, _menuToggle(this, st::topBarMenuToggle)
-, _expanded(Core::App().settings().readPref<bool>(kPostsExpandedPref)) {
+, _menuToggle(this, st::topBarMenuToggle) {
 	setAttribute(Qt::WA_OpaquePaintEvent);
 
 	_back->setVisible(withBack);
@@ -236,10 +241,12 @@ NewsSection::TopBar::TopBar(QWidget *parent, bool withBack)
 		});
 	});
 	_back->setAccessibleName(tr::lng_go_back(tr::now));
+	_expanded = settings->expandedViewValue(
+	) | rpl::map([](std::optional<bool> expanded) {
+		return expanded.value_or(false);
+	});
 	_expand->setClickedCallback([=] {
-		const auto expanded = !_expanded.current();
-		Core::App().settings().writePref<bool>(kPostsExpandedPref, expanded);
-		_expanded = expanded;
+		settings->saveExpandedView(!_expanded.current(), nullptr, nullptr);
 	});
 	_expanded.value(
 	) | rpl::on_next([=](bool expanded) {
@@ -470,7 +477,10 @@ NewsSection::NewsSection(
 	QWidget *parent,
 	not_null<Window::SessionController*> controller)
 : SectionWidget(parent, controller)
-, _topBar(this, controller->windowId().type != Window::SeparateType::News)
+, _topBar(
+	this,
+	&controller->session().api().newsSettings(),
+	controller->windowId().type != Window::SeparateType::News)
 , _body(this, kTabsCount, st::dialogsBg)
 , _stripBand(this)
 , _strip(
@@ -528,6 +538,9 @@ NewsSection::NewsSection(
 	}) | rpl::on_next([=] {
 		WatchTouchWindow(touches, window());
 	}, lifetime());
+
+	_active = controller->session().api().newsSettings().openAdded() ? 1 : 0;
+	_body->showTab(_active, anim::type::instant);
 
 	rpl::combine(
 		tr::lng_news_for_you(tr::marked),
@@ -609,6 +622,10 @@ void NewsSection::showSettingsSaved() {
 	});
 }
 
+void NewsSection::reloadAdded() {
+	_lists[1].list->reload();
+}
+
 void NewsSection::setupList(int index, Api::NewsFeedType type) {
 	const auto tab = _body->tab(index);
 	_lists[index] = createList(
@@ -644,38 +661,37 @@ void NewsSection::setupList(int index, Api::NewsFeedType type) {
 	});
 	if (type == Api::NewsFeedType::ForYou) {
 		list->setupSwipe(scroll);
-		const auto save = Ui::CreateChild<NewsInterestsSaveButton>(
-			scroll,
-			list->interestsChosenValue());
-		save->setClickedCallback([=] {
-			retireSettingsSaved();
-			list->saveInterests();
-		});
-
-		const auto fade = Ui::CreateChild<Ui::RpWidget>(scroll);
-		fade->setAttribute(Qt::WA_TransparentForMouseEvents);
-		fade->paintOn([=](QPainter &p) {
-			PaintBottomFade(
-				p,
-				fade->width(),
-				fade->height(),
-				st::dialogsBg->c);
-		});
-		fade->lower();
-		list->lower();
-		rpl::combine(
-			scroll->widthValue(),
-			save->geometryValue()
-		) | rpl::on_next([=](int width, QRect button) {
-			const auto skip = st::newsInterestsSaveBottom;
-			fade->setGeometry(
-				0,
-				button.y() - skip,
-				width,
-				button.height() + 2 * skip);
-		}, fade->lifetime());
-		fade->showOn(save->shownValue());
 	}
+	const auto save = Ui::CreateChild<NewsInterestsSaveButton>(
+		scroll,
+		list->saveStateValue());
+	save->setClickedCallback([=] {
+		list->save([=] { return startSettingsVisit(); });
+	});
+
+	const auto fade = Ui::CreateChild<Ui::RpWidget>(scroll);
+	fade->setAttribute(Qt::WA_TransparentForMouseEvents);
+	fade->paintOn([=](QPainter &p) {
+		PaintBottomFade(
+			p,
+			fade->width(),
+			fade->height(),
+			st::dialogsBg->c);
+	});
+	fade->lower();
+	list->lower();
+	rpl::combine(
+		scroll->widthValue(),
+		save->geometryValue()
+	) | rpl::on_next([=](int width, QRect button) {
+		const auto skip = st::newsInterestsSaveBottom;
+		fade->setGeometry(
+			0,
+			button.y() - skip,
+			width,
+			button.height() + 2 * skip);
+	}, fade->lifetime());
+	fade->showOn(save->shownValue());
 }
 
 NewsSection::List NewsSection::createList(
@@ -753,6 +769,7 @@ void NewsSection::showTab(int index) {
 		return;
 	}
 	_active = index;
+	controller()->session().api().newsSettings().saveSelectedTab(index == 1);
 	_strip->setActiveTab(QString::number(index));
 	_lists[index].list->start();
 	_body->showTab(index);
