@@ -188,6 +188,8 @@ public:
 		PeerId pressedSublistPeerId = {});
 	bool processKeyDispatch(QKeyEvent *e);
 
+	[[nodiscard]] int pinnedRowsBottom() const;
+	[[nodiscard]] bool hasCustomHeightRows(int top, int bottom) const;
 	void scrollToEntry(const RowDescriptor &entry);
 
 	[[nodiscard]] Data::Folder *shownFolder() const;
@@ -355,6 +357,9 @@ private:
 	Main::Session &session() const;
 
 	void dialogRowReplaced(Row *oldRow, Row *newRow);
+	void replaceFilterResult(
+		std::vector<FilterResult>::iterator first,
+		Row *newRow);
 
 	void setState(WidgetState state);
 	void editOpenedFilter();
@@ -578,8 +583,7 @@ private:
 	[[nodiscard]] bool archiveSearchActive() const;
 	[[nodiscard]] bool communitySearchActive() const;
 	void updateSearchIn();
-	void repaintSearchResult(int index);
-	void repaintPreviewResult(int index);
+	void repaintSearchResult(FakeRow *row, bool preview);
 
 	[[nodiscard]] bool computeSearchWithPostsPreview() const;
 

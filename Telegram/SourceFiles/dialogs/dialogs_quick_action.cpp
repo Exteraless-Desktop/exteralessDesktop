@@ -50,32 +50,6 @@ namespace {
 }
 
 const style::font &SwipeActionFont(
-		Dialogs::Ui::QuickDialogActionLabel action,
-		int availableWidth) {
-	struct Entry final {
-		Dialogs::Ui::QuickDialogActionLabel action;
-		QString langId;
-		style::font font;
-	};
-	static auto Fonts = std::vector<Entry>();
-	for (auto &entry : Fonts) {
-		if (entry.action == action) {
-			if (entry.langId == Lang::GetInstance().id()) {
-				return entry.font;
-			}
-		}
-	}
-	Fonts.emplace_back(Entry{
-		.action = action,
-		.langId = Lang::GetInstance().id(),
-		.font = FitSwipeActionFont(
-			ResolveQuickDialogLabel(action),
-			availableWidth),
-	});
-	return Fonts.back().font;
-}
-
-const style::font &SwipeActionFont(
 		const QString &label,
 		int availableWidth) {
 	struct Entry final {
@@ -327,23 +301,18 @@ void DrawQuickAction(
 	p.setPen(st::premiumButtonFg);
 	p.setBrush(Qt::NoBrush);
 	const auto availableWidth = rect.width();
-	p.setFont(SwipeActionFont(label, availableWidth));
+	auto text = ResolveQuickDialogLabel(label);
+	p.setFont(SwipeActionFont(text, availableWidth));
 	if (twoLines) {
-		auto text = ResolveQuickDialogLabel(label);
 		const auto index = text.indexOf(' ');
 		if (index != -1) {
-			text = text.replace(index, 1, '\n');
+			text.replace(index, 1, '\n');
 		}
-		p.drawText(
-			QRect(rect.x(), top, availableWidth, innerHeight),
-			std::move(text),
-			style::al_bottom);
-	} else {
-		p.drawText(
-			QRect(rect.x(), top, availableWidth, innerHeight),
-			ResolveQuickDialogLabel(label),
-			style::al_bottom);
 	}
+	p.drawText(
+		QRect(rect.x(), top, availableWidth, innerHeight),
+		std::move(text),
+		style::al_bottom);
 }
 
 void DrawQuickAction(
