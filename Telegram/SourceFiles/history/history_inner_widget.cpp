@@ -144,6 +144,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtWidgets/QApplication>
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMimeData>
+#include <QtGui/QClipboard>
+#include <QtGui/QPainter>
+#include <QtWidgets/QApplication>
 
 // AyuGram includes
 #include "ayu/ayu_settings.h"
@@ -2724,12 +2727,17 @@ void HistoryInner::mouseActionFinish(
 			: _mouseActionItem
 			? _mouseActionItem->fullId()
 			: FullMsgId();
-		const auto weak = base::make_weak(_controller);
+		auto context = prepareClickHandlerContext(pressedItemId);
+		context.preview = _linkPreview.handlers(
+			this,
+			_scroll,
+			_controller,
+			screenPos);
 		mouseActionCancel();
 		ActivateClickHandler(
 			window(),
 			activated,
-			prepareClickContext(button, pressedItemId));
+			{ button, QVariant::fromValue(std::move(context)) });
 		return;
 	}
 	if (needItemSelectionToggle) {
