@@ -270,7 +270,7 @@ public:
 	void sendBotCommand(const Bot::SendCommandRequest &request);
 	void hideSingleUseKeyboard(FullMsgId replyToId);
 	bool insertBotCommand(const QString &cmd);
-	void insertTextAtCursor(const QString &text);
+	bool insertTextAtCursor(const QString &text);
 
 	bool eventFilter(QObject *obj, QEvent *e) override;
 
@@ -413,10 +413,11 @@ private:
 	[[nodiscard]] bool checkSendPayment(
 		int messagesCount,
 		Api::SendOptions options,
-		Fn<void(int)> withPaymentApproved);
+		Fn<void(int)> withPaymentApproved,
+		Fn<void(int)> resendDisplaced = nullptr);
 
 	void checkSuggestToGigagroup();
-	void processReply();
+	void processReply(bool passive = false);
 	void setReplyFieldsFromProcessing();
 
 	void initTabbedSelector();
@@ -461,11 +462,12 @@ private:
 	void refreshJoinChannelText();
 	void refreshGiftToChannelShown();
 	void refreshDirectMessageShown();
-	void requestMessageData(MsgId msgId);
-	void messageDataReceived(not_null<PeerData*> peer, MsgId msgId);
+	void requestMessageData(FullMsgId id);
+	void messageDataReceived(FullMsgId id);
 
 	[[nodiscard]] Api::SendAction prepareSendAction(
-		Api::SendOptions options);
+		Api::SendOptions options,
+		std::optional<FullReplyTo> reply = std::nullopt);
 	void sendTextWithTags(
 		TextWithTags textWithTags,
 		bool useWebPageDraft,
@@ -474,11 +476,14 @@ private:
 		bool fromField = false);
 	void sendRichDraft(
 		std::shared_ptr<const Iv::RichPage> page,
-		Api::SendOptions options);
+		Api::SendOptions options,
+		std::optional<TextWithEntities> summary = std::nullopt);
 	void sendRichDraftWithoutFormatting(
 		std::shared_ptr<const Iv::RichPage> page,
 		Api::SendOptions options);
-	void sendVoice(const VoiceToSend &data);
+	void sendVoice(
+		const VoiceToSend &data,
+		std::optional<Api::SendAction> directRetry = std::nullopt);
 	void sendWithTextOverride(
 		TextWithEntities text,
 		Api::SendOptions options,
@@ -508,8 +513,9 @@ private:
 	void startBotCommand();
 	void hidePinnedMessage();
 	void cancelFieldAreaState();
+	void setupSendFilesConfirmation(not_null<SendFilesBox*> box);
 	void unblockUser();
-	void sendBotStartCommand();
+	void sendBotStartCommand(bool commandOnly = false);
 	void joinChannel();
 	void goToDiscussionGroup();
 
@@ -546,9 +552,9 @@ private:
 		const QString &insertTextOnCancel = QString());
 	bool confirmSendingFiles(
 		Ui::PreparedList &&list,
-		const QString &insertTextOnCancel = QString());
+		const QString &insertTextOnCancel = QString(),
+		const TextWithTags *caption = nullptr);
 	bool showSendingFilesError(const Ui::PreparedList &list) const;
-	bool showSendingFilesError(const Ui::PreparedBundle &bundle) const;
 
 	bool showSendMessageError(
 		const TextWithTags &textWithTags,
@@ -564,7 +570,8 @@ private:
 
 	void sendingFilesConfirmed(
 		std::shared_ptr<Ui::PreparedBundle> bundle,
-		Api::SendOptions options);
+		Api::SendOptions options,
+		FullReplyTo reply);
 
 	void sendBotCommand(
 		const Bot::SendCommandRequest &request,
@@ -602,7 +609,7 @@ private:
 
 	[[nodiscard]] MsgId resolveReplyToTopicRootId();
 	[[nodiscard]] Data::ForumTopic *resolveReplyToTopic();
-	[[nodiscard]] bool canWriteMessage() const;
+	[[nodiscard]] bool canWriteMessage(bool ignoreSearch = false) const;
 	[[nodiscard]] bool hasEnoughLinesForAi() const;
 	[[nodiscard]] bool hasEnoughLinesForExpand() const;
 	[[nodiscard]] bool textExceedsMaxSize() const;
@@ -734,6 +741,11 @@ private:
 	void clearFieldText(
 		TextUpdateEvents events = 0,
 		FieldHistoryAction fieldHistoryAction = FieldHistoryAction::Clear);
+	void restoreFieldText(
+		const TextWithTags &text,
+		int anchor,
+		int position,
+		const QString &insertTextOnCancel);
 	[[nodiscard]] int fieldHeight() const;
 	[[nodiscard]] bool fieldOrDisabledShown() const;
 	[[nodiscard]] bool fieldHasSendText() const;
@@ -788,6 +800,8 @@ private:
 
 	[[nodiscard]] bool isRecording() const;
 	[[nodiscard]] bool isSearching() const;
+	void closeModesHidingComposer();
+	[[nodiscard]] bool closeModesHidingReply();
 
 	[[nodiscard]] bool isBotStart() const;
 	[[nodiscard]] bool isBlocked() const;
@@ -1035,6 +1049,9 @@ private:
 	crl::time _saveDraftStart = 0;
 	bool _saveDraftText = false;
 	bool _draftHeldByRecording = false;
+	bool _draftHeldWithoutField = false;
+	bool _pendingReplyPassive = false;
+	FullReplyTo _replyAtFieldHold;
 	base::Timer _saveDraftTimer;
 	base::Timer _saveCloudDraftTimer;
 	rpl::lifetime _threadFieldVisibleLifetime;
@@ -1065,6 +1082,7 @@ private:
 	int _topDelta = 0;
 
 	SendPaymentHelper _sendPayment;
+	base::has_weak_ptr _textSendGuard;
 
 	rpl::event_stream<> _cancelRequests;
 	// Last, so the handler ends before any members it uses are destroyed.

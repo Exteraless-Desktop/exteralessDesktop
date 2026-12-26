@@ -189,6 +189,8 @@ public:
 		Element *replacing);
 	~Message();
 
+	[[nodiscard]] Ui::BubbleRounding countBubbleRounding() const;
+
 	void clickHandlerPressedChanged(
 		const ClickHandlerPtr &handler,
 		bool pressed) override;
@@ -463,11 +465,10 @@ private:
 	[[nodiscard]] auto countRichPageBubbleEdges() const
 	-> Iv::Markdown::MarkdownArticleBubbleEdges;
 	[[nodiscard]] bool richPageInfoRow() const;
-	QRect countGeometry() const;
+	QRect countGeometry() const override;
 	[[nodiscard]] Ui::BubbleRounding countMessageRounding() const;
 	[[nodiscard]] Ui::BubbleRounding countBubbleRounding(
 		Ui::BubbleRounding messageRounding) const;
-	[[nodiscard]] Ui::BubbleRounding countBubbleRounding() const;
 
 	int resizeContentGetHeight(int newWidth);
 	QSize performCountOptimalSize() override;
@@ -541,6 +542,7 @@ private:
 		not_null<TextAppearing*> appearing) const;
 
 	void refreshRightBadge();
+	[[nodiscard]] int fromNameMaxWidth() const;
 	[[nodiscard]] int rightBadgeWidth() const;
 	void validateFromNameText(PeerData *from) const;
 	void ensureFromNameStatusLink(not_null<PeerData*> peer) const;

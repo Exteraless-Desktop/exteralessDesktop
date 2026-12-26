@@ -2372,7 +2372,7 @@ void Element::validateText() {
 		_textItem = item;
 		clearRichPage();
 		if (!storyMention) {
-			if (_text.isEmpty()) {
+			if (_text.isEmpty() || unavailableReasonShown()) {
 				setTextWithLinks(tr::italic(storyUnsupported
 					? tr::lng_stories_unsupported(tr::now)
 					: tr::lng_forwarded_story_expired(tr::now)));
@@ -2384,6 +2384,19 @@ void Element::validateText() {
 	// Albums may show text of a different item than the parent one.
 	// Media::itemForText may initialize data within the object.
 	_textItem = _media ? _media->itemForText() : item.get();
+
+	const auto unavailable = (_textItem && !(_flags & Flag::ServiceMessage))
+		? item->computeUnavailableReason()
+		: QString();
+	if (!unavailable.isEmpty()) {
+		if (!unavailableReasonShown()) {
+			setTextWithLinks(tr::italic(unavailable));
+			_flags |= Flag::UnavailableReasonShown;
+		}
+		_flags &= ~Flag::SummaryShown;
+		clearRichPage();
+		return;
+	}
 
 	const auto &summary = item->summaryEntry();
 	const auto summaryShownWas = (_flags & Flag::SummaryShown) != 0;
@@ -2408,8 +2421,9 @@ void Element::validateText() {
 		return;
 	}
 	const auto &text = _textItem->_text;
-	auto richPage = std::shared_ptr<const Iv::RichPage>();
-	if (!summaryShownChanged && _text.isEmpty() == text.empty()) {
+	if (!summaryShownChanged
+		&& !unavailableReasonShown()
+		&& _text.isEmpty() == text.empty()) {
 	} else if (_flags & Flag::ServiceMessage) {
 		const auto contextDependentText = contextDependentServiceText();
 		const auto &markedText = contextDependentText.text.empty()
@@ -2439,25 +2453,17 @@ void Element::validateText() {
 			}
 		}
 	} else {
-		const auto unavailable = item->computeUnavailableReason();
-		if (!unavailable.isEmpty()) {
-			setTextWithLinks(tr::italic(unavailable));
-		} else {
-			setTextWithLinks(_textItem->translatedTextWithLocalEntities());
-			richPage = _textItem->translatedRichPage();
-		}
+		setTextWithLinks(_textItem->translatedTextWithLocalEntities());
 	}
-	if (!richPage
-		&& !(_flags & Flag::ServiceMessage)
-		&& item->computeUnavailableReason().isEmpty()) {
-		richPage = _textItem->translatedRichPage();
-	}
-	ensureRichPage(std::move(richPage));
+	ensureRichPage((_flags & Flag::ServiceMessage)
+		? nullptr
+		: _textItem->translatedRichPage());
 }
 
 void Element::setTextWithLinks(
 		const TextWithEntities &text,
 		const std::vector<ClickHandlerPtr> &links) {
+	_flags &= ~Flag::UnavailableReasonShown;
 	const auto context = Core::TextContext({
 		.session = &history()->session(),
 		.repaint = [=] { customEmojiRepaint(); },
@@ -4104,29 +4110,45 @@ TextSelection FindSearchQueryHighlight(
 		QStringView lower) {
 	const auto inside = text.toLower();
 	const auto find = [&](QStringView part) {
-		auto skip = 0;
-		if (const auto from = inside.indexOf(part, skip); from >= 0) {
+		for (auto from = inside.indexOf(part); from >= 0
+			; from = inside.indexOf(part, from + 1)) {
 			if (!from || !inside[from - 1].isLetterOrNumber()) {
 				return int(from);
 			}
-			skip = from + 1;
 		}
 		return -1;
+	};
+	const auto selection = [&](int from, int till) {
+		if (inside.size() == text.size()) {
+			return TextSelection{ uint16(from), uint16(till) };
+		}
+		// toLower() makes U+0130 two units long, map back to the text.
+		auto original = 0;
+		auto lowered = 0;
+		const auto endpoint = [&](int offset) {
+			while (lowered < offset) {
+				lowered += (text[original++].unicode() == 0x130) ? 2 : 1;
+			}
+			return original;
+		};
+		const auto start = endpoint(from);
+		const auto end = endpoint(till);
+		return TextSelection{ uint16(start), uint16(end) };
 	};
 	if (const auto from = find(lower); from >= 0) {
 		const auto till = from + lower.size();
 		if (till >= inside.size()
 			|| !(inside.begin() + till)->isLetterOrNumber()) {
-			return { uint16(from), uint16(till) };
+			return selection(from, till);
 		}
 	}
 	const auto tillEndOfWord = [&](int from) {
 		for (auto till = from + 1; till != inside.size(); ++till) {
 			if (!inside[till].isLetterOrNumber()) {
-				return TextSelection{ uint16(from), uint16(till) };
+				return selection(from, till);
 			}
 		}
-		return TextSelection{ uint16(from), uint16(inside.size()) };
+		return selection(from, inside.size());
 	};
 	const auto words = Ui::Text::Words(lower);
 	for (const auto &word : words) {

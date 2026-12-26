@@ -378,6 +378,7 @@ public:
 	void restoreState(not_null<ListMemento*> memento);
 	std::optional<int> scrollTopForPosition(
 		Data::MessagePosition position) const;
+	[[nodiscard]] Fn<Element*(const HistoryItem*)> viewLookup() const;
 	Element *viewByPosition(Data::MessagePosition position) const;
 	std::optional<int> scrollTopForView(not_null<Element*> view) const;
 	[[nodiscard]] bool animatedScrolling() const;
@@ -804,7 +805,17 @@ private:
 	void itemRemoved(not_null<const HistoryItem*> item);
 	QPoint mapPointToItem(QPoint point, const Element *view) const;
 
-	void showContextMenu(QContextMenuEvent *e, bool showFromTouch = false);
+	struct HighlightedMenuTarget {
+		not_null<Element*> view;
+		QRect bounds;
+	};
+
+	void setupHighlightedMenuShortcut();
+	void showHighlightedMenu(not_null<Element*> view);
+	void showContextMenu(
+		QContextMenuEvent *e,
+		bool showFromTouch = false,
+		std::optional<HighlightedMenuTarget> highlighted = std::nullopt);
 	void reactionChosen(ChosenReaction reaction);
 
 	void touchResetSpeed();

@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "boxes/about_sponsored_box.h"
 #include "boxes/delete_messages_box.h"
 #include "boxes/moderate_messages_box.h"
+#include "boxes/pin_messages_box.h"
 #include "boxes/report_messages_box.h"
 #include "boxes/send_gif_with_caption_box.h"
 #include "boxes/sticker_set_box.h"
@@ -2382,7 +2383,7 @@ void HistoryInner::mouseActionStart(
 		const auto validStartPoint = ((screenPos - _trippleClickPoint)
 			.manhattanLength() < QApplication::startDragDistance());
 		StateRequest request;
-		request.flags = Ui::Text::StateRequest::Flag::LookupSymbol;
+		request.flags |= Ui::Text::StateRequest::Flag::LookupSymbol;
 		dragState = mouseActionView->textState(_dragStartPosition, request);
 		if (_trippleClickTimer.isActive()
 			&& validStartPoint
@@ -2414,7 +2415,9 @@ void HistoryInner::mouseActionStart(
 							mouseActionView->selectionFromStates(
 								_mouseTextAnchor,
 								dragState,
-								HistoryView::MouseTextSelectType(_mouseSelectType)));
+								HistoryView::MouseTextSelectType(
+									_mouseSelectType,
+									_mouseTextAnchor)));
 						_mouseAction = MouseAction::Selecting;
 					} else if (!hasSelectRestriction()) {
 						_mouseAction = MouseAction::PrepareSelect;
@@ -2484,6 +2487,8 @@ std::unique_ptr<QMimeData> HistoryInner::prepareDrag() {
 		}
 		return TextForMimeData();
 	}();
+	const auto forwardSelection = uponSelected
+		&& (_selected.size() == 1 || !_controller->adaptive().isOneColumn());
 	if (auto mimeData = TextUtilities::MimeDataFromText(selectedText)) {
 		updateDragSelection(nullptr, nullptr, false);
 		_selectScroll.cancel();
@@ -2491,11 +2496,12 @@ std::unique_ptr<QMimeData> HistoryInner::prepareDrag() {
 		if (!urls.isEmpty()) {
 			mimeData->setUrls(urls);
 		}
-		if (uponSelected && !_controller->adaptive().isOneColumn()) {
+		if (forwardSelection) {
 			auto selectedState = getSelectionState();
 			if (selectedState.count > 0 && selectedState.count == selectedState.canForwardCount) {
-				session().data().setMimeForwardIds(getSelectedForwardItems());
-				mimeData->setData(u"application/x-td-forward"_q, "1");
+				session().data().setMimeForwardIds(
+					mimeData.get(),
+					getSelectedForwardItems());
 			}
 		}
 		return mimeData;
@@ -2507,9 +2513,7 @@ std::unique_ptr<QMimeData> HistoryInner::prepareDrag() {
 			return nullptr;
 		}
 		auto forwardIds = MessageIdsList();
-		const auto tryForwardSelection = uponSelected
-			&& !_controller->adaptive().isOneColumn();
-		const auto forwardSelectionState = tryForwardSelection
+		const auto forwardSelectionState = forwardSelection
 			? getSelectionState()
 			: HistoryView::TopBarWidget::SelectedState();
 		if (forwardSelectionState.count > 0
@@ -2551,16 +2555,23 @@ std::unique_ptr<QMimeData> HistoryInner::prepareDrag() {
 			}
 		}
 
-		if (forwardIds.empty()
+		auto result = std::make_unique<QMimeData>();
+		const auto hasText = !uponSelected
+			&& (_mouseCursorState == CursorState::Date)
+			&& HistoryView::FillDragMimeWithMessageText(
+				result.get(),
+				pressedItem);
+		if (!hasText
+			&& forwardIds.empty()
 			&& urls.isEmpty()
 			&& photoData.image.isNull()) {
 			return nullptr;
 		}
 
-		auto result = std::make_unique<QMimeData>();
 		if (!forwardIds.empty()) {
-			session().data().setMimeForwardIds(std::move(forwardIds));
-			result->setData(u"application/x-td-forward"_q, "1");
+			session().data().setMimeForwardIds(
+				result.get(),
+				std::move(forwardIds));
 		}
 		if (!urls.isEmpty()) {
 			result->setUrls(urls);
@@ -3499,8 +3510,14 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 		}
 	};
 
-	const auto addUnpinSelectedAction = [&] {
-		auto ids = Window::MessagesToUnpin(session, getSelectedItems());
+	const auto addPinSelectedActions = [&] {
+		const auto selected = getSelectedItems();
+		AddPinSelectedMessagesAction(
+			_menu.get(),
+			controller,
+			selected,
+			crl::guard(this, [=] { _widget->clearSelected(); }));
+		auto ids = Window::MessagesToUnpin(session, selected);
 		if (ids.empty()) {
 			return;
 		}
@@ -3597,7 +3614,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 					_widget->confirmDeleteSelected();
 				}, &st::menuIconDelete);
 			}
-			addUnpinSelectedAction();
+			addPinSelectedActions();
 			if (selectedState.count > 0 && !hasCopyRestrictionForSelected()) {
 				Menu::AddDownloadFilesAction(
 					_menu,
@@ -3729,11 +3746,15 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 			if (item && !Ui::SkipTranslate(selectedText.rich)) {
 				const auto peer = item->history()->peer;
 				_menu->addAction(tr::lng_context_translate_selected({}), [=] {
+					const auto text = getSelectedText().rich;
+					if (text.empty()) {
+						return;
+					}
 					_controller->show(Box(
 						Ui::TranslateBox,
 						peer,
 						MsgId(),
-						selectedText.rich,
+						text,
 						hasCopyRestrictionForSelected()));
 				}, &st::menuIconTranslate);
 			}
@@ -3797,11 +3818,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 							_controller,
 							!pollOptionLink.isEmpty(),
 							canViewMessageStats(item));
-					} else if (const auto contact = media->sharedContact()) {
-						const auto phone = contact->phoneNumber;
-						_menu->addAction(tr::lng_profile_copy_phone(tr::now), [=] {
-							QGuiApplication::clipboard()->setText(phone);
-						}, &st::menuIconCopy);
+					} else if (media->sharedContact()) {
+						HistoryView::AddContactActions(
+							_menu,
+							item,
+							controller);
 					} else if (media->gift()) {
 						HistoryView::AddGiftMessageAction(
 							_menu,
@@ -3834,9 +3855,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 							&st::menuIconCopy);
 					}
 					if ((!item->translation() || !_history->translatedTo())
-						&& (view->hasVisibleText() || mediaHasTextForCopy)) {
+						&& (view->hasVisibleText() || mediaHasTextForCopy)
+						&& item->computeUnavailableReason().isEmpty()) {
 						const auto peer = item->history()->peer;
-						const auto itemId = item->id;
 						const auto translate = mediaHasTextForCopy
 							? (HistoryView::TransribedText(item)
 								.append('\n')
@@ -3845,10 +3866,15 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 						if (!translate.text.isEmpty()
 							&& !Ui::SkipTranslate(translate)) {
 							_menu->addAction(tr::lng_context_translate(tr::now), [=] {
+								const auto item = session->data().message(itemId);
+								if (!item
+									|| !item->computeUnavailableReason().isEmpty()) {
+									return;
+								}
 								_controller->show(Box(
 									Ui::TranslateBox,
 									peer,
-									mediaHasTextForCopy ? MsgId() : itemId,
+									mediaHasTextForCopy ? MsgId() : itemId.msg,
 									translate,
 									hasRestriction));
 							}, &st::menuIconTranslate);
@@ -3911,7 +3937,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 					_widget->confirmDeleteSelected();
 				}, &st::menuIconDelete);
 			}
-			addUnpinSelectedAction();
+			addPinSelectedActions();
 			if (selectedState.count > 0 && !hasCopyRestrictionForSelected()) {
 				Menu::AddDownloadFilesAction(
 					_menu,
@@ -5871,7 +5897,9 @@ void HistoryInner::mouseActionUpdate() {
 					view->selectionFromStates(
 						_mouseTextAnchor,
 						dragState,
-						HistoryView::MouseTextSelectType(_mouseSelectType)));
+						HistoryView::MouseTextSelectType(
+							_mouseSelectType,
+							_mouseTextAnchor)));
 				updateDragSelection(nullptr, nullptr, false);
 			} else {
 				auto selectingDown = (itemTop(_mouseActionItem) < itemTop(item)) || (_mouseActionItem == item && _dragStartPosition.y() < m.y());
