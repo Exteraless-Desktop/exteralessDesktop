@@ -33,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "media/player/media_player_instance.h"
 #include "media/streaming/media_streaming_loader_local.h"
 #include "media/streaming/media_streaming_loader_mtproto.h"
+#include "media/streaming/media_streaming_reader.h"
 #include "platform/platform_file_utilities.h"
 #include "storage/file_download_mtproto.h"
 #include "storage/file_download_web.h"
@@ -115,6 +116,16 @@ void UpdateStickerSetIdentifier(
 		|| (code == 0x200E || code == 0x200F)
 		|| (code >= 0x202A && code <= 0x202E)
 		|| (code >= 0x2066 && code <= 0x2069);
+}
+
+void CancelWaveformCount(const VoiceWaveform &waveform) {
+	if (!waveform.isEmpty()
+		&& waveform[0] == -1
+		&& waveform.size() > int32(sizeof(TaskId))) {
+		auto taskId = TaskId();
+		memcpy(&taskId, waveform.constData() + 1, sizeof(taskId));
+		Local::cancelTask(taskId);
+	}
 }
 
 } // namespace
@@ -326,13 +337,7 @@ bool StickerData::isWebm() const {
 }
 
 VoiceData::~VoiceData() {
-	if (!waveform.isEmpty()
-		&& waveform[0] == -1
-		&& waveform.size() > int32(sizeof(TaskId))) {
-		auto taskId = TaskId();
-		memcpy(&taskId, waveform.constData() + 1, sizeof(taskId));
-		Local::cancelTask(taskId);
-	}
+	CancelWaveformCount(waveform);
 }
 
 DocumentData::DocumentData(not_null<Data::Session*> owner, DocumentId id)
@@ -464,6 +469,7 @@ void DocumentData::setattributes(
 			}
 			if (const auto voiceData = voice() ? voice() : round()) {
 				_duration = data.vduration().v * crl::time(1000);
+				CancelWaveformCount(voiceData->waveform);
 				voiceData->waveform = documentWaveformDecode(
 					data.vwaveform().value_or_empty());
 				voiceData->wavemax = voiceData->waveform.empty()
@@ -1409,6 +1415,30 @@ void DocumentData::cancel() {
 	_owner->documentLoadDone(this);
 }
 
+void DocumentData::clearLocalCache() {
+	cancel();
+	if (const auto active = activeMediaView()) {
+		active->setBytes(QByteArray());
+	}
+	auto &cache = _owner->cache();
+	cache.remove(cacheKey());
+	cache.remove(goodThumbnailCacheKey());
+	for (const auto file : { &_thumbnail, &_videoThumbnail }) {
+		if (file->loader) {
+			file->loader->cancel();
+		}
+		if (const auto key = file->location.file().cacheKey()) {
+			cache.remove(key);
+		}
+	}
+	if (const auto key = bigFileBaseCacheKey()) {
+		Media::Streaming::Reader::RemoveFromCache(
+			&_owner->cacheBigFile(),
+			key,
+			size);
+	}
+}
+
 bool DocumentData::cancelled() const {
 	return (_flags & Flag::DownloadCancelled);
 }
@@ -1495,10 +1525,6 @@ QString DocumentData::filepath(bool check) const {
 	return (check && _location.name().isEmpty())
 		? QString()
 		: location(check).name();
-}
-
-bool DocumentData::saveFromData() {
-	return !filepath(true).isEmpty() || saveFromDataChecked();
 }
 
 bool DocumentData::saveFromDataSilent() {
