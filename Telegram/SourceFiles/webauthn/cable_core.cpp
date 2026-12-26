@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 
 namespace Platform::WebAuthn::Cable {
 namespace {
@@ -145,12 +146,12 @@ std::optional<CborValue> DecodeOne(Reader &reader, int depth) {
 	}
 	switch (major) {
 	case 0:
-		if (argument > uint64_t(INT64_MAX)) {
+		if (argument > uint64_t(std::numeric_limits<int64_t>::max())) {
 			return std::nullopt;
 		}
 		return CborValue(int64_t(argument));
 	case 1:
-		if (argument > uint64_t(INT64_MAX)) {
+		if (argument > uint64_t(std::numeric_limits<int64_t>::max())) {
 			return std::nullopt;
 		}
 		return CborValue(int64_t(-1) - int64_t(argument));
