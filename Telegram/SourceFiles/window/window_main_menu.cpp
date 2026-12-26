@@ -50,8 +50,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "tde2e/tde2e_integration.h"
 #include "ui/boxes/confirm_box.h"
 #include "ui/chat/chat_theme.h"
+#include "ui/controls/button_context_menu.h"
 #include "ui/controls/swipe_handler.h"
 #include "ui/controls/userpic_button.h"
+#include "ui/delayed_activation.h"
 #include "ui/effects/snowflakes.h"
 #include "ui/effects/toggle_arrow.h"
 #include "ui/text/text_options.h"
@@ -862,17 +864,37 @@ void MainMenu::setupMenu() {
 			controller->window().hideSettingsAndLayer();
 			Wallet::ShowWallet(session);
 		});
-		if (settings.showNewsInDrawer())
-		addBadgedAction(
-			tr::lng_menu_news(),
-			{ &st::menuIconNews },
-			Api::NewsAvailableValue(session),
-			QDate(2026, 12, 3)
-		)->setClickedCallback([=] {
-			controller->window().hideSettingsAndLayer();
-			controller->openNews();
-			controller->removeLayerBlackout();
-		});
+		if (settings.showNewsInDrawer()) {
+			const auto showNews = [=](Qt::KeyboardModifiers modifiers) {
+				controller->window().hideSettingsAndLayer();
+				if (!(modifiers & Qt::ControlModifier)) {
+					controller->openNews();
+				} else if (Api::NewsAvailable(session)) {
+					controller->showInNewWindow(Window::SeparateId(
+						Window::SeparateType::News,
+						session));
+				}
+				controller->removeLayerBlackout();
+			};
+			const auto news = addBadgedAction(
+				tr::lng_menu_news(),
+				{ &st::menuIconNews },
+				Api::NewsAvailableValue(session),
+				QDate(2026, 12, 3));
+			news->setClickedCallback([=] {
+				showNews(news->clickModifiers());
+			});
+			Ui::SetupButtonContextMenu(news, &st::popupMenuWithIcons, [=](
+					not_null<Ui::PopupMenu*> menu) {
+				menu->addAction(
+					tr::lng_context_new_window(tr::now),
+					[=] {
+						Ui::PreventDelayedActivation();
+						showNews(Qt::ControlModifier);
+					},
+					&st::menuIconNewWindow);
+			});
+		}
 	} else {
 		addAction(
 			tr::lng_profile_add_contact(),

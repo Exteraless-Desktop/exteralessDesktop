@@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history_item.h"
 #include "main/main_app_config.h"
 #include "main/main_session.h"
+#include "window/window_separate_id.h"
 #include "window/window_session_controller.h"
 
 // AyuGram includes
@@ -271,7 +272,12 @@ bool CloseNewsOnError(
 	}
 	if (const auto section = Dialogs::FindNewsSection(session)) {
 		crl::on_main(section, [=] {
-			section->controller()->closeNews();
+			const auto controller = section->controller();
+			if (controller->windowId().type == Window::SeparateType::News) {
+				Core::App().closeWindow(&controller->window());
+			} else {
+				controller->closeNews();
+			}
 		});
 	}
 	return true;

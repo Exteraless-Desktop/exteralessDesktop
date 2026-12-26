@@ -470,12 +470,16 @@ InnerWidget::InnerWidget(
 		refreshWithArchiveSlide();
 	}, lifetime());
 
+	const auto newsWindow = (_controller->windowId().type
+		== Window::SeparateType::News);
 	rpl::merge(
 		session().data().chatsFilters().changed(),
 		session().data().chatsFilters().tagsEnabledChanges() | rpl::to_empty
 	) | rpl::on_next([=] {
 		_chatsFilterTags.clear();
-		_shownList->updateHeights(_narrowRatio);
+		if (!newsWindow) {
+			_shownList->updateHeights(_narrowRatio);
+		}
 		refreshWithCollapsedRows();
 	}, lifetime());
 
@@ -488,7 +492,7 @@ InnerWidget::InnerWidget(
 		using Event = Data::Session::ChatListEntryRefresh;
 		session().data().chatListEntryRefreshes(
 		) | rpl::filter([=](const Event &event) {
-			if (_waitingAllChatListEntryRefreshesForTags) {
+			if (newsWindow || _waitingAllChatListEntryRefreshesForTags) {
 				return false;
 			}
 			if (event.existenceChanged) {
@@ -533,7 +537,7 @@ InnerWidget::InnerWidget(
 						row->entry()->setColorIndexForFilterId(filterId, c);
 					}
 				}
-				if (_shownList->updateHeights(_narrowRatio)) {
+				if (!newsWindow && _shownList->updateHeights(_narrowRatio)) {
 					refresh();
 				}
 			} else {
@@ -7006,6 +7010,9 @@ RowDescriptor InnerWidget::resolveChatPrevious(RowDescriptor from) const {
 }
 
 void InnerWidget::setupShortcuts() {
+	if (_controller->windowId().type == Window::SeparateType::News) {
+		return;
+	}
 	Shortcuts::Requests(
 	) | rpl::filter([=] {
 		return isActiveWindow()
