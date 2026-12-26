@@ -1,8 +1,15 @@
-# Agent Guide for AyuGram Desktop
+# Agent Guide for Exteraless Desktop
 
-This guide defines repository-wide instructions for coding agents working with the AyuGram Desktop (Telegram Desktop fork) codebase.
+This guide defines repository-wide instructions for coding agents working with the Exteraless Desktop (AyuGram Desktop fork of Telegram Desktop) codebase.
 
-Avoid building the project.
+## Project rules (owner instructions, override everything below)
+
+- Every change, even a small one, goes into its own separate commit.
+- Never run `git push`, create tags/releases, or publish packages to AUR without explicit owner permission.
+- Ask the owner plenty of probing questions before decisions: clarify scope, priorities, risks and alternatives instead of guessing.
+- Do not build on the owner's local machine. Builds run on a rented VPS or another approved remote build machine.
+
+Avoid building the project unless an approved build machine is explicitly provided.
 
 If you're asked to create a Pull Request, then clearly state in PR description that it was AI generated.
 
