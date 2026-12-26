@@ -679,9 +679,11 @@ Message::Message(
 
 Message::~Message() {
 	if (_comments
+		|| _textLayoutCache
 		|| _fromNameVerification
 		|| (_fromNameStatus && _fromNameStatus->custom)) {
 		_comments = nullptr;
+		_textLayoutCache = nullptr;
 		_fromNameVerification = nullptr;
 		_fromNameStatus = nullptr;
 		checkHeavyPart();
@@ -3298,6 +3300,16 @@ void Message::paintText(
 			.cache = &appearing->lineCache,
 		});
 	}
+	const auto useLayoutCache = !linePostprocess
+		&& (Message::context() == Context::History)
+		&& data()->isHistoryEntry()
+		&& (height() <= context.area.height());
+	if (!useLayoutCache) {
+		const_cast<Message*>(this)->unloadTextLayout();
+	} else if (!_textLayoutCache) {
+		_textLayoutCache = std::make_unique<Ui::Text::LayoutCache>();
+		history()->owner().registerHeavyViewPart(const_cast<Message*>(this));
+	}
 
 	auto highlightRequest = context.computeHighlightCache();
 	const auto textContext = Ui::Text::PaintContext{
@@ -3322,6 +3334,7 @@ void Message::paintText(
 		.repaintEmoji = text().hasCustomEmoji()
 			? delegate()->elementEmojiRepaint(this, p)
 			: nullptr,
+		.layoutCache = useLayoutCache ? _textLayoutCache.get() : nullptr,
 	};
 	text().draw(p, textContext);
 	if (needRippleMask && !ripplePath.isEmpty()) {
@@ -4039,6 +4052,7 @@ void Message::createTopicButtonRipple() {
 
 bool Message::hasHeavyPart() const {
 	return _comments
+		|| _textLayoutCache
 		|| _fromNameVerification
 		|| (_fromNameStatus && _fromNameStatus->custom)
 		|| Element::hasHeavyPart();
@@ -4047,6 +4061,7 @@ bool Message::hasHeavyPart() const {
 void Message::unloadHeavyPart() {
 	Element::unloadHeavyPart();
 	_comments = nullptr;
+	_textLayoutCache = nullptr;
 	_fromNameVerification = nullptr;
 	if (_fromNameStatus) {
 		_fromNameStatus->custom = nullptr;
@@ -4055,6 +4070,17 @@ void Message::unloadHeavyPart() {
 	if (const auto summaryHeader = Get<SummaryHeader>()) {
 		summaryHeader->unloadHeavyPart();
 	}
+}
+
+void Message::unloadTextLayout() {
+	if (_textLayoutCache) {
+		_textLayoutCache = nullptr;
+		checkHeavyPart();
+	}
+}
+
+bool Message::hasTextLayout() const {
+	return (_textLayoutCache != nullptr);
 }
 
 bool Message::hasFromPhoto() const {
