@@ -252,7 +252,7 @@ void HarvestCachedTextLeafs(
 				ListMarkerText(prepared),
 				st.body,
 				PlainTextMinResizeWidth(st.body),
-				false),
+				rtl),
 			&block->marker);
 	}
 
@@ -5377,7 +5377,29 @@ std::vector<RichPage::Block> MarkdownArticle::Impl::richPageSliceForSelection(
 	return RichPageBlocksForSelectedSegments(
 		*_content.richPage,
 		_segments,
-		selection);
+		selection,
+		[&](
+				const PreparedEditLeafSource &source,
+				MarkdownArticleSelectionPosition position,
+				MarkdownArticleTextEdge edge)
+		-> std::optional<MarkdownArticleLeafPoint> {
+			const auto segment = FindSegment(&_segments, position.segment);
+			const auto &modifications = segment->leaf->modifications();
+			const auto shifted = !modifications.empty()
+				&& (modifications.front().position < SegmentLength(*segment));
+			if (_content.editMode
+				|| (_content.linkSplices.empty() && !shifted)) {
+				return MarkdownArticleLeafPoint{
+					.leaf = source,
+					.position = position.offset,
+				};
+			}
+			return LeafPointForDisplay(
+				quoteLeaf(source, position.segment),
+				source,
+				position.offset,
+				edge);
+		});
 }
 
 bool MarkdownArticle::Impl::richPageRtl() const {
@@ -7265,7 +7287,9 @@ std::optional<MarkdownArticleLeafPoint> MarkdownArticle::leafPointForDisplay(
 		return std::nullopt;
 	}
 	const auto leaf = _impl->quoteLeaf(*source, segmentIndex);
-	return LeafPointForDisplay(leaf, *source, offset, edge);
+	return IsQuotableNativeContent(*leaf.content)
+		? LeafPointForDisplay(leaf, *source, offset, edge)
+		: std::nullopt;
 }
 
 int MarkdownArticle::groupedCaptionSegment(int segmentIndex) const {
