@@ -6962,7 +6962,7 @@ QAccessible::Role HistoryInner::accessibilityChildSubItemRole() const {
 	return QAccessible::Cell;
 }
 
-QString HistoryInner::accessibilityChildSubItemName(
+QString HistoryInner::accessibilityChildSubItemDescription(
 		int row,
 		int column) const {
 	const auto barIndex = accessibilityUnreadBarIndex();
@@ -6976,7 +6976,7 @@ QString HistoryInner::accessibilityChildSubItemName(
 	return HistoryView::MessageSubItemLabel(active[column]);
 }
 
-QString HistoryInner::accessibilityChildSubItemValue(
+QString HistoryInner::accessibilityChildSubItemName(
 		int row,
 		int column) const {
 	const auto barIndex = accessibilityUnreadBarIndex();

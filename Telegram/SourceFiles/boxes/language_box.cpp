@@ -99,7 +99,9 @@ public:
 	int accessibilityChildColumnCount(int row) const override;
 	QAccessible::Role accessibilityChildSubItemRole() const override;
 	QString accessibilityChildSubItemName(int row, int column) const override;
-	QString accessibilityChildSubItemValue(int row, int column) const override;
+	QString accessibilityChildSubItemDescription(
+		int row,
+		int column) const override;
 	bool accessibilityChildSupportsActions(int index) const override;
 	quintptr accessibilityChildIdentity(int index) const override;
 	int accessibilityChildIndexByIdentity(quintptr identity) const override;
@@ -1097,7 +1099,9 @@ QAccessible::Role Rows::accessibilityChildSubItemRole() const {
 	return QAccessible::Cell;
 }
 
-QString Rows::accessibilityChildSubItemName(int row, int column) const {
+QString Rows::accessibilityChildSubItemDescription(
+		int row,
+		int column) const {
 	if (column == 0) {
 		return tr::lng_sr_languages_column_native(tr::now);
 	} else if (column == 1) {
@@ -1106,7 +1110,7 @@ QString Rows::accessibilityChildSubItemName(int row, int column) const {
 	return {};
 }
 
-QString Rows::accessibilityChildSubItemValue(int row, int column) const {
+QString Rows::accessibilityChildSubItemName(int row, int column) const {
 	if (row < 0 || row >= count()) {
 		return {};
 	}
