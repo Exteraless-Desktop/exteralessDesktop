@@ -100,7 +100,7 @@ ActionWithSubText::ActionWithSubText(
 
 	paintRequest(
 	) | rpl::on_next([=] {
-		Painter p(this);
+		QPainter p(this);
 		paint(p);
 	}, lifetime());
 
