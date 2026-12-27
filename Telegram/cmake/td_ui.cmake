@@ -691,8 +691,6 @@ PRIVATE
     ui/effects/send_ai_style_effect.h
     ui/effects/skeleton_animation.cpp
     ui/effects/skeleton_animation.h
-    ui/effects/skeleton_label.cpp
-    ui/effects/skeleton_label.h
     ui/effects/skeleton_glare.cpp
     ui/effects/skeleton_glare.h
     ui/effects/shake_animation.cpp
