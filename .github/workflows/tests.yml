@@ -125,14 +125,14 @@ jobs:
           FAILED=0
           SUMMARY="### Synthetic Test Results\n\n| Test | Status |\n| --- | --- |\n"
           declare -A BINARIES=(
-            [test_calls_broadcast]="out/Telegram/test_calls_broadcast/Debug/test_calls_broadcast"
-            [test_export_formats]="out/Telegram/test_export_formats/Debug/test_export_formats"
-            [test_iv_editor_table_grid]="out/Telegram/Debug/test_iv_editor_table_grid"
-            [test_mtproto_aes]="out/Telegram/test_mtproto_aes/Debug/test_mtproto_aes"
-            [test_speech_model_rules]="out/Telegram/test_speech_model_rules/Debug/test_speech_model_rules"
-            [test_update_verify]="out/Telegram/Debug/test_update_verify"
-            [test_wallet_card_tint]="out/Telegram/test_wallet_card_tint/Debug/test_wallet_card_tint"
-            [test_wallet_phrase_shares]="out/Telegram/test_wallet_phrase_shares/Debug/test_wallet_phrase_shares"
+            [test_calls_broadcast]="out/test_calls_broadcast/Debug/test_calls_broadcast"
+            [test_export_formats]="out/test_export_formats/Debug/test_export_formats"
+            [test_iv_editor_table_grid]="out/Debug/test_iv_editor_table_grid"
+            [test_mtproto_aes]="out/test_mtproto_aes/Debug/test_mtproto_aes"
+            [test_speech_model_rules]="out/test_speech_model_rules/Debug/test_speech_model_rules"
+            [test_update_verify]="out/Debug/test_update_verify"
+            [test_wallet_card_tint]="out/test_wallet_card_tint/Debug/test_wallet_card_tint"
+            [test_wallet_phrase_shares]="out/test_wallet_phrase_shares/Debug/test_wallet_phrase_shares"
           )
 
           for name in ${{ env.TEST_TARGETS }}; do
