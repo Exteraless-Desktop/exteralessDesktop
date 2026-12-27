@@ -18,6 +18,6 @@ AttachSelectorResult AttachSelectorToMenu(
 	not_null<HistoryItem*> item,
 	Fn<void(ChosenReaction)> chosen,
 	TextWithEntities about,
-	std::optional<int> *collapsedTop = nullptr);
+	std::optional<int> *collapsedTop);
 
 } // namespace HistoryView::Reactions

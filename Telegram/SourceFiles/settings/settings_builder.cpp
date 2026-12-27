@@ -300,7 +300,11 @@ QString SearchRegistry::sectionPath(Type sectionId, bool parentsOnly) const {
 }
 
 QString BuildHelper::title() const {
-	return (*_meta.title)(tr::now);
+	if (const auto phrase
+		= std::get_if<not_null<const tr::phrase<>*>>(&_meta.title)) {
+		return (**phrase)(tr::now);
+	}
+	return std::get<QString>(_meta.title);
 }
 
 std::vector<SearchEntry> BuildHelper::index(

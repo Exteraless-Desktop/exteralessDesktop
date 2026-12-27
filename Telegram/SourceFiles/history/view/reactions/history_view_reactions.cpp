@@ -535,7 +535,7 @@ void InlineList::paint(
 				flipped ? 0 : bubbleSkip,
 				0,
 			});
-			paintSingleBg(p, fill, color, opacity);
+			paintTagBg(p, fill, color, opacity);
 			if (inbubble && !chosen) {
 				p.setOpacity(bubbleProgress);
 			}
