@@ -132,6 +132,8 @@ PRIVATE
     boxes/peers/translate_bot_info_box.cpp
     boxes/peers/translate_bot_info_box.h
 
+    boxes/stacked_box_actions.cpp
+    boxes/stacked_box_actions.h
     boxes/url_auth_box_content.cpp
     boxes/url_auth_box_content.h
     boxes/translate_box_content.cpp
@@ -645,6 +647,8 @@ PRIVATE
     ui/effects/layer_backdrop.h
     ui/effects/loading_element.cpp
     ui/effects/loading_element.h
+    ui/effects/skeleton_rows.cpp
+    ui/effects/skeleton_rows.h
     ui/effects/ministar_particles.cpp
     ui/effects/ministar_particles.h
     ui/effects/outline_segments.cpp

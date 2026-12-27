@@ -103,7 +103,8 @@ enum class FileType {
 	auto file = QFile(path);
 	auto device = data.isEmpty() ? static_cast<QIODevice*>(&file) : &buffer;
 	auto reader = QImageReader(device);
-	if (Images::IsSvgFormat(reader.format())) {
+	const auto format = reader.format().toLower();
+	if (format == "svg" || format == "svgz") {
 		return QImage();
 	}
 	const auto size = reader.size();

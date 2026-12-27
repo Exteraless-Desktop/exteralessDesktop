@@ -357,7 +357,8 @@ bool LoadTheme(
 		if (!backgroundContent.isEmpty()) {
 			auto check = QBuffer(&backgroundContent);
 			auto reader = QImageReader(&check);
-			if (Images::IsSvgFormat(reader.format())) {
+			const auto format = reader.format().toLower();
+			if (format == "svg" || format == "svgz") {
 				LOG(("Theme Error: SVG background is not supported."));
 				return false;
 			}
