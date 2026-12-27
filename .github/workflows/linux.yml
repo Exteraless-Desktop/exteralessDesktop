@@ -133,7 +133,6 @@ jobs:
               -D CMAKE_CONFIGURATION_TYPES=Debug \
               -D CMAKE_C_FLAGS_DEBUG="-O0 -fpch-preprocess" \
               -D CMAKE_CXX_FLAGS_DEBUG="-O0 -fpch-preprocess" \
-              -D CMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld -Wl,--no-keep-memory" \
               -D CMAKE_COMPILE_WARNING_AS_ERROR=OFF \
               -D TDESKTOP_API_ID="${{ env.TDESKTOP_API_ID }}" \
               -D TDESKTOP_API_HASH="${{ env.TDESKTOP_API_HASH }}" \
