@@ -13,6 +13,7 @@ add_subdirectory(lib_base)
 add_subdirectory(lib_ui)
 add_subdirectory(lib_tl)
 add_subdirectory(lib_spellcheck)
+include(cmake/hunspell_patch.cmake)
 add_subdirectory(lib_storage)
 add_subdirectory(lib_lottie)
 add_subdirectory(lib_qr)
@@ -2815,6 +2816,12 @@ PRIVATE
     ui/controls/compose_ai_button_factory.h
     ui/controls/custom_emoji_toast_icon.cpp
     ui/controls/custom_emoji_toast_icon.h
+    ui/controls/declarative_animated_layout.cpp
+    ui/controls/declarative_animated_layout.h
+    ui/controls/declarative_layout.cpp
+    ui/controls/declarative_layout.h
+    ui/controls/declarative_view.cpp
+    ui/controls/declarative_view.h
     ui/controls/emoji_button_factory.cpp
     ui/controls/emoji_button_factory.h
     ui/controls/keys_legend.cpp
