@@ -288,8 +288,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ${{ env.LibrariesPath }}
-          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-${{ matrix.arch }}-libs-
+          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-release-${{ env.CACHE_KEY }}
+          restore-keys: ${{ runner.OS }}-${{ matrix.arch }}-libs-release-
 
       - name: Build dependencies (prepare.py)
         id: build-libs
@@ -406,7 +406,7 @@ jobs:
           xcodebuild -version > CACHE_KEY.txt
           brew list --versions $libs >> CACHE_KEY.txt
           echo "$GITHUB_WORKSPACE" >> CACHE_KEY.txt
-          md5 -q "$REPO_NAME/.github/workflows/release.yml" >> CACHE_KEY.txt
+          md5 -q "$REPO_NAME/Telegram/build/prepare/prepare.py" >> CACHE_KEY.txt
           echo "CACHE_KEY=$(md5 -q CACHE_KEY.txt)" >> "$GITHUB_ENV"
 
           echo "MACOSX_DEPLOYMENT_TARGET=$(grep 'set(QT_SUPPORTED_MIN_MACOS_VERSION' /opt/homebrew/Cellar/qtbase/*/lib/cmake/Qt6/Qt6ConfigExtras.cmake | sed -E 's/^.*"(.*)"\)$/\1/')" >> "$GITHUB_ENV"

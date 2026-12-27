@@ -1,0 +1,183 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - '**'
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'changelog.txt'
+      - 'LEGAL'
+      - 'LICENSE'
+      - '.github/**'
+      - '!.github/workflows/tests.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  synthetic-tests:
+    name: Synthetic unit tests (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      CCACHE_MAXSIZE: "4G"
+      TDESKTOP_API_ID: "611335"
+      TDESKTOP_API_HASH: "d524b414d21f4d37f08684c1df41ac9c"
+      TEST_TARGETS: >-
+        test_calls_broadcast
+        test_export_formats
+        test_iv_editor_table_grid
+        test_mtproto_aes
+        test_speech_model_rules
+        test_update_verify
+        test_wallet_card_tint
+        test_wallet_phrase_shares
+
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Free up disk space
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
+        with:
+          preinstalled-runtimes: true
+
+      - name: Set up swap (8G) to avoid OOM
+        run: |
+          sudo swapoff /swapfile 2>/dev/null || true
+          sudo rm -f /swapfile
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
+      - name: Compute image tag and ccache path
+        run: |
+          IMAGE_TAG="ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')/centos_env:latest"
+          echo "IMAGE_TAG=$IMAGE_TAG" >> "$GITHUB_ENV"
+          echo "CCACHE_DIR=$RUNNER_TEMP/.tdesktop-cache" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/.tdesktop-cache"
+
+      - name: Install host ccache
+        run: |
+          curl -sSL https://github.com/ccache/ccache/releases/download/v4.13.6/ccache-4.13.6-linux-x86_64-glibc.tar.xz \
+            | sudo tar xJ -C /usr/local/bin --strip-components=1 ccache-4.13.6-linux-x86_64-glibc/ccache
+
+      - name: Pull prebuilt centos_env image
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          if ! docker pull "$IMAGE_TAG"; then
+            echo "::error::Prebuilt image $IMAGE_TAG not found. Run the 'Docker' workflow first."
+            exit 1
+          fi
+
+      - name: Restore ccache (shared with Linux Debug)
+        id: cache-tests
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: linux-debug-ccache-${{ github.sha }}
+          restore-keys: |
+            linux-debug-ccache-
+
+      - name: Configure and build synthetic tests
+        run: |
+          ccache -z
+          docker run --rm \
+            -u "$(id -u)" \
+            -v "$PWD:/usr/src/tdesktop" \
+            -v "${{ env.CCACHE_DIR }}:/var/cache/ccache" \
+            -e CMAKE_BUILD_PARALLEL_LEVEL=2 \
+            -e CCACHE_MAXSIZE="${{ env.CCACHE_MAXSIZE }}" \
+            -e CCACHE_SLOPPINESS=pch_defines,time_macros \
+            "$IMAGE_TAG" \
+            env -u CCACHE_DISABLE bash -euo pipefail -c "
+              cd /usr/src/tdesktop/Telegram
+              ./configure.sh \
+                -D CMAKE_CONFIGURATION_TYPES=Debug \
+                -D CMAKE_C_FLAGS_DEBUG='-O0 -fpch-preprocess' \
+                -D CMAKE_CXX_FLAGS_DEBUG='-O0 -fpch-preprocess' \
+                -D CMAKE_COMPILE_WARNING_AS_ERROR=OFF \
+                -D TDESKTOP_API_ID='${{ env.TDESKTOP_API_ID }}' \
+                -D TDESKTOP_API_HASH='${{ env.TDESKTOP_API_HASH }}' \
+                -D TDESKTOP_BUILD_UPDATE_TESTS=ON \
+                -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON \
+                -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
+              cmake --build ../out --config Debug --target ${{ env.TEST_TARGETS }} -- -k 0
+            "
+
+      - name: Run synthetic tests
+        id: run-tests
+        run: |
+          set +e
+          FAILED=0
+          SUMMARY="### Synthetic Test Results\n\n| Test | Status |\n| --- | --- |\n"
+          declare -A BINARIES=(
+            [test_calls_broadcast]="out/Telegram/test_calls_broadcast/Debug/test_calls_broadcast"
+            [test_export_formats]="out/Telegram/test_export_formats/Debug/test_export_formats"
+            [test_iv_editor_table_grid]="out/Telegram/Debug/test_iv_editor_table_grid"
+            [test_mtproto_aes]="out/Telegram/test_mtproto_aes/Debug/test_mtproto_aes"
+            [test_speech_model_rules]="out/Telegram/test_speech_model_rules/Debug/test_speech_model_rules"
+            [test_update_verify]="out/Telegram/Debug/test_update_verify"
+            [test_wallet_card_tint]="out/Telegram/test_wallet_card_tint/Debug/test_wallet_card_tint"
+            [test_wallet_phrase_shares]="out/Telegram/test_wallet_phrase_shares/Debug/test_wallet_phrase_shares"
+          )
+
+          for name in ${{ env.TEST_TARGETS }}; do
+            bin="${BINARIES[$name]}"
+            echo "::group::$name ($bin)"
+            if ! test -x "$bin"; then
+              echo "::error::$name binary not found at $bin"
+              SUMMARY+="| \`$name\` | MISSING |\n"
+              FAILED=1
+            else
+              docker run --rm \
+                -u "$(id -u)" \
+                -v "$PWD:/usr/src/tdesktop" \
+                -w /usr/src/tdesktop \
+                -e QT_QPA_PLATFORM=offscreen \
+                "$IMAGE_TAG" \
+                "/usr/src/tdesktop/$bin"
+              rc=$?
+              if [ "$rc" -eq 0 ]; then
+                echo "$name: PASS"
+                SUMMARY+="| \`$name\` | PASS |\n"
+              else
+                echo "::error::$name failed with exit code $rc"
+                SUMMARY+="| \`$name\` | FAIL (exit $rc) |\n"
+                FAILED=1
+              fi
+            fi
+            echo "::endgroup::"
+          done
+
+          printf "%b" "$SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+          exit "$FAILED"
+
+      - name: Show ccache stats
+        id: ccache-stats
+        if: always()
+        run: |
+          ccache -s || true
+          MISSES=$(ccache --print-stats 2>/dev/null | sed -n 's/^cache_miss\t//p' | head -1)
+          case "$MISSES" in (*[!0-9]*|'') MISSES=0;; esac
+          echo "misses=$MISSES" >> "$GITHUB_OUTPUT"
+
+      - name: Save ccache
+        if: always() && github.ref == 'refs/heads/main' && fromJSON(steps.ccache-stats.outputs.misses) > 50
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.cache-tests.outputs.cache-primary-key }}
