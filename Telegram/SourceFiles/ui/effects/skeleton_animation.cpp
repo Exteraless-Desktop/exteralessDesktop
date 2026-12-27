@@ -106,7 +106,7 @@ base::EventFilterResult SkeletonAnimation::paint() {
 		const auto centerColor = ColorWithAlpha(
 			st::windowSubTextFg,
 			kGradientAlpha);
-		const auto gradient = Gradient(
+		const auto gradient = Skeleton::Gradient(
 			gradientStart,
 			gradientWidth,
 			baseColor,
