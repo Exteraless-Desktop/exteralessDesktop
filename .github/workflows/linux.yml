@@ -157,7 +157,7 @@ jobs:
 
       - name: Verify build output
         run: |
-          filePath="out/Debug/Telegram"
+          filePath="out/Debug/ExteralessDesktop"
           if test -f "$filePath"; then
             echo "Build succeeded: $(stat -c %s "$filePath") bytes"
           else
@@ -169,7 +169,7 @@ jobs:
         run: |
           cd out/Debug
           mkdir -p artifact
-          for f in Telegram Updater TelegramWidgetHelper; do
+          for f in ExteralessDesktop Updater TelegramWidgetHelper; do
             if test -f "$f"; then
               mv "$f" artifact/
             fi
