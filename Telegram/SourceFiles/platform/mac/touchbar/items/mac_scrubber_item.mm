@@ -159,7 +159,7 @@ NSImage *CreateNSImageFromEmoji(EmojiPtr emoji) {
 		Ui::Emoji::Draw(
 			paint,
 			emoji,
-			Ui::Emoji::GetSizeTouchbar(),
+			Ui::Emoji::GetSizeLarge(),
 			0,
 			0);
 	}
