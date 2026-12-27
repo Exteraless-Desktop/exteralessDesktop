@@ -1406,69 +1406,6 @@ bool AdjustMenuGeometryForSelector(
 	return menu->prepareGeometryFor(desiredPosition);
 }
 
-AttachSelectorResult AttachSelectorToMenu(
-		not_null<Ui::PopupMenu*> menu,
-		not_null<Window::SessionController*> controller,
-		QPoint desiredPosition,
-		not_null<HistoryItem*> item,
-		Fn<void(ChosenReaction)> chosen,
-		TextWithEntities about,
-		std::optional<int> *collapsedTop) {
-	const auto &settings = AyuSettings::getInstance();
-	if (!AyuUi::needToShowItem(settings.showReactionsPanelInContextMenu())) {
-		return AttachSelectorResult::Skipped;
-	}
-
-	const auto peer = item->history()->peer;
-	if ((peer->isChannel()
-			&& !peer->isMegagroup()
-			&& !settings.showChannelReactions())
-		|| (peer->isMegagroup() && !settings.showGroupReactions())
-		|| (peer->isUser() && !settings.showPrivateChatReactions())) {
-		return AttachSelectorResult::Skipped;
-	}
-
-	const auto result = AttachSelectorToMenu(
-		menu,
-		desiredPosition,
-		st::reactPanelEmojiPan,
-		controller->uiShow(),
-		Data::LookupPossibleReactions(item, true),
-		std::move(about));
-	if (!result) {
-		return result.error();
-	}
-	const auto selector = *result;
-	const auto itemId = item->fullId();
-
-	selector->chosen() | rpl::on_next([=](ChosenReaction reaction) {
-		if (!base::IsExtendedContextMenuModifierPressed()) {
-			menu->hideMenu();
-		}
-		reaction.context = itemId;
-		chosen(std::move(reaction));
-	}, selector->lifetime());
-
-	selector->escapes() | rpl::on_next([=] {
-		menu->hideMenu();
-	}, selector->lifetime());
-
-	const auto weak = base::make_weak(controller);
-	controller->enableGifPauseReason(
-		Window::GifPauseReason::MediaPreview);
-	QObject::connect(menu.get(), &QObject::destroyed, [weak] {
-		if (const auto strong = weak.get()) {
-			strong->disableGifPauseReason(
-				Window::GifPauseReason::MediaPreview);
-		}
-	});
-
-	if (collapsedTop) {
-		*collapsedTop = selector->collapsedTopInParent();
-	}
-	return AttachSelectorResult::Attached;
-}
-
 auto AttachSelectorToMenu(
 	not_null<Ui::PopupMenu*> menu,
 	QPoint desiredPosition,
