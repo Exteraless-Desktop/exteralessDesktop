@@ -495,7 +495,7 @@ LastCrashedWindow::LastCrashedWindow(
 	});
 	_saveReport.setText(u"SAVE TO FILE"_q);
 	connect(&_saveReport, &QPushButton::clicked, [=] { saveReport(); });
-	_getApp.setText(u"GET THE LATEST VERSION OF AYUGRAM DESKTOP"_q);
+	_getApp.setText(u"GET THE LATEST VERSION OF EXTERALESS DESKTOP"_q);
 	connect(&_getApp, &QPushButton::clicked, [=] {
 		QDesktopServices::openUrl(u"https://github.com/poluprovodnik228/ExteralessDesktop"_q);
 	});
@@ -623,7 +623,7 @@ void LastCrashedWindow::checkingFinished() {
 	if (!version.isEmpty()) {
 		addFormPart(
 			u"sentry[release]"_q,
-			u"ayugram-desktop@%1"_q.arg(version));
+			u"exteraless-desktop@%1"_q.arg(version));
 	}
 	auto dumpFile = minidumpFileName();
 	if (!dumpFile.isEmpty()) {

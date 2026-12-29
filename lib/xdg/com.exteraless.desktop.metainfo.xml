@@ -4,9 +4,9 @@
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>GPL-3.0</project_license>
     <name>Exteraless Desktop</name>
-    <summary>Telegram Desktop client based on AyuGram with Ghost Mode and customization</summary>
+    <summary>Telegram Desktop client with Ghost Mode and customization</summary>
     <description>
-        <p>Exteraless Desktop is a fork of AyuGram Desktop, a Telegram Desktop client with Ghost Mode, message history, filters and customization.</p>
+        <p>Exteraless Desktop is a Telegram Desktop client with Ghost Mode, message history, filters and customization.</p>
     </description>
     <categories>
         <category>Network</category>
