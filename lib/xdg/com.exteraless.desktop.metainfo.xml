@@ -4,25 +4,20 @@
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>GPL-3.0</project_license>
     <name>Exteraless Desktop</name>
-    <summary>Telegram Desktop client based on AyuGram with Ghost Mode and plugins</summary>
+    <summary>Telegram Desktop client based on AyuGram with Ghost Mode and customization</summary>
     <description>
-        <p>Exteraless Desktop is a fork of AyuGram Desktop, a Telegram Desktop client with Ghost Mode, message history, anti-recall and customization.</p>
+        <p>Exteraless Desktop is a fork of AyuGram Desktop, a Telegram Desktop client with Ghost Mode, message history, filters and customization.</p>
     </description>
     <categories>
         <category>Network</category>
         <category>InstantMessaging</category>
     </categories>
-    <update_contact>https://github.com/poluprovodnik228/ExteralessDesktop/issues</update_contact>
+    <update_contact>https://github.com/Exteraless-Desktop/exteralessDesktop/issues</update_contact>
     <developer_name>Exteraless Desktop contributors</developer_name>
-    <url type="homepage">https://github.com/poluprovodnik228/ExteralessDesktop</url>
-    <url type="bugtracker">https://github.com/poluprovodnik228/ExteralessDesktop/issues</url>
-    <url type="vcs-browser">https://github.com/poluprovodnik228/ExteralessDesktop</url>
-    <url type="contribute">https://github.com/poluprovodnik228/ExteralessDesktop/blob/dev/.github/CONTRIBUTING.md</url>
-    <screenshots>
-      <screenshot type="default">
-        <image>https://raw.githubusercontent.com/telegramdesktop/tdesktop/dev/docs/assets/preview.png</image>
-      </screenshot>
-    </screenshots>
+    <url type="homepage">https://github.com/Exteraless-Desktop/exteralessDesktop</url>
+    <url type="bugtracker">https://github.com/Exteraless-Desktop/exteralessDesktop/issues</url>
+    <url type="vcs-browser">https://github.com/Exteraless-Desktop/exteralessDesktop</url>
+    <url type="contribute">https://github.com/Exteraless-Desktop/exteralessDesktop/blob/main/.github/CONTRIBUTING.md</url>
     <keywords>
         <keyword>tg</keyword>
         <keyword>telegram</keyword>
