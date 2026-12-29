@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Exteraless Desktop
-Comment=Telegram Desktop client based on AyuGram with Ghost Mode and customization
+Comment=Telegram Desktop client with Ghost Mode and customization
 TryExec=ExteralessDesktop
 Exec=env DESKTOPINTEGRATION=1 ExteralessDesktop -- %U
 Icon=com.exteraless.desktop

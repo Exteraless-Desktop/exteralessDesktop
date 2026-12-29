@@ -96,11 +96,11 @@ void AboutBox(
 	box->addButton(tr::lng_close(), [=] { box->closeBox(); });
 	if (controller) {
 		const auto weak = base::make_weak(controller);
-		box->addLeftButton(rpl::single(u"@AyuGramReleases"_q), [=] {
+		box->addLeftButton(rpl::single(u"@exteraless"_q), [=] {
 			box->closeBox();
 			if (const auto strong = weak.get()) {
 				strong->showPeerByLink(Window::PeerByLinkInfo{
-					.usernameOrId = u"ayugramreleases"_q,
+					.usernameOrId = u"exteraless"_q,
 				});
 			}
 		});
