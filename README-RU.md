@@ -1,42 +1,96 @@
+<div align="center">
+
+<img src=".github/Exteraless.png" width="128" alt="Иконка Exteraless Desktop">
+
 # Exteraless Desktop
 
-[ [English](README.md) | Русский ]
+**Клиент Telegram Desktop с Ghost Mode, историей сообщений и глубокой настройкой.**
 
-**Exteraless Desktop** — форк [AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop) (который основан на Telegram Desktop) с собственным именем, идентификатором и брендингом. Цель — перенести идеи Android-клиента [exteraless](https://github.com/exteraless/exteraless) на десктоп.
+[![Релиз](https://img.shields.io/github/v/release/Exteraless-Desktop/exteralessDesktop?include_prereleases&label=release&color=2CA5E0)](https://github.com/Exteraless-Desktop/exteralessDesktop/releases)
+[![Тесты](https://github.com/Exteraless-Desktop/exteralessDesktop/actions/workflows/tests.yml/badge.svg)](https://github.com/Exteraless-Desktop/exteralessDesktop/actions/workflows/tests.yml)
+[![Лицензия](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-Проект не связан с Telegram, AyuGram или exteraless; это независимый форк сообщества.
+[English](README.md) · **Русский**
 
-## Возможности (унаследованы от AyuGram Desktop)
+</div>
 
-- Полный Ghost Mode
-- История удалённых и изменённых сообщений
-- Anti-recall
-- Настройка шрифтов
-- Streamer mode
-- Локальный Telegram Premium
-- Переводчик
-- Фильтры сообщений
-- Улучшенное оформление
+---
 
-Документация по возможностям AyuGram: [docs.ayugram.one](https://docs.ayugram.one/desktop/).
+**Exteraless Desktop** — независимый форк [AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop), который основан на [Telegram Desktop](https://github.com/telegramdesktop/tdesktop). Проект переносит идеи Android-клиента [exteraless](https://github.com/exteraless/exteraless) на десктоп и сохраняет возможности AyuGram по приватности и кастомизации.
+
+Exteraless Desktop не связан с Telegram, AyuGram или Android-проектом exteraless. Это независимый форк сообщества.
+
+## Возможности
+
+### Приватность и Ghost Mode
+
+- **Ghost Mode** с глобальными или отдельными настройками для каждого аккаунта: не читать сообщения и истории, не отправлять онлайн-статус, индикатор набора и прогресс загрузки, автоматически уходить в офлайн.
+- **Отложенная и тихая отправка**, чтобы писать, не появляясь в сети и без звука.
+- **Отметка о прочтении по действию** вместо мгновенного прочтения чата.
+- **Streamer Mode** — окна приложения исключаются из захвата экрана.
+
+### История сообщений и фильтры
+
+- **История удалённых и изменённых сообщений**, которая хранится локально в базе данных.
+- **Сохранение вложений** с правилами для разных типов чатов, лимитами размера и папкой на выбор.
+- **Экспорт и импорт базы данных**, а также локальные даты прочтения и последнего онлайна.
+- **Regex-фильтры сообщений** с общими и отдельными для чатов правилами, фильтрацией заблокированных и быстрыми действиями.
+- **Message Shot** — аккуратный скриншот выбранных сообщений с выбором темы.
+- **Пересылка и повтор сообщений**, включая форматированный текст.
+
+### Чаты и оформление
+
+- **Переводчик** с провайдерами Telegram, Google, Yandex, Microsoft и системным переводчиком.
+- **Выбор шрифтов** для интерфейса и моноширинного текста.
+- **Локальный Telegram Premium** для косметических возможностей.
+- **Кастомизация**: скругление аватаров и пузырей, переключатели в стиле MD3, скрытие историй, рекламы, реакций и премиум-статусов, счётчиков уведомлений, элементов трея и меню, выбор иконки приложения.
+- **Подробности сообщений**: просмотры, репосты, даты изменения, метаданные медиа, платформа, битрейт и дата-центр.
+- **Полезные переключатели**: плавная прокрутка, закреплённые вкладки чатов, предупреждения о ссылках, приветственные стикеры, недавние стикеры и быстрые действия администратора.
+
+### Что добавил Exteraless
+
+- Собственный брендинг, сервер обновлений и база данных сообщений.
+- Аппаратное ускорение AES для MTProto, Passport и локального кеша на поддерживаемых процессорах.
+- Подсветка синтаксиса в блоках кода и актуальные исправления безопасности и отрисовки из Telegram Desktop.
+
+> Плагины Android-клиента exteraless в Exteraless Desktop пока не поддерживаются.
+
+## Загрузка
+
+Готовые сборки публикуются в [GitHub Releases](https://github.com/Exteraless-Desktop/exteralessDesktop/releases). Скачивайте приложение только из этого репозитория: сборки из других источников не поддерживаются.
 
 ## Сборка
 
-Инструкции для Linux: [docs/building-linux.md](docs/building-linux.md). Нужны CMake 3.25+, Ninja, Qt 6, компилятор C++20 и собственные `api_id`/`api_hash` с [my.telegram.org](https://my.telegram.org/auth).
+Инструкции:
+
+- [Linux через Docker](docs/building-linux.md)
+- [macOS](docs/building-mac.md)
+- [Windows](docs/building-win.md)
+- [Получение API-ключей](docs/api_credentials.md)
+
+Понадобятся CMake 3.25+, Ninja, компилятор с поддержкой C++20, Qt 6 и собственные `api_id` и `api_hash` с [my.telegram.org](https://my.telegram.org/auth).
+
+Минимальная сборка в Docker для Linux:
 
 ```bash
-cmake -S . -B out -G Ninja \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DTDESKTOP_API_ID=YOUR_API_ID \
-  -DTDESKTOP_API_HASH=YOUR_API_HASH \
-  -DDESKTOP_APP_USE_PACKAGED=True \
-  -DDESKTOP_APP_DISABLE_AUTOUPDATE=True
-cmake --build out --target Telegram -j"$(nproc)"
+git clone --recursive https://github.com/Exteraless-Desktop/exteralessDesktop.git tdesktop
+cd tdesktop
+./Telegram/build/prepare/linux.sh
+
+docker run --rm -it \
+  -u "$(id -u)" \
+  -v "$PWD:/usr/src/tdesktop" \
+  tdesktop:centos_env \
+  /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh \
+  -D TDESKTOP_API_ID=YOUR_API_ID \
+  -D TDESKTOP_API_HASH=YOUR_API_HASH
 ```
 
-## Лицензия
+Бинарник появится в `out/Release/ExteralessDesktop` (для отладочной сборки добавьте `-e CONFIG=Debug`). В CI также собираются Debug- и Release-артефакты для Linux, Windows и macOS.
 
-GPL-3.0. См. [LICENSE](LICENSE) и [LEGAL](LEGAL).
+## Участие в разработке
+
+Читайте [CONTRIBUTING.md](.github/CONTRIBUTING.md). Баги и пожелания оставляйте в [Issues](https://github.com/Exteraless-Desktop/exteralessDesktop/issues).
 
 ## Благодарности
 
@@ -44,3 +98,7 @@ GPL-3.0. См. [LICENSE](LICENSE) и [LEGAL](LEGAL).
 - [AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop)
 - [exteraless](https://github.com/exteraless/exteraless)
 - [Kotatogram](https://github.com/kotatogram/kotatogram-desktop), [64Gram](https://github.com/TDesktop-x64/tdesktop), [Forkgram](https://github.com/forkgram/tdesktop)
+
+## Лицензия
+
+GPL-3.0 с исключением для линковки с OpenSSL. См. [LICENSE](LICENSE) и [LEGAL](LEGAL).

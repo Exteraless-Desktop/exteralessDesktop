@@ -5,8 +5,13 @@
 Choose a folder for the future build, for example **/Users/user/TBuild**. It will be named ***BuildPath*** in the rest of this document. All commands will be launched from Terminal.
 
 **Note about disk space:** The full build process will require approximately **55 GB** of free space. This includes:
+
 - **~35 GB** for libraries (when building for both x64 and arm64 architectures)
-- **~20 GB** for the compiled Telegram app (in the `out` folder)
+- **~20 GB** for the compiled application (in the `out` folder)
+
+### Obtain your API credentials
+
+You will need **api_id** and **api_hash** to access the Telegram API servers. See [api_credentials.md](api_credentials.md) for details.
 
 ### Clone source code and prepare libraries
 
@@ -17,13 +22,13 @@ Go to ***BuildPath*** and run
 
     sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-    git clone --recursive https://github.com/AyuGram/AyuGramDesktop.git tdesktop
+    git clone --recursive https://github.com/Exteraless-Desktop/exteralessDesktop.git tdesktop
     ./tdesktop/Telegram/build/prepare/mac.sh
 
 ### Building the project
 
-Go to ***BuildPath*/tdesktop/Telegram** and run
+Go to ***BuildPath*/tdesktop/Telegram** and run (using [your **api_id** and **api_hash**](#obtain-your-api-credentials))
 
-    ./configure.sh -D TDESKTOP_API_ID=2040 -D TDESKTOP_API_HASH=b18441a1ff607e10a989891a5462e627
+    ./configure.sh -D TDESKTOP_API_ID=YOUR_API_ID -D TDESKTOP_API_HASH=YOUR_API_HASH
 
-Then launch Xcode, open ***BuildPath*/tdesktop/out/Telegram.xcodeproj** and build for Debug / Release.
+Then launch Xcode, open ***BuildPath*/tdesktop/out/Telegram.xcodeproj** and build for Debug / Release. The application bundle will be `out/Debug/ExteralessDesktop.app` or `out/Release/ExteralessDesktop.app`.

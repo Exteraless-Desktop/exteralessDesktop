@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Platform-wide issue
-    url: https://bugs.telegram.org
-    about: Any bug report or feature request affecting more than only Telegram Desktop.
-  - name: Issue of other client
-    url: https://bugs.telegram.org
-    about: Any bug report or feature request not about Telegram Desktop.
-  - name: Exteraless Desktop issues
-    url: https://github.com/poluprovodnik228/ExteralessDesktop/issues
-    about: Ask a question or report a bug.
+  - name: Telegram Desktop upstream issue
+    url: https://github.com/telegramdesktop/tdesktop/issues
+    about: Report bugs that also reproduce in the official Telegram Desktop client.
+  - name: Exteraless Android client
+    url: https://github.com/exteraless/exteraless/issues
+    about: Report issues with the Android client there, not here.
+  - name: Security issue
+    url: https://github.com/Exteraless-Desktop/exteralessDesktop/security/advisories/new
+    about: Report security vulnerabilities privately.

@@ -5,9 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting issues of AyuGram Desktop!
+        Thanks for reporting an issue in Exteraless Desktop!
 
-        To make it easier for us to help you please enter detailed information below.
+        To make it easier for us to help you, please enter detailed information below.
   - type: textarea
     attributes:
       label: Steps to reproduce
@@ -39,9 +39,9 @@ body:
       required: true
   - type: input
     attributes:
-      label: Version of AyuGram Desktop
+      label: Version of Exteraless Desktop
       description: >
-        **Don't use 'latest'**, specify actual version.
+        **Don't use 'latest'**, specify the actual version.
     validations:
       required: true
   - type: dropdown
@@ -49,19 +49,11 @@ body:
       label: Installation source
       multiple: false
       options:
-        - Binary from GitHub / @AyuGramReleases channel
-        - Arch Linux (ayugram-desktop / ayugram-desktop-git)
-        - Arch Linux (ayugram-desktop-bin)
-        - flatpak by 0FL01
+        - Binary from GitHub Releases
+        - Self-built from source
         - Other (unofficial) source
     validations:
       required: true
-  - type: input
-    attributes:
-      label: Crash ID
-      description: >
-        If you're reporting a crash, please enter the crash ID from the crash reporter
-        opening on the next launch after crash.
   - type: textarea
     attributes:
       label: Logs
