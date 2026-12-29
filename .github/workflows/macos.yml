@@ -72,6 +72,9 @@ jobs:
       RUST_TOOLCHAIN: "1.96.1"
       TDESKTOP_API_ID: "611335"
       TDESKTOP_API_HASH: "d524b414d21f4d37f08684c1df41ac9c"
+      CCACHE_DIR: "${{ runner.temp }}/ccache"
+      CCACHE_MAXSIZE: "2G"
+      CCACHE_SLOPPINESS: "pch_defines,time_macros"
 
     steps:
       - name: Get repository name
@@ -88,7 +91,7 @@ jobs:
           libs="dav1d ffmpeg@6 jpeg-xl libavif libheif minizip openal-soft openh264 openssl opus qtbase qtimageformats qtshadertools qtsvg xz"
           brew update
           brew upgrade || true
-          brew install autoconf automake cmake libtool ninja pkg-config python $libs
+          brew install autoconf automake ccache cmake libtool ninja pkg-config python $libs
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
           sudo sed -i '' '/CMAKE_${lang}_FLAGS_DEBUG_INIT/s/ -g//' /opt/homebrew/share/cmake/Modules/Compiler/GNU.cmake
 
@@ -241,18 +244,48 @@ jobs:
           path: ${{ env.LibrariesPath }}/local/tde2e
           key: ${{ steps.cache-tde2e.outputs.cache-primary-key }}
 
+      - name: Restore ccache
+        id: cache-ccache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: macos-arm64-debug-ccache-${{ github.sha }}
+          restore-keys: |
+            macos-arm64-debug-ccache-
+
       - name: Build Debug
         run: |
+          ccache -z
           cd "$REPO_NAME"
           export CMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH$(find "$LibrariesPath/local" -mindepth 1 -maxdepth 1 -type d -exec printf ':%s' {} +)"
           cmake -B build . \
             -D CMAKE_BUILD_TYPE=Debug \
             -D CMAKE_COMPILE_WARNING_AS_ERROR=OFF \
+            -D CMAKE_C_COMPILER_LAUNCHER=ccache \
+            -D CMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -D CMAKE_OBJC_COMPILER_LAUNCHER=ccache \
+            -D CMAKE_OBJCXX_COMPILER_LAUNCHER=ccache \
             -D TDESKTOP_API_ID="${{ env.TDESKTOP_API_ID }}" \
             -D TDESKTOP_API_HASH="${{ env.TDESKTOP_API_HASH }}" \
             -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON \
             -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
           cmake --build build -- -k 0
+
+      - name: Show ccache stats
+        id: ccache-stats
+        if: always()
+        run: |
+          ccache -s || true
+          MISSES=$(ccache --print-stats 2>/dev/null | sed -n 's/^cache_miss\t//p' | head -1)
+          case "$MISSES" in (*[!0-9]*|'') MISSES=0;; esac
+          echo "misses=$MISSES" >> "$GITHUB_OUTPUT"
+
+      - name: Save ccache
+        if: always() && github.ref == 'refs/heads/main' && fromJSON(steps.ccache-stats.outputs.misses) > 50
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.cache-ccache.outputs.cache-primary-key }}
 
       - name: Verify and package artifact
         run: |
