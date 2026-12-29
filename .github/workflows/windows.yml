@@ -62,6 +62,9 @@ jobs:
       PREPARE_PATH: "Telegram/build/prepare/prepare.py"
       TDESKTOP_API_ID: "611335"
       TDESKTOP_API_HASH: "d524b414d21f4d37f08684c1df41ac9c"
+      CCACHE_DIR: "${{ runner.temp }}/ccache"
+      CCACHE_MAXSIZE: "2G"
+      CCACHE_SLOPPINESS: "pch_defines,time_macros"
 
     defaults:
       run:
@@ -167,19 +170,59 @@ jobs:
           path: ${{ env.LibrariesPath }}
           key: ${{ steps.cache-libs.outputs.cache-primary-key }}
 
+      - name: Install ccache
+        shell: pwsh
+        run: |
+          $version = "4.13.6"
+          $archive = Join-Path $env:RUNNER_TEMP "ccache.zip"
+          Invoke-WebRequest -Uri "https://github.com/ccache/ccache/releases/download/v$version/ccache-$version-windows-x86_64.zip" -OutFile $archive
+          Expand-Archive -Path $archive -DestinationPath $env:RUNNER_TEMP -Force
+          $bin = Join-Path $env:RUNNER_TEMP "ccache-$version-windows-x86_64"
+          Add-Content -Path $env:GITHUB_PATH -Value $bin -Encoding ascii
+          New-Item -ItemType Directory -Force -Path "${{ env.CCACHE_DIR }}" | Out-Null
+
+      - name: Restore ccache
+        id: cache-ccache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: windows-x64-debug-ccache-${{ github.sha }}
+          restore-keys: |
+            windows-x64-debug-ccache-
+
       - name: Build Debug
         run: |
+          ccache -z
           cd %TBUILD%\%REPO_NAME%\Telegram
           call configure.bat ^
             -G "Ninja Multi-Config" ^
             -D CMAKE_CONFIGURATION_TYPES=Debug ^
             -D CMAKE_COMPILE_WARNING_AS_ERROR=OFF ^
             -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= ^
+            -D CMAKE_C_COMPILER_LAUNCHER=ccache ^
+            -D CMAKE_CXX_COMPILER_LAUNCHER=ccache ^
             -D TDESKTOP_API_ID=${{ env.TDESKTOP_API_ID }} ^
             -D TDESKTOP_API_HASH=${{ env.TDESKTOP_API_HASH }} ^
             -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON ^
             -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
           cmake --build ..\out --config Debug --parallel 2 -- -k 0
+
+      - name: Show ccache stats
+        id: ccache-stats
+        if: always()
+        shell: bash
+        run: |
+          ccache -s || true
+          MISSES=$(ccache --print-stats 2>/dev/null | tr -d '\r' | sed -n 's/^cache_miss\t//p' | head -1)
+          case "$MISSES" in (*[!0-9]*|'') MISSES=0;; esac
+          echo "misses=$MISSES" >> "$GITHUB_OUTPUT"
+
+      - name: Save ccache
+        if: always() && github.ref == 'refs/heads/main' && fromJSON(steps.ccache-stats.outputs.misses) > 50
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.cache-ccache.outputs.cache-primary-key }}
 
       - name: Verify and package artifact
         shell: pwsh
