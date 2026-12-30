@@ -48,10 +48,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QGuiApplication>
 #include <QtGui/QScreen>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/streamer_mode/streamer_mode.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/streamer_mode/streamer_mode.h"
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace Window {
@@ -765,8 +765,8 @@ Notification::Notification(
 
 	show();
 
-	if (AyuSettings::getInstance().streamerMode()) {
-		AyuFeatures::StreamerMode::hideWidgetWindow(this);
+	if (ExteralessSettings::getInstance().streamerMode()) {
+		ExteralessFeatures::StreamerMode::hideWidgetWindow(this);
 	}
 }
 
@@ -1363,8 +1363,8 @@ HideAllButton::HideAllButton(
 
 	show();
 
-	if (AyuSettings::getInstance().streamerMode()) {
-		AyuFeatures::StreamerMode::hideWidgetWindow(this);
+	if (ExteralessSettings::getInstance().streamerMode()) {
+		ExteralessFeatures::StreamerMode::hideWidgetWindow(this);
 	}
 }
 

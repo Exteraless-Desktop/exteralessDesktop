@@ -60,8 +60,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_history_view_about_view.h"
 #include "styles/style_menu_icons.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace HistoryView {
@@ -275,7 +275,7 @@ auto GenerateChatIntro(
 				links));
 		};
 		const auto disableGreeting
-			= AyuSettings::getInstance().disableGreetingSticker();
+			= ExteralessSettings::getInstance().disableGreetingSticker();
 		const auto title = data.customPhrases()
 			? data.title
 			: tr::lng_chat_intro_default_title(tr::now);
@@ -775,7 +775,7 @@ bool AboutView::refresh() {
 				makeIntro(user);
 			} else if (const auto stars = user->starsPerMessageChecked()) {
 				setItem(makeStarsPerMessage(stars), nullptr);
-			} else if (!AyuSettings::getInstance().disableGreetingSticker()) {
+			} else if (!ExteralessSettings::getInstance().disableGreetingSticker()) {
 				makeIntro(user);
 			}
 			return true;

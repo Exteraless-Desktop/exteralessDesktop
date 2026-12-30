@@ -47,8 +47,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QPainter>
 #include <QtWidgets/QApplication>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 #include "boxes/abstract_box.h"
 #include "ui/boxes/confirm_box.h"
 
@@ -549,12 +549,12 @@ void GifsListWidget::selectInlineResult(
 				});
 			});
 
-			const auto &settings = AyuSettings::getInstance();
+			const auto &settings = ExteralessSettings::getInstance();
 			if (settings.gifConfirmation()
 				&& _requireConfirmation
 				&& !needsCaption) {
 				_show->showBox(Ui::MakeConfirmBox({
-					.text = tr::ayu_ConfirmationGIF(),
+					.text = tr::exteraless_ConfirmationGIF(),
 					.confirmed = sendGIFCallback,
 					.confirmText = tr::lng_send_button(),
 				}));

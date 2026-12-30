@@ -24,8 +24,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_session.h"
 #include "window/notifications_manager.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace Data {
@@ -975,7 +975,7 @@ void RepliesList::sendReadTillRequest() {
 	const auto api = &_history->session().api();
 	api->request(base::take(_readRequestId)).cancel();
 
-	const auto &ghost = AyuSettings::ghost(&_history->session());
+	const auto &ghost = ExteralessSettings::ghost(&_history->session());
 	if (!ghost.sendReadMessages()) {
 		return;
 	}

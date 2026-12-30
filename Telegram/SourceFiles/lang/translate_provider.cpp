@@ -18,9 +18,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/translate_url_provider.h"
 #include "platform/platform_translate_provider.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/translator/ayu_translate_provider.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/translator/exteraless_translate_provider.h"
 
 
 namespace {
@@ -33,7 +33,7 @@ base::options::option<QString> OptionTranslateUrlTemplate({
 });
 
 [[nodiscard]] TranslationProvider ResolveTranslateProvider() {
-	const auto provider = AyuSettings::getInstance().translationProvider();
+	const auto provider = ExteralessSettings::getInstance().translationProvider();
 	if ((provider == TranslationProvider::Native)
 		&& !Platform::IsTranslateProviderAvailable()) {
 		return TranslationProvider::Telegram;
@@ -57,7 +57,7 @@ std::unique_ptr<TranslateProvider> CreateTranslateProvider(
 	case TranslationProvider::Google:
 	case TranslationProvider::Yandex:
 	case TranslationProvider::Microsoft:
-		return CreateAyuTranslateProvider(session, provider);
+		return CreateExteralessTranslateProvider(session, provider);
 	case TranslationProvider::Native:
 		if (auto native = Platform::CreateTranslateProvider()) {
 			return native;

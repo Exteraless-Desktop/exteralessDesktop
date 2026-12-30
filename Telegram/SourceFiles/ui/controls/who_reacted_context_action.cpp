@@ -29,8 +29,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtCore/QLocale>
 
-// AyuGram includes
-#include "ayu/ui/ayu_userpic.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_userpic.h"
 
 
 namespace Lang {
@@ -1107,11 +1107,11 @@ void WhoReactedEntryAction::paint(QPainter &&p) {
 			auto bgPen = bg->p;
 			bgPen.setWidthF(st::lineWidth * 6.);
 			p.setPen(bgPen);
-			AyuUserpic::PaintShape(p, photoLeft, photoTop, photoSize);
+			ExteralessUserpic::PaintShape(p, photoLeft, photoTop, photoSize);
 			auto fgPen = st::windowBgActive->p;
 			fgPen.setWidthF(st::lineWidth * 2.);
 			p.setPen(fgPen);
-			AyuUserpic::PaintShape(p, photoLeft, photoTop, photoSize);
+			ExteralessUserpic::PaintShape(p, photoLeft, photoTop, photoSize);
 		}
 	} else if (!_custom) {
 		st::menuIconReactions.paintInCenter(

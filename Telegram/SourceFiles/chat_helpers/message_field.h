@@ -230,7 +230,7 @@ enum class FrozenWriteRestrictionType {
 	std::shared_ptr<ChatHelpers::Show> show,
 	FrozenWriteRestrictionType type,
 	FreezeInfoStyleOverride st = {});
-[[nodiscard]] std::unique_ptr<Ui::AbstractButton> AyuForwardWriteRestriction(
+[[nodiscard]] std::unique_ptr<Ui::AbstractButton> ExteralessForwardWriteRestriction(
 	not_null<QWidget*> parent,
 	const PeerId &peer,
 	const Main::Session &session);

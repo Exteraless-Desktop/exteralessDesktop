@@ -83,8 +83,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QGuiApplication>
 
-// AyuGram includes
-#include "ayu/ayu_url_handlers.h"
+// Exteraless includes
+#include "exteraless/exteraless_url_handlers.h"
 
 
 namespace Core {
@@ -2002,27 +2002,27 @@ const std::vector<LocalUrlHandler> &LocalUrlHandlers() {
 		},
 		{
 			u"^user\\?(.+)(#|$)"_q,
-			AyuUrlHandlers::ResolveUser
+			ExteralessUrlHandlers::ResolveUser
 		},
 		{
 			u"^chat\\?(.+)(#|$)"_q,
-			AyuUrlHandlers::ResolveChat
+			ExteralessUrlHandlers::ResolveChat
 		},
 		{
-			u"^ayusettings/?\\?(.+)(#|$)"_q,
-			AyuUrlHandlers::HandleAyuSettings
+			u"^exteralesssettings/?\\?(.+)(#|$)"_q,
+			ExteralessUrlHandlers::HandleExteralessSettings
 		},
 		{
-			u"^ayusettings/?$"_q,
-			AyuUrlHandlers::HandleAyuSettings
+			u"^exteralesssettings/?$"_q,
+			ExteralessUrlHandlers::HandleExteralessSettings
 		},
 		{
-			u"^ayu(/?.+)?(#|$)"_q,
-			AyuUrlHandlers::HandleAyu
+			u"^exteraless(/?.+)?(#|$)"_q,
+			ExteralessUrlHandlers::HandleExteraless
 		},
 		{
 			u"^(support|donate)$"_q,
-			AyuUrlHandlers::HandleSupport
+			ExteralessUrlHandlers::HandleSupport
 		},
 		{
 			u"^([^\\?]+)(\\?|#|$)"_q,
@@ -2267,9 +2267,9 @@ QString TryConvertUrlToLocal(QString url) {
 				added = u"&post="_q + postMatch->captured(1);
 			}
 			return base + added + (params.isEmpty() ? QString() : '&' + params);
-		} else if (const auto ayuSettingsMatch = regex_match(
-			u"^(?:ayuSettings|exteraSettings)/?\\?(.+)$"_q, query, matchOptions)) {
-			return u"tg://ayusettings?"_q + ayuSettingsMatch->captured(1);
+		} else if (const auto exteralessSettingsMatch = regex_match(
+			u"^(?:exteralessSettings|exteraSettings)/?\\?(.+)$"_q, query, matchOptions)) {
+			return u"tg://exteralesssettings?"_q + exteralessSettingsMatch->captured(1);
 		} else if (regex_match(u"^getpremium(/|\\?|#|$)"_q, query, matchOptions)) {
 			return GetPremiumLocalUrl(query);
 		} else if (const auto usernameMatch = regex_match(u"^"

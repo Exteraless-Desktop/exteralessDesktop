@@ -31,9 +31,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "styles/style_chat_helpers.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/filters/filters_controller.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/filters/filters_controller.h"
 
 
 namespace Api {
@@ -665,7 +665,7 @@ rpl::producer<Ui::WhoReadContent> WhoReacted(
 			}
 			auto &owner = item->history()->owner();
 			auto blockedReactionsCount = 0;
-			const auto &settings = AyuSettings::getInstance();
+			const auto &settings = ExteralessSettings::getInstance();
 			if (settings.filtersEnabled()) {
 				const auto blocked = [&](PeerId id) {
 					const auto peer = owner.peerLoaded(id);
@@ -738,7 +738,7 @@ QString FormatReadDate(TimeId date, const QDateTime &now) {
 	const auto parsed = base::unixtime::parse(date);
 	const auto readDate = parsed.date();
 	const auto nowDate = now.date();
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	const auto time = QLocale().toString(
 		parsed.time(),
 		(settings.showMessageSeconds()

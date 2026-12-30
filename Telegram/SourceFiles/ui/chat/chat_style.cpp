@@ -22,9 +22,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_polls.h"
 #include "styles/style_widgets.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "styles/style_ayu_icons.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "styles/style_exteraless_icons.h"
 
 
 namespace Ui {
@@ -53,7 +53,7 @@ void EnsureBlockquoteCache(
 	cache->outlines = colors.outlines;
 	cache->icon = colors.name;
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.simpleQuotesAndReplies()) {
 		cache->bg = QColor(0, 0, 0, 0);
 	}
@@ -235,7 +235,7 @@ ChatStyle::ChatStyle(rpl::producer<ColorIndicesCompressed> colorIndices) {
 	make(_historyViewsInvertedIcon, st::historyViewsInvertedIcon);
 	make(
 		_historyForwardsInvertedIcon,
-		st::ayuHistoryForwardsInvertedIcon);
+		st::exteralessHistoryForwardsInvertedIcon);
 	make(_historyViewsSendingIcon, st::historyViewsSendingIcon);
 	make(
 		_historyViewsSendingInvertedIcon,
@@ -407,10 +407,10 @@ ChatStyle::ChatStyle(rpl::producer<ColorIndicesCompressed> colorIndices) {
 		st::historyViewsOutSelectedIcon);
 	make(
 		&MessageStyle::historyForwardsIcon,
-		st::ayuHistoryForwardsInIcon,
-		st::ayuHistoryForwardsInSelectedIcon,
-		st::ayuHistoryForwardsOutIcon,
-		st::ayuHistoryForwardsOutSelectedIcon);
+		st::exteralessHistoryForwardsInIcon,
+		st::exteralessHistoryForwardsInSelectedIcon,
+		st::exteralessHistoryForwardsOutIcon,
+		st::exteralessHistoryForwardsOutSelectedIcon);
 	make(
 		&MessageStyle::historyPinIcon,
 		st::historyPinInIcon,
@@ -533,10 +533,10 @@ ChatStyle::ChatStyle(rpl::producer<ColorIndicesCompressed> colorIndices) {
 		st::historyFileOutDocumentSelected);
 	make(
 		&MessageStyle::historyFilePlugin,
-		st::ayuHistoryFileInPlugin,
-		st::ayuHistoryFileInPluginSelected,
-		st::ayuHistoryFileOutPlugin,
-		st::ayuHistoryFileOutPluginSelected);
+		st::exteralessHistoryFileInPlugin,
+		st::exteralessHistoryFileInPluginSelected,
+		st::exteralessHistoryFileOutPlugin,
+		st::exteralessHistoryFileOutPluginSelected);
 	make(
 		&MessageStyle::historyAudioDownload,
 		st::historyAudioInDownload,

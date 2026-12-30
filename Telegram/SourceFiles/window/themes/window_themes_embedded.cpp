@@ -20,8 +20,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QGuiApplication>
 #include <QtGui/QPalette>
 
-// AyuGram includes
-#include "ayu/features/message_shot/message_shot.h"
+// Exteraless includes
+#include "exteraless/features/message_shot/message_shot.h"
 
 
 namespace Window {
@@ -325,8 +325,8 @@ style::colorizer ColorizerForTheme(const QString &absolutePath) {
 		}
 	}
 	const auto &colors = settings.themesAccentColors();
-	const auto accent = AyuFeatures::MessageShot::isChoosingTheme()
-		? AyuFeatures::MessageShot::getSelectedColorFromDefault()
+	const auto accent = ExteralessFeatures::MessageShot::isChoosingTheme()
+		? ExteralessFeatures::MessageShot::getSelectedColorFromDefault()
 		: colors.get(i->type);
 	if (accent) {
 		return ColorizerFrom(*i, *accent);

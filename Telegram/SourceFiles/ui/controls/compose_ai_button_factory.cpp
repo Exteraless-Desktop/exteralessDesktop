@@ -24,8 +24,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "styles/style_chat_helpers.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace Ui {
@@ -41,7 +41,7 @@ base::options::toggle HideAiButtonOption({
 bool CanComposeWithAi(
 		not_null<Main::Session*> session,
 		not_null<Ui::InputField*> field) {
-	if (!AyuSettings::getInstance().showAiEditorButtonInMessageField()
+	if (!ExteralessSettings::getInstance().showAiEditorButtonInMessageField()
 		|| session->data().aiComposeTones().list().empty()) {
 		return false;
 	}
@@ -208,7 +208,7 @@ auto SetupCaptionAiButton(SetupCaptionAiButtonArgs &&args)
 		field->changes() | rpl::to_empty,
 		field->shownValue() | rpl::to_empty,
 		session->data().aiComposeTones().updated() | rpl::to_empty,
-		AyuSettings::getInstance().showAiEditorButtonInMessageFieldChanges()
+		ExteralessSettings::getInstance().showAiEditorButtonInMessageFieldChanges()
 			| rpl::to_empty
 	) | rpl::on_next([=] {
 		updateVisibility();

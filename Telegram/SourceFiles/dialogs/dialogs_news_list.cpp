@@ -62,9 +62,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_layers.h"
 #include "styles/style_menu_icons.h"
 
-// AyuGram includes
-#include "ayu/features/filters/filters_cache_controller.h"
-#include "ayu/features/filters/filters_controller.h"
+// Exteraless includes
+#include "exteraless/features/filters/filters_cache_controller.h"
+#include "exteraless/features/filters/filters_controller.h"
 
 
 namespace Dialogs {

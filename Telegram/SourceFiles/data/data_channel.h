@@ -92,7 +92,7 @@ enum class ChannelDataFlag : uint64 {
 	HasWelcomeMessages = (1ULL << 48),
 	InNews = (1ULL << 49),
 
-	AyuNoForwards = (1ULL << 63),
+	ExteralessNoForwards = (1ULL << 63),
 };
 inline constexpr bool is_flag_type(ChannelDataFlag) { return true; };
 using ChannelDataFlags = base::flags<ChannelDataFlag>;
@@ -428,7 +428,7 @@ public:
 
 	// Like in ChatData.
 	[[nodiscard]] bool allowsForwarding() const;
-	[[nodiscard]] bool isAyuNoForwards() const;
+	[[nodiscard]] bool isExteralessNoForwards() const;
 	[[nodiscard]] bool canEditInformation() const;
 	[[nodiscard]] bool canEditPermissions() const;
 	[[nodiscard]] bool canEditUsername() const;

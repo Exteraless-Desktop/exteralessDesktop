@@ -28,8 +28,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QPainter>
 
-// AyuGram includes
-#include "styles/style_ayu_icons.h"
+// Exteraless includes
+#include "styles/style_exteraless_icons.h"
 
 
 namespace {
@@ -102,7 +102,7 @@ void SelectableContactRow::paintUserpicOverlay(
 
 QSize SelectableContactRow::rightActionSize() const {
 	return isMutualContact()
-		? st::ayuContactsMutualIcon.size()
+		? st::exteralessContactsMutualIcon.size()
 		: QSize();
 }
 
@@ -134,8 +134,8 @@ void SelectableContactRow::rightActionPaint(
 		return;
 	}
 	(selected || actionSelected
-		? st::ayuContactsMutualIconOver
-		: st::ayuContactsMutualIcon).paint(p, x, y, outerWidth);
+		? st::exteralessContactsMutualIconOver
+		: st::exteralessContactsMutualIcon).paint(p, x, y, outerWidth);
 }
 
 bool SelectableContactRow::isMutualContact() const {
@@ -255,7 +255,7 @@ void ContactsListController::rowRightActionClicked(
 	const auto user = row->peer()->asUser();
 	if (user && (user->flags() & UserDataFlag::MutualContact)) {
 		delegate()->peerListUiShow()->showToast(
-			tr::ayu_MutualContactInfo(tr::now));
+			tr::exteraless_MutualContactInfo(tr::now));
 	}
 }
 

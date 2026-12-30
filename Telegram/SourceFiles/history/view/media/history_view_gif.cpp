@@ -69,8 +69,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QSvgRenderer>
 #include <QtWidgets/QApplication>
 
-// AyuGram includes
-#include "ayu/features/message_shot/message_shot.h"
+// Exteraless includes
+#include "exteraless/features/message_shot/message_shot.h"
 
 
 namespace HistoryView {
@@ -820,7 +820,7 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
 			|| (!streamingMode
 				&& ((!loaded && !_data->loading()) || !autoplay))
 			|| ttlCovered);
-	if (paintInCenter && !AyuFeatures::MessageShot::isTakingShot()) {
+	if (paintInCenter && !ExteralessFeatures::MessageShot::isTakingShot()) {
 		const auto radialRevealed = 1.;
 		const auto opacity = (item->isSending() || _data->uploading())
 			? 1.
@@ -902,7 +902,7 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
 			return spoilerTagBackground();
 		});
 	}
-	if (displayMute && !AyuFeatures::MessageShot::isTakingShot()) {
+	if (displayMute && !ExteralessFeatures::MessageShot::isTakingShot()) {
 		auto muteRect = style::rtlrect(rthumb.x() + (rthumb.width() - st::historyVideoMessageMuteSize) / 2, rthumb.y() + st::msgDateImgDelta, st::historyVideoMessageMuteSize, st::historyVideoMessageMuteSize, width());
 		p.setPen(Qt::NoPen);
 		p.setBrush(sti->msgDateImgBg);
@@ -918,8 +918,8 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
 		drawPurchasedTag(p, rthumb, context);
 	}
 
-	const auto hideDate = AyuFeatures::MessageShot::ignoreRender(
-		AyuFeatures::MessageShot::RenderPart::Date);
+	const auto hideDate = ExteralessFeatures::MessageShot::ignoreRender(
+		ExteralessFeatures::MessageShot::RenderPart::Date);
 	if (!unwrapped && !skipDrawingSurrounding && !hideDate) {
 		const auto sponsoredSkip = !_data->isVideoFile()
 			&& _realParent->isSponsored();
@@ -1386,12 +1386,12 @@ void Gif::drawCornerStatus(
 		.radial = ((_animation && _animation->radial.animating())
 			? &_animation->radial
 			: nullptr),
-		.download = download && !AyuFeatures::MessageShot::isTakingShot(),
+		.download = download && !ExteralessFeatures::MessageShot::isTakingShot(),
 		.loading = _data->loading(),
 		.mute = (_streamed
 			&& _data->isVideoFile()
 			&& !download
-			&& !AyuFeatures::MessageShot::isTakingShot()),
+			&& !ExteralessFeatures::MessageShot::isTakingShot()),
 	});
 }
 
@@ -1933,7 +1933,7 @@ void Gif::drawGrouped(
 		&& (radial
 			|| (!streamingMode
 				&& ((!loaded && !_data->loading()) || !autoplay)));
-	if (paintInCenter && !AyuFeatures::MessageShot::isTakingShot()) {
+	if (paintInCenter && !ExteralessFeatures::MessageShot::isTakingShot()) {
 		const auto radialRevealed = 1.;
 		const auto opacity = (item->isSending() || _data->uploading())
 			? 1.
@@ -2769,8 +2769,8 @@ bool Gif::needInfoDisplay() const {
 }
 
 bool Gif::needCornerStatusDisplay() const {
-	if (AyuFeatures::MessageShot::ignoreRender(
-		AyuFeatures::MessageShot::RenderPart::Date)) {
+	if (ExteralessFeatures::MessageShot::ignoreRender(
+		ExteralessFeatures::MessageShot::RenderPart::Date)) {
 		return false;
 	}
 
@@ -2779,7 +2779,7 @@ bool Gif::needCornerStatusDisplay() const {
 }
 
 void Gif::ensureTranscribeButton() const {
-	if (AyuFeatures::MessageShot::isTakingShot()) {
+	if (ExteralessFeatures::MessageShot::isTakingShot()) {
 		_transcribe = nullptr;
 		return;
 	}

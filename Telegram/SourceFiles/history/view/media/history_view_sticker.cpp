@@ -40,7 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QPainter>
 
-// AyuGram includes
+// Exteraless includes
 #include "history/view/media/history_view_media.h"
 #include "ui/chat/message_bubble.h"
 

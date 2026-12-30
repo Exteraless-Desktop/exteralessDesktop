@@ -260,7 +260,7 @@ void Controller::Unsupported::setup(not_null<PeerData*> peer) {
 
 	_button = std::make_unique<Ui::RoundButton>(
 		wrap,
-		tr::ayu_UpdateExteraless(),
+		tr::exteraless_UpdateExteraless(),
 		st::storiesUnsupportedUpdate);
 	_button->show();
 

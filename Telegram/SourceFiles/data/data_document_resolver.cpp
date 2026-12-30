@@ -39,8 +39,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtCore/QMimeType>
 #include <QtCore/QMimeDatabase>
 
-// AyuGram includes
-#include "ayu/ui/boxes/plugin_info_box.h"
+// Exteraless includes
+#include "exteraless/ui/boxes/plugin_info_box.h"
 #include <QtCore/QFile>
 
 
@@ -291,14 +291,14 @@ void ResolveDocument(
 			return false;
 		}
 		if (controller
-			&& AyuMetadata::IsPluginFile(document->filename())
+			&& ExteralessMetadata::IsPluginFile(document->filename())
 			&& !document->filepath(true).isEmpty()) {
 			const auto path = document->location(true).name();
 			auto file = QFile(path);
 			if (file.open(QIODevice::ReadOnly)) {
 				const auto data = file.readAll();
 				file.close();
-				auto metadata = AyuMetadata::ParsePlugin(
+				auto metadata = ExteralessMetadata::ParsePlugin(
 					document->filename(),
 					data);
 				if (!metadata.id.isEmpty()

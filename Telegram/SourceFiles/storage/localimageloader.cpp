@@ -45,8 +45,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtCore/QBuffer>
 #include <QtGui/QImageWriter>
 
-// AyuGram includes
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace {

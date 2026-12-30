@@ -93,11 +93,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_credits.h"
 #include "styles/style_dialogs.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/filters/filters_controller.h"
-#include "ayu/features/message_shot/message_shot.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/filters/filters_controller.h"
+#include "exteraless/features/message_shot/message_shot.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "ui/emoji_config.h"
 
 
@@ -118,7 +118,7 @@ template <typename T>
 [[nodiscard]] bool ShowTtlMediaAsExpired(
 		not_null<HistoryItem*> item,
 		const MTPMessageMedia &media) {
-	if (AyuSettings::getInstance().saveDeletedMessages()) {
+	if (ExteralessSettings::getInstance().saveDeletedMessages()) {
 		return false;
 	}
 	if (item->out() || item->hasUnreadMediaFlag()) {
@@ -1934,7 +1934,7 @@ bool HistoryItem::isTtlCoveredMedia() const {
 		return false;
 	} else if (isBurnt()
 		&& !Has<HistoryServiceSelfDestruct>()
-		&& AyuSettings::getInstance().saveDeletedMessages()) {
+		&& ExteralessSettings::getInstance().saveDeletedMessages()) {
 		return false;
 	} else if (media->photo()) {
 		return true;
@@ -2363,8 +2363,8 @@ bool HistoryItem::isSponsored() const {
 	return _flags & MessageFlag::Sponsored;
 }
 
-bool HistoryItem::isAyuNoForwards() const {
-	return _flags & MessageFlag::AyuNoForwards;
+bool HistoryItem::isExteralessNoForwards() const {
+	return _flags & MessageFlag::ExteralessNoForwards;
 }
 
 bool HistoryItem::canLookupMessageAuthor() const {
@@ -2892,9 +2892,9 @@ void HistoryItem::applySentMessage(const MTPDmessage &data) {
 		_flags &= ~MessageFlag::InvertMedia;
 	}
 	if (data.is_ayuNoforwards()) {
-		_flags |= MessageFlag::AyuNoForwards;
+		_flags |= MessageFlag::ExteralessNoForwards;
 	} else {
-		_flags &= ~MessageFlag::AyuNoForwards;
+		_flags &= ~MessageFlag::ExteralessNoForwards;
 	}
 
 	const auto wasTypes = sharedMediaTypes();
@@ -3154,7 +3154,7 @@ void HistoryItem::clearMediaAsExpired() {
 	if (!media || !media->ttlSeconds()) {
 		return;
 	}
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.saveDeletedMessages() && isIncomingUnreadMedia()) {
 		return;
 	}
@@ -4000,14 +4000,14 @@ void HistoryItem::updateReactionsUnknown() {
 
 const std::vector<Data::MessageReaction> &HistoryItem::reactions() const {
 	static const auto kEmpty = std::vector<Data::MessageReaction>();
-	const auto hidden = AyuFeatures::MessageShot::ignoreRender(
-		AyuFeatures::MessageShot::RenderPart::Reactions);
+	const auto hidden = ExteralessFeatures::MessageShot::ignoreRender(
+		ExteralessFeatures::MessageShot::RenderPart::Reactions);
 	return (_reactions && !hidden) ? _reactions->list() : kEmpty;
 }
 
 std::vector<Data::MessageReaction> HistoryItem::reactionsWithLocal() const {
-	const auto hidden = AyuFeatures::MessageShot::ignoreRender(
-		AyuFeatures::MessageShot::RenderPart::Reactions);
+	const auto hidden = ExteralessFeatures::MessageShot::ignoreRender(
+		ExteralessFeatures::MessageShot::RenderPart::Reactions);
 	if (!_reactions || hidden) {
 		return {};
 	}
@@ -4444,8 +4444,8 @@ void HistoryItem::setDeleted() {
 	}
 
 	if (isService()) {
-		const auto &settings = AyuSettings::getInstance();
-		setAyuHint(settings.deletedMark());
+		const auto &settings = ExteralessSettings::getInstance();
+		setExteralessHint(settings.deletedMark());
 	} else {
 		history()->owner().requestItemViewRefresh(this);
 		history()->owner().requestItemResize(this);
@@ -4468,7 +4468,7 @@ void HistoryItem::markDeletedAnimated() {
 	_deletedAnimated = false;
 }
 
-void HistoryItem::setAyuHint(const QString &hint) {
+void HistoryItem::setExteralessHint(const QString &hint) {
 	try {
 		auto msgsigned = Get<HistoryMessageSigned>();
 		if (hint.isEmpty()) {
@@ -4515,7 +4515,7 @@ void HistoryItem::setAyuHint(const QString &hint) {
 		history()->owner().requestItemViewRefresh(this);
 		history()->owner().requestItemResize(this);
 	} catch (...) {
-		DEBUG_LOG(("AyuGram: crash in setting hint"));
+		DEBUG_LOG(("Exteraless: crash in setting hint"));
 	}
 }
 
@@ -4963,7 +4963,7 @@ void HistoryItem::detectTextLinks(
 
 void HistoryItem::setText(TextWithEntities textWithEntities) {
 	auto text = std::move(textWithEntities);
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.filterZalgo()) {
 		text.text = filterZalgo(text.text);
 	}

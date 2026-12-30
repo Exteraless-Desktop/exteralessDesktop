@@ -78,9 +78,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtCore/QBuffer>
 #include <QtGui/QGuiApplication>
 
-// AyuGram includes
-#include "ayu/ui/ayu_userpic.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_userpic.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "styles/style_info.h"
 
 
@@ -939,7 +939,7 @@ void SetupAccountsWrap(
 			pen.setWidthF(line);
 			p.setPen(pen);
 			p.setBrush(Qt::NoBrush);
-			AyuUserpic::PaintShape(p, rect);
+			ExteralessUserpic::PaintShape(p, rect);
 		}
 	}, state->userpic.lifetime());
 

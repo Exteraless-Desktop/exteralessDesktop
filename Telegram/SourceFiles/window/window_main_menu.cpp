@@ -87,13 +87,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QScreen>
 #include <QtGui/QWindow>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ui/settings/settings_main.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/ui/settings/settings_main.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "boxes/abstract_box.h"
 #include "lang_auto.h"
-#include "styles/style_ayu_icons.h"
+#include "styles/style_exteraless_icons.h"
 #include "styles/style_info.h"
 
 
@@ -118,7 +118,7 @@ constexpr auto kPlayStatusLimit = 12;
 
 [[nodiscard]] rpl::producer<TextWithEntities> SetStatusLabel(
 		not_null<Main::Session*> session) {
-	return tr::ayu_AyuPreferences() | rpl::map([](const QString &text) {
+	return tr::exteraless_Preferences() | rpl::map([](const QString &text) {
 		return tr::link(text);
 	});
 }
@@ -680,7 +680,7 @@ void MainMenu::setupAccountsToggle() {
 
 void MainMenu::setupSetEmojiStatus() {
 	_setEmojiStatus->overrideLinkClickHandler([=] {
-		_controller->showSettings(Settings::AyuMain::Id());
+		_controller->showSettings(Settings::ExteralessMain::Id());
 	});
 }
 
@@ -703,7 +703,7 @@ void MainMenu::showFinished() {
 void MainMenu::setupMenu() {
 	using namespace Settings;
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	const auto controller = _controller;
 	const auto addAction = [&](
@@ -804,10 +804,10 @@ void MainMenu::setupMenu() {
 
 		if (settings.showLReadToggleInDrawer()) {
 			addAction(
-				tr::ayu_LReadMessages(),
-				{ &st::ayuLReadMenuIcon }
+				tr::exteraless_LReadMessages(),
+				{ &st::exteralessLReadMenuIcon }
 			)->setClickedCallback([=] {
-				auto &ghost = AyuSettings::ghost(&controller->session());
+				auto &ghost = ExteralessSettings::ghost(&controller->session());
 				const auto prev = ghost.sendReadMessages();
 				ghost.setSendReadMessages(false);
 
@@ -820,7 +820,7 @@ void MainMenu::setupMenu() {
 
 		if (settings.showSReadToggleInDrawer()) {
 			const auto callback = [=](Fn<void()> &&close) {
-				auto &ghost = AyuSettings::ghost(&controller->session());
+				auto &ghost = ExteralessSettings::ghost(&controller->session());
 				const auto prev = ghost.sendReadMessages();
 				ghost.setSendReadMessages(true);
 
@@ -829,7 +829,7 @@ void MainMenu::setupMenu() {
 
 				// slight delay for forums to send packets
 				dispatchToMainThread(crl::guard(controller, [=] {
-					AyuSettings::ghost(
+					ExteralessSettings::ghost(
 						&controller->session()
 					).setSendReadMessages(prev);
 				}), 200);
@@ -837,13 +837,13 @@ void MainMenu::setupMenu() {
 			};
 
 			addAction(
-				tr::ayu_SReadMessages(),
-				{ &st::ayuSReadMenuIcon }
+				tr::exteraless_SReadMessages(),
+				{ &st::exteralessSReadMenuIcon }
 			)->setClickedCallback([=] {
 				controller->show(Ui::MakeConfirmBox({
-					.text = tr::ayu_ReadConfirmationBoxQuestion(),
+					.text = tr::exteraless_ReadConfirmationBoxQuestion(),
 					.confirmed = callback,
-					.confirmText = tr::ayu_ReadConfirmationBoxActionText(),
+					.confirmText = tr::exteraless_ReadConfirmationBoxActionText(),
 				}));
 			});
 		}
@@ -972,29 +972,29 @@ void MainMenu::setupMenu() {
 		const auto session = &controller->session();
 		auto ghostActiveChanges = settings.useGlobalGhostModeValue(
 		) | rpl::map([=](bool) {
-			return AyuSettings::ghost(session).ghostModeActiveValue();
+			return ExteralessSettings::ghost(session).ghostModeActiveValue();
 		}) | rpl::flatten_latest();
 
 		const auto ghostModeToggle = addAction(
-			tr::ayu_GhostModeToggle(),
-			{ &st::ayuGhostIcon }
+			tr::exteraless_GhostModeToggle(),
+			{ &st::exteralessGhostIcon }
 		)->toggleOn(std::move(ghostActiveChanges));
 
 		ghostModeToggle->toggledChanges(
 		) | rpl::on_next([=](bool ghostMode) {
-			AyuSettings::ghost(session).setGhostModeEnabled(ghostMode);
+			ExteralessSettings::ghost(session).setGhostModeEnabled(ghostMode);
 		}, ghostModeToggle->lifetime());
 	}
 
 	if (settings.showStreamerToggleInDrawer()) {
 		const auto streamerModeToggle = addAction(
-			tr::ayu_StreamerModeToggle(),
-			{ &st::ayuStreamerModeMenuIcon }
+			tr::exteraless_StreamerModeToggle(),
+			{ &st::exteralessStreamerModeMenuIcon }
 		)->toggleOn(settings.streamerModeValue());
 
 		streamerModeToggle->toggledChanges(
 		) | rpl::on_next([=](bool enabled) {
-			AyuSettings::getInstance().setStreamerMode(enabled);
+			ExteralessSettings::getInstance().setStreamerMode(enabled);
 		}, streamerModeToggle->lifetime());
 	}
 }

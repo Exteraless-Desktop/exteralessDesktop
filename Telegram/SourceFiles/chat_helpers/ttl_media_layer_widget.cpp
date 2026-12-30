@@ -43,8 +43,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QPainter>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace ChatHelpers {
@@ -218,7 +218,7 @@ PreviewWrap::PreviewWrap(
 		}
 	}, lifetime());
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	{
 		const auto close = Ui::CreateChild<Ui::RoundButton>(
@@ -260,10 +260,10 @@ PreviewWrap::PreviewWrap(
 					tr::rich)
 			: (isRound
 				? (settings.saveDeletedMessages()
-					? tr::ayu_ExpiringVideoMessageNote
+					? tr::exteraless_ExpiringVideoMessageNote
 					: tr::lng_ttl_round_tooltip_in)
 				: (settings.saveDeletedMessages()
-					? tr::ayu_ExpiringVoiceMessageNote
+					? tr::exteraless_ExpiringVoiceMessageNote
 					: tr::lng_ttl_voice_tooltip_in))(tr::rich);
 		const auto tooltip = Ui::CreateChild<Ui::ImportantTooltip>(
 			this,
@@ -459,7 +459,7 @@ void PreviewWrap::paintElement(QPainter &p) {
 	if (document
 		&& document->isVideoMessage()
 		&& _item->isIncomingUnreadMedia()
-		&& !AyuSettings::getInstance().saveDeletedMessages()) {
+		&& !ExteralessSettings::getInstance().saveDeletedMessages()) {
 		context.skipDrawingParts
 			= Ui::ChatPaintContext::SkipDrawingParts::Content;
 	}

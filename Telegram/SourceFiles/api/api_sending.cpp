@@ -40,8 +40,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/text/text_entity.h" // TextWithEntities.
 #include "ui/item_text_options.h" // Ui::ItemTextOptions.
 
-// AyuGram includes
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace Api {

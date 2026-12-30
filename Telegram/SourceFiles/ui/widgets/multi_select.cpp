@@ -19,8 +19,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <set>
 
-// AyuGram includes
-#include "ayu/ui/ayu_userpic.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_userpic.h"
 
 
 namespace Ui {
@@ -182,7 +182,7 @@ void Item::paintOnce(QPainter &p, int x, int y, int outerWidth) {
 	}
 
 	auto radius = std::min(
-		AyuUserpic::ComputeRadius(_st.height),
+		ExteralessUserpic::ComputeRadius(_st.height),
 		_st.height / 2);
 	auto inner = style::rtlrect(
 		x + radius,
@@ -248,7 +248,7 @@ void Item::paintDeleteButton(
 			_st.height,
 			_st.height,
 			outerWidth);
-		AyuUserpic::PaintShape(p, rect);
+		ExteralessUserpic::PaintShape(p, rect);
 	}
 
 	CrossAnimation::paint(

@@ -24,8 +24,8 @@
 #include <utility>
 #include <vector>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 
@@ -337,12 +337,12 @@ struct BasicData {
 namespace ConfigBackup {
 
 bool SaveToFile(const QString &path, QString *error) {
-	const auto settings = &AyuSettings::getInstance();
+	const auto settings = &ExteralessSettings::getInstance();
 	const auto config = json{
 		{ "format", kFormat },
 		{ "version", kVersion },
 		{ "appVersion", AppVersion },
-		{ "ayuSettings", json(*settings) },
+		{ "exteralessSettings", json(*settings) },
 		{ "coreSettings",
 			ToBase64(Core::App().settings().serialize()).toStdString() },
 		{ "basic", BasicToJson() },
@@ -394,12 +394,12 @@ bool LoadFromFile(const QString &path, QString *error) {
 	if (ValueOr(root, "version", 0) != kVersion) {
 		return fail(u"Unsupported config version."_q);
 	}
-	const auto ayu = root.find("ayuSettings");
+	const auto exteraless = root.find("exteralessSettings");
 	const auto core = root.find("coreSettings");
 	const auto basic = root.find("basic");
 	const auto theme = root.find("theme");
 	const auto background = root.find("background");
-	if (ayu == root.end() || !ayu->is_object()
+	if (exteraless == root.end() || !exteraless->is_object()
 		|| core == root.end() || !core->is_string()
 		|| basic == root.end()
 		|| theme == root.end()
@@ -426,9 +426,9 @@ bool LoadFromFile(const QString &path, QString *error) {
 
 	const auto writerVersion = ValueOr(root, "appVersion", AppVersion);
 	Core::App().settings().addFromSerialized(coreBytes, writerVersion);
-	from_json(*ayu, AyuSettings::getInstance());
-	AyuSettings::getInstance().validate();
-	AyuSettings::getInstance().save();
+	from_json(*exteraless, ExteralessSettings::getInstance());
+	ExteralessSettings::getInstance().validate();
+	ExteralessSettings::getInstance().save();
 
 	cSetAutoStart(basicData.autoStart);
 	if (Platform::AutostartSupported()) {

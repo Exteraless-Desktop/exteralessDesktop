@@ -53,8 +53,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtCore/QDateTime>
 
-// AyuGram includes
-#include "ayu/features/message_shot/message_shot.h"
+// Exteraless includes
+#include "exteraless/features/message_shot/message_shot.h"
 
 
 namespace HistoryView {
@@ -323,7 +323,7 @@ void ThemeDocument::draw(QPainter &p, const PaintContext &context) const {
 		}
 		if ((radial || (!loaded && !_data->loading()))
 			&& (_parent->context() != Context::MediaEditor)
-			&& !AyuFeatures::MessageShot::isTakingShot()) {
+			&& !ExteralessFeatures::MessageShot::isTakingShot()) {
 			const auto radialOpacity = (radial && loaded && !_data->uploading())
 				? _animation->radial.opacity() :
 				1.;

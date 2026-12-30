@@ -43,8 +43,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QScrollBar>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace Ui {
@@ -240,7 +240,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
 		state->unreadFilterIds.clear();
 		state->unreadFilterIds.reserve(list.size());
 		auto includeMuted = Data::IncludeMutedCounterFoldersValue();
-		auto hideCounters = AyuSettings::getInstance().hideNotificationCountersValue();
+		auto hideCounters = ExteralessSettings::getInstance().hideNotificationCountersValue();
 		for (auto i = 0; i < list.size(); i++) {
 			const auto id = list[i].id();
 			state->unreadFilterIds.push_back(id);

@@ -91,11 +91,11 @@ public:
 
 		return _peer;
 	}
-	// AyuGram
+	// Exteraless
 	void setPeer(not_null<PeerData*> peer) {
 		_peer = peer;
 	}
-	// AyuGram
+	// Exteraless
 
 	[[nodiscard]] PeerListRowId id() const {
 		return _id;

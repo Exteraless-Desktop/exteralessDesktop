@@ -120,11 +120,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_lock_widgets.h"
 #include "window/window_session_controller.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ayu_worker.h"
-#include "ayu/features/forward/ayu_forward.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/exteraless_worker.h"
+#include "exteraless/features/forward/exteraless_forward.h"
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace {
@@ -627,7 +627,7 @@ void ApiWrap::toggleHistoriesArchived(
 			if (archived) {
 				history->setFolder(_session->data().folder(archiveId));
 			} else {
-				const auto &settings = AyuSettings::getInstance();
+				const auto &settings = ExteralessSettings::getInstance();
 				if (settings.hideAllChatsFolder()) {
 					if (const auto window = Core::App().activeWindow()) {
 						const auto controller = window->sessionController();
@@ -1611,8 +1611,8 @@ void ApiWrap::migrateFail(not_null<PeerData*> peer, const QString &error) {
 
 void ApiWrap::markContentsRead(
 		const base::flat_set<not_null<HistoryItem*>> &items) {
-	const auto &settings = AyuSettings::getInstance();
-	const auto &ghost = AyuSettings::ghost(&session());
+	const auto &settings = ExteralessSettings::getInstance();
+	const auto &ghost = ExteralessSettings::ghost(&session());
 
 	auto markedIds = QVector<MTPint>();
 	auto channelMarkedIds = base::flat_map<
@@ -1661,7 +1661,7 @@ void ApiWrap::markContentsRead(not_null<HistoryItem*> item) {
 	const auto passthrough = (item->isUnreadMention()
 			|| item->hasUnreadReaction())
 		&& !item->isUnreadMedia();
-	const auto keepUnread = AyuSettings::getInstance().saveDeletedMessages()
+	const auto keepUnread = ExteralessSettings::getInstance().saveDeletedMessages()
 		&& item->isIncomingUnreadMedia()
 		&& item->media()->ttlSeconds();
 
@@ -1670,7 +1670,7 @@ void ApiWrap::markContentsRead(not_null<HistoryItem*> item) {
 		return;
 	}
 
-	const auto &ghost = AyuSettings::ghost(&session());
+	const auto &ghost = ExteralessSettings::ghost(&session());
 	if (!ghost.sendReadMessages() && !passthrough) {
 		return;
 	}
@@ -2175,7 +2175,7 @@ void ApiWrap::joinChannel(
 			using Flag = ChannelDataFlag;
 			chatParticipants().loadSimilarPeers(channel);
 
-			const auto &settings = AyuSettings::getInstance();
+			const auto &settings = ExteralessSettings::getInstance();
 			if (!settings.collapseSimilarChannels()) {
 				channel->setFlags(channel->flags() | Flag::SimilarExpanded);
 			}
@@ -4242,14 +4242,14 @@ FullMsgId ApiWrap::forwardMessages(
 		Fn<void(const MessageIdsList&)> sentCallback) {
 	Expects(!draft.items.empty());
 
-	if (AyuForward::isFullAyuForwardNeeded(draft.items.front())) {
-		AyuForward::forwardMessages(_session, { action }, draft);
+	if (ExteralessForward::isFullExteralessForwardNeeded(draft.items.front())) {
+		ExteralessForward::forwardMessages(_session, { action }, draft);
 		if (sentCallback) {
 			sentCallback({});
 		}
 		return {};
-	} else if (AyuForward::isAyuForwardNeeded(draft.items)) {
-		AyuForward::intelligentForward(_session, { action }, draft);
+	} else if (ExteralessForward::isExteralessForwardNeeded(draft.items)) {
+		ExteralessForward::intelligentForward(_session, { action }, draft);
 		if (sentCallback) {
 			sentCallback({});
 		}
@@ -5227,7 +5227,7 @@ void ApiWrap::sendMessage(
 	const auto ephemeral = _session->ephemeralMessages().wouldSend(message);
 	if (!ephemeral
 		&& !canSendTexts
-		&& !AyuForward::isForwarding(peer->id)) {
+		&& !ExteralessForward::isForwarding(peer->id)) {
 		report(false);
 		return;
 	} else if (_session->ephemeralMessages().trySend(message, report)) {
@@ -5611,7 +5611,7 @@ void ApiWrap::sendBotStart(
 		applyUpdates(result);
 		report(true);
 
-		AyuWorker::markAsOnline(_session);
+		ExteralessWorker::markAsOnline(_session);
 	}).fail([=](const MTP::Error &error) {
 		if (chat) {
 			const auto type = error.type();

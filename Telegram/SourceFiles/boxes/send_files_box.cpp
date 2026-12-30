@@ -88,9 +88,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtCore/QMimeData>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "base/unixtime.h"
 #include <QApplication>
 #include <QBuffer>
@@ -1580,7 +1580,7 @@ void SendFilesBox::addMenuButton() {
 				&_list.files.front().information->media);
 		};
 		if (singleImage()) {
-			_menu->addAction(tr::ayu_SendAsSticker(tr::now), [=] {
+			_menu->addAction(tr::exteraless_SendAsSticker(tr::now), [=] {
 				const auto image = singleImage();
 				if (!image) {
 					return;
@@ -3282,7 +3282,7 @@ Fn<void(Api::SendOptions)> SendFilesBox::sendCallback() {
 
 SendFilesBox::~SendFilesBox() = default;
 
-// AyuGram files reordering
+// Exteraless files reordering
 
 bool SendFilesBox::isFileBlock(int i) const {
 	using Type = Ui::PreparedFile::Type;

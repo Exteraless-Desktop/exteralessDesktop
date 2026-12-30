@@ -7,7 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/window_vim_navigation.h"
 
-#include "ayu/ayu_settings.h"
+#include "exteraless/exteraless_settings.h"
 #include "dialogs/dialogs_widget.h"
 #include "history/history_widget.h"
 #include "ui/screen_reader_mode.h"
@@ -183,7 +183,7 @@ base::EventFilterResult VimNavigation::filterEvent(QEvent *event) {
 }
 
 bool VimNavigation::handleKeyPress(QKeyEvent *e) {
-	if (!AyuSettings::getInstance().vimNavigation()
+	if (!ExteralessSettings::getInstance().vimNavigation()
 		|| Ui::ScreenReaderModeActive()
 		|| !_mainWidget
 		|| !_controller

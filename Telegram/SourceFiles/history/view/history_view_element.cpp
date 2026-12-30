@@ -82,12 +82,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_dialogs.h"
 #include "styles/style_iv.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/message_shot/message_shot.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/message_shot/message_shot.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "data/data_groups.h"
-#include "styles/style_ayu_styles.h"
+#include "styles/style_exteraless_styles.h"
 
 
 namespace HistoryView {
@@ -818,7 +818,7 @@ void UnreadBar::paint(
 		int y,
 		int w,
 		ElementChatMode mode) const {
-	if (AyuFeatures::MessageShot::isTakingShot()) {
+	if (ExteralessFeatures::MessageShot::isTakingShot()) {
 		return;
 	}
 	const auto previousTranslation = p.transform().dx();
@@ -1347,7 +1347,7 @@ Element::Element(
 		}
 	}
 	const auto deletedOpacityEnabled
-		= AyuSettings::getInstance().semiTransparentDeletedMessages();
+		= ExteralessSettings::getInstance().semiTransparentDeletedMessages();
 	if (deletedOpacityEnabled
 		&& replacing
 		&& replacing->_deletedOpacityAnimation.animating()) {
@@ -1526,7 +1526,7 @@ void Element::refreshDeletedAnimationTarget() {
 }
 
 float64 Element::deletedOpacity() const {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (!settings.semiTransparentDeletedMessages()) {
 		_deletedOpacityAnimation.stop();
 		_deletedOpacityAnimationTarget = nullptr;
@@ -1553,7 +1553,7 @@ float64 Element::deletedOpacity() const {
 }
 
 void Element::startDeletedAnimation() {
-	if (!AyuSettings::getInstance().semiTransparentDeletedMessages()) {
+	if (!ExteralessSettings::getInstance().semiTransparentDeletedMessages()) {
 		_deletedOpacityAnimation.stop();
 		_deletedOpacityAnimationTarget = nullptr;
 		return;
@@ -1561,7 +1561,7 @@ void Element::startDeletedAnimation() {
 	refreshDeletedAnimationTarget();
 	_deletedOpacityAnimation.start(
 		[target = _deletedOpacityAnimationTarget] {
-			if (!AyuSettings::getInstance().semiTransparentDeletedMessages()) {
+			if (!ExteralessSettings::getInstance().semiTransparentDeletedMessages()) {
 				return false;
 			}
 			if (const auto view = target->get()) {
@@ -1764,8 +1764,8 @@ int Element::skipBlockWidth() const {
 	if (hidesBottomInfo()) {
 		return 0;
 	}
-	using AyuFeatures::MessageShot::RenderPart;
-	if (AyuFeatures::MessageShot::ignoreRender(RenderPart::Date)) {
+	using ExteralessFeatures::MessageShot::RenderPart;
+	if (ExteralessFeatures::MessageShot::ignoreRender(RenderPart::Date)) {
 		return st::msgDateDelta.x();
 	}
 
@@ -2706,7 +2706,7 @@ void Element::destroyUnreadBar() {
 }
 
 int Element::displayedDateHeight() const {
-	if (AyuFeatures::MessageShot::isTakingShot() || isMessageHidden(data())) {
+	if (ExteralessFeatures::MessageShot::isTakingShot() || isMessageHidden(data())) {
 		return 0;
 	}
 

@@ -138,10 +138,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <kurlmimedata.h>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ayu_state.h"
-#include "ayu/features/streamer_mode/streamer_mode.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/exteraless_state.h"
+#include "exteraless/features/streamer_mode/streamer_mode.h"
 
 
 namespace Media {
@@ -1366,10 +1366,10 @@ void OverlayWidget::refreshTtlBadge(TimeId destroyAt) {
 						_message->history()->peer->shortName()
 					) | rpl::map(tr::rich),
 					tr::rich)
-			: AyuSettings::getInstance().saveDeletedMessages()
+			: ExteralessSettings::getInstance().saveDeletedMessages()
 			? (isVideo
-				? tr::ayu_OnceVideoMessageNote
-				: tr::ayu_OncePhotoMessageNote)(tr::rich)
+				? tr::exteraless_OnceVideoMessageNote
+				: tr::exteraless_OncePhotoMessageNote)(tr::rich)
 			: (isVideo
 				? tr::lng_ttl_video_tooltip_in
 				: tr::lng_ttl_photo_tooltip_in)(tr::rich);
@@ -1490,7 +1490,7 @@ bool OverlayWidget::hasCopyMediaRestriction(bool skipPremiumCheck) const {
 			return true;
 		}
 	}
-	// AyuGram: removed; allow downloading any stories
+	// Exteraless: removed; allow downloading any stories
 	return false;
 }
 
@@ -1527,7 +1527,7 @@ QSize OverlayWidget::videoSize() const {
 bool OverlayWidget::streamingRequiresControls() const {
 	return !_stories
 		&& _document;
-	// AyuGram: allow video messages seeking
+	// Exteraless: allow video messages seeking
 	//  && (!_document->isAnimation() || _document->isVideoMessage());
 }
 
@@ -4818,10 +4818,10 @@ void OverlayWidget::activate() {
 	QApplication::setActiveWindow(_window);
 	setFocus();
 
-	if (AyuSettings::getInstance().streamerMode()) {
-		AyuFeatures::StreamerMode::hideWidgetWindow(_window);
+	if (ExteralessSettings::getInstance().streamerMode()) {
+		ExteralessFeatures::StreamerMode::hideWidgetWindow(_window);
 	} else {
-		AyuFeatures::StreamerMode::showWidgetWindow(_window);
+		ExteralessFeatures::StreamerMode::showWidgetWindow(_window);
 	}
 }
 
@@ -9404,7 +9404,7 @@ Window::SessionController *OverlayWidget::findWindow(bool switchTo) const {
 
 // #TODO unite and check
 void OverlayWidget::clearBeforeHide() {
-	AyuState::disableGhostModeOnStoryClose(_storiesSession);
+	ExteralessState::disableGhostModeOnStoryClose(_storiesSession);
 	if (base::take(_retireProtectedWindow)) {
 		_screenshotProtected = true;
 	}

@@ -63,8 +63,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtWidgets/QApplication>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace SendMenu {
@@ -826,8 +826,8 @@ FillMenuResult FillSendMenu(
 	}
 	if (sending && type != Type::Reminder) {
 		const auto &ghost = maybeShow
-			? AyuSettings::ghost(&maybeShow->session())
-			: AyuSettings::ghost();
+			? ExteralessSettings::ghost(&maybeShow->session())
+			: ExteralessSettings::ghost();
 		if (ghost.shouldSendWithoutSound()) {
 			const auto silent = Api::SendOptions{
 				.silent = details.silentByDefault,
@@ -835,7 +835,7 @@ FillMenuResult FillSendMenu(
 			menu->addAction(
 				(silent
 					? tr::lng_send_silent_message(tr::now)
-					: tr::ayu_SendWithSound(tr::now)),
+					: tr::exteraless_SendWithSound(tr::now)),
 				[=] {
 					action({ Api::SendOptions{ .silent = !silent } }, details);
 				},

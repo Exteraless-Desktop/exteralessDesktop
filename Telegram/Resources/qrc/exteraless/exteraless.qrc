@@ -1,0 +1,37 @@
+<RCC>
+    <qresource prefix="/gui">
+        <file alias="art/exteraless/alt/app.svg">../../art/exteraless/alt/app.svg</file>
+        <file alias="art/exteraless/alt/app_icon.ico">../../art/exteraless/alt/app_icon.ico</file>
+        <file alias="art/exteraless/bard/app.svg">../../art/exteraless/bard/app.svg</file>
+        <file alias="art/exteraless/bard/app_icon.ico">../../art/exteraless/bard/app_icon.ico</file>
+        <file alias="art/exteraless/chibi/app.png">../../art/exteraless/chibi/app.png</file>
+        <file alias="art/exteraless/chibi/app_icon.ico">../../art/exteraless/chibi/app_icon.ico</file>
+        <file alias="art/exteraless/chibi2/app.png">../../art/exteraless/chibi2/app.png</file>
+        <file alias="art/exteraless/chibi2/app_icon.ico">../../art/exteraless/chibi2/app_icon.ico</file>
+        <file alias="art/exteraless/default/app.png">../../art/exteraless/default/app.png</file>
+        <file alias="art/exteraless/default/app.svg">../../art/exteraless/default/app.svg</file>
+        <file alias="art/exteraless/default/app_icon.ico">../../art/exteraless/default/app_icon.ico</file>
+        <file alias="art/exteraless/discord/app.svg">../../art/exteraless/discord/app.svg</file>
+        <file alias="art/exteraless/discord/app_icon.ico">../../art/exteraless/discord/app_icon.ico</file>
+        <file alias="art/exteraless/extera/app.svg">../../art/exteraless/extera/app.svg</file>
+        <file alias="art/exteraless/extera/app_icon.ico">../../art/exteraless/extera/app_icon.ico</file>
+        <file alias="art/exteraless/extera2/app.svg">../../art/exteraless/extera2/app.svg</file>
+        <file alias="art/exteraless/extera2/app_icon.ico">../../art/exteraless/extera2/app_icon.ico</file>
+        <file alias="art/exteraless/nothing/app.svg">../../art/exteraless/nothing/app.svg</file>
+        <file alias="art/exteraless/nothing/app_icon.ico">../../art/exteraless/nothing/app_icon.ico</file>
+        <file alias="art/exteraless/spotify/app.svg">../../art/exteraless/spotify/app.svg</file>
+        <file alias="art/exteraless/spotify/app_icon.ico">../../art/exteraless/spotify/app_icon.ico</file>
+        <file alias="art/exteraless/win95/app.png">../../art/exteraless/win95/app.png</file>
+        <file alias="art/exteraless/win95/app_icon.ico">../../art/exteraless/win95/app_icon.ico</file>
+        <file alias="art/exteraless/yaplus/app.svg">../../art/exteraless/yaplus/app.svg</file>
+        <file alias="art/exteraless/yaplus/app_icon.ico">../../art/exteraless/yaplus/app_icon.ico</file>
+        <file alias="icons/exteraless/nocover.svg">../../icons/exteraless/nocover.svg</file>
+        <file alias="icons/exteraless/donates/boosty.svg">../../icons/exteraless/donates/boosty.svg</file>
+        <file alias="icons/exteraless/donates/ton.svg">../../icons/exteraless/donates/ton.svg</file>
+        <file alias="icons/exteraless/donates/bitcoin.svg">../../icons/exteraless/donates/bitcoin.svg</file>
+        <file alias="icons/exteraless/donates/ethereum.svg">../../icons/exteraless/donates/ethereum.svg</file>
+        <file alias="icons/exteraless/donates/solana.svg">../../icons/exteraless/donates/solana.svg</file>
+        <file alias="icons/exteraless/donates/tron.svg">../../icons/exteraless/donates/tron.svg</file>
+        <file alias="icons/exteraless/donates/support_logo.svg">../../icons/exteraless/donates/support_logo.svg</file>
+    </qresource>
+</RCC>

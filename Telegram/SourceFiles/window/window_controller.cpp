@@ -44,9 +44,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QWindow>
 #include <QtGui/QScreen>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ayu_state.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/exteraless_state.h"
 #include "data/data_session.h"
 #include "data/data_stories.h"
 #include "data/data_story.h"
@@ -668,7 +668,7 @@ Window::Columns &Controller::columns() const {
 void Controller::openInMediaView(Media::View::OpenRequest &&request) {
 	if (request.story()) {
 		const auto story = not_null{ request.story() };
-		auto &ghost = AyuSettings::ghost(&story->session());
+		auto &ghost = ExteralessSettings::ghost(&story->session());
 		const auto suggestGhostMode = ghost.suggestGhostModeBeforeViewingStory()
 			&& ghost.sendReadStories()
 			&& !ghost.sendReadStoriesLocked()
@@ -691,8 +691,8 @@ void Controller::openInMediaView(Media::View::OpenRequest &&request) {
 					return;
 				}
 				if (enableGhost) {
-					AyuSettings::ghost(session).setGhostModeEnabled(true);
-					AyuState::setDisableGhostModeOnStoryClose(session);
+					ExteralessSettings::ghost(session).setGhostModeEnabled(true);
+					ExteralessState::setDisableGhostModeOnStoryClose(session);
 				}
 				_openInMediaViewRequests.fire(Media::View::OpenRequest(
 					controller,
@@ -700,7 +700,7 @@ void Controller::openInMediaView(Media::View::OpenRequest &&request) {
 					context));
 			};
 			show(Ui::MakeConfirmBox({
-				.text = tr::ayu_SuggestGhostModeStoryText(tr::now, tr::rich),
+				.text = tr::exteraless_SuggestGhostModeStoryText(tr::now, tr::rich),
 				.confirmed = [=](Fn<void()> close) {
 					close();
 					open(true);
@@ -709,9 +709,9 @@ void Controller::openInMediaView(Media::View::OpenRequest &&request) {
 					close();
 					open(false);
 				},
-				.confirmText = tr::ayu_SuggestGhostModeStoryActionTextYes(),
-				.cancelText = tr::ayu_SuggestGhostModeStoryActionTextNo(),
-				.title = tr::ayu_SuggestGhostModeTitle(),
+				.confirmText = tr::exteraless_SuggestGhostModeStoryActionTextYes(),
+				.cancelText = tr::exteraless_SuggestGhostModeStoryActionTextNo(),
+				.title = tr::exteraless_SuggestGhostModeTitle(),
 				.strictCancel = true,
 			}));
 			return;

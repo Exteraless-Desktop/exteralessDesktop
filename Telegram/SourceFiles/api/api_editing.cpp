@@ -34,8 +34,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "mtproto/mtproto_response.h"
 #include "ui/boxes/confirm_box.h"
 
-// AyuGram includes
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace Api {

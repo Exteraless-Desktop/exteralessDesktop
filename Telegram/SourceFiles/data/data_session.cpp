@@ -106,11 +106,11 @@ namespace Test {
 
 } // namespace Test
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/data/messages_storage.h"
-#include "ayu/features/filters/filters_controller.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/data/messages_storage.h"
+#include "exteraless/features/filters/filters_controller.h"
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace Data {
@@ -479,8 +479,8 @@ Session::Session(not_null<Main::Session*> session)
 			requestVoiceMessagesResize();
 		}, _lifetime);
 
-		// AyuGram disableStories
-		const auto &settings = AyuSettings::getInstance();
+		// Exteraless disableStories
+		const auto &settings = ExteralessSettings::getInstance();
 		if (!settings.disableStories()) {
 			_stories->loadMore(Data::StorySourcesList::NotHidden);
 		}
@@ -1086,7 +1086,7 @@ not_null<PeerData*> Session::processChat(const MTPChat &data) {
 			| Flag::CallActive
 			| Flag::CallNotEmpty
 			| Flag::NoForwards
-			| Flag::AyuNoForwards;
+			| Flag::ExteralessNoForwards;
 		const auto flagsSet = (data.is_left() ? Flag::Left : Flag())
 			| (data.is_creator() ? Flag::Creator : Flag())
 			| (data.is_deactivated() ? Flag::Deactivated : Flag())
@@ -1097,7 +1097,7 @@ not_null<PeerData*> Session::processChat(const MTPChat &data) {
 				? Flag::CallNotEmpty
 				: Flag())
 			| (data.is_noforwards() ? Flag::NoForwards : Flag())
-			| (data.is_ayuNoforwards() ? Flag::AyuNoForwards : Flag());
+			| (data.is_ayuNoforwards() ? Flag::ExteralessNoForwards : Flag());
 		chat->setFlags((chat->flags() & ~flagsMask) | flagsSet);
 		chat->count = data.vparticipants_count().v;
 
@@ -1216,7 +1216,7 @@ not_null<PeerData*> Session::processChat(const MTPChat &data) {
 				? (Flag::Left | Flag::Creator | Flag::InNews)
 				: Flag())
 			| Flag::NoForwards
-			| Flag::AyuNoForwards
+			| Flag::ExteralessNoForwards
 			| Flag::JoinToWrite
 			| Flag::RequestToJoin
 			| Flag::Forum
@@ -1268,7 +1268,7 @@ not_null<PeerData*> Session::processChat(const MTPChat &data) {
 					| (inNews ? Flag::InNews : Flag()))
 				: Flag())
 			| (data.is_noforwards() ? Flag::NoForwards : Flag())
-			| (data.is_ayuNoforwards() ? Flag::AyuNoForwards : Flag())
+			| (data.is_ayuNoforwards() ? Flag::ExteralessNoForwards : Flag())
 			| (data.is_join_to_send() ? Flag::JoinToWrite : Flag())
 			| (data.is_join_request() ? Flag::RequestToJoin : Flag())
 			| ((data.is_forum() && data.is_megagroup())
@@ -3200,9 +3200,9 @@ void Session::updateEditedMessage(const MTPMessage &data) {
 		return;
 	}
 
-	// AyuGram saveMessagesHistory
+	// Exteraless saveMessagesHistory
 	if (data.type() == mtpc_message) {
-		const auto &settings = AyuSettings::getInstance();
+		const auto &settings = ExteralessSettings::getInstance();
 		const auto edit = HistoryMessageEdition(_session, data.c_message());
 		const auto save = settings.saveMessagesHistory()
 			&& !existing->isLocal()
@@ -3216,7 +3216,7 @@ void Session::updateEditedMessage(const MTPMessage &data) {
 					: (edit.textWithEntities == msg)));
 		if (!skip) {
 			if (save) {
-				AyuMessages::addEditedMessage(existing);
+				ExteralessMessages::addEditedMessage(existing);
 			}
 			FiltersController::invalidate(existing);
 		}
@@ -5727,7 +5727,7 @@ void Session::registerItemView(not_null<ViewElement*> view) {
 
 void Session::unregisterItemView(not_null<ViewElement*> view) {
 	if (_heavyViewParts.contains(view)) {
-		view->unloadHeavyPart(); // AyuGram: fix crash when using `saveDeletedMessages`
+		view->unloadHeavyPart(); // Exteraless: fix crash when using `saveDeletedMessages`
 	}
 
 	_shownSpoilers.remove(view);

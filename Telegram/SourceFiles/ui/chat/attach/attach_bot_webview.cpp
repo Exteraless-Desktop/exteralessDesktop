@@ -61,9 +61,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <algorithm>
 #include <memory>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "styles/style_ayu_styles.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "styles/style_exteraless_styles.h"
 
 
 namespace Ui::BotWebView {
@@ -405,7 +405,7 @@ void LogNativeMessageRejected(
 }
 
 [[nodiscard]] QSize PanelInnerSize() {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	auto size = QSize(st::botWebViewPanelSize);
 	if (settings.increaseWebviewHeight()) {
 		size.setHeight(st::botWebViewPanelHeightIncreased);

@@ -25,8 +25,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/chat/more_chats_bar.h"
 #include "ui/ui_utility.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace Data {
@@ -401,7 +401,7 @@ ChatFilters::ChatFilters(not_null<Session*> owner)
 	_list.emplace_back();
 	crl::on_main(&owner->session(), [=] { load(); });
 
-	AyuSettings::getInstance().hideAllChatsFolderChanges()
+	ExteralessSettings::getInstance().hideAllChatsFolderChanges()
 	| rpl::on_next([=](bool hide) {
 		if (!_loaded) {
 			return;
@@ -522,8 +522,8 @@ void ChatFilters::requestToggleTags(bool value, Fn<void()> fail) {
 }
 
 void ChatFilters::received(const QVector<MTPDialogFilter> &list) {
-	// AyuGram hideAllChatsFolder
-	const auto &settings = AyuSettings::getInstance();
+	// Exteraless hideAllChatsFolder
+	const auto &settings = ExteralessSettings::getInstance();
 
 	auto position = 0;
 	auto changed = false;
@@ -567,8 +567,8 @@ void ChatFilters::received(const QVector<MTPDialogFilter> &list) {
 }
 
 void ChatFilters::apply(const MTPUpdate &update) {
-	// AyuGram hideAllChatsFolder
-	const auto &settings = AyuSettings::getInstance();
+	// Exteraless hideAllChatsFolder
+	const auto &settings = ExteralessSettings::getInstance();
 
 	update.match([&](const MTPDupdateDialogFilter &data) {
 		if (const auto filter = data.vfilter()) {
@@ -956,10 +956,10 @@ FilterId ChatFilters::defaultId() const {
 
 FilterId ChatFilters::lookupId(int index) const {
 	if (!(index >= 0 && index < _list.size())) {
-		return FilterId(); // AyuGram: fix crash when using `hideAllChatsFolder`
+		return FilterId(); // Exteraless: fix crash when using `hideAllChatsFolder`
 	}
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	if (_owner->session().user()->isPremium()
 		|| !_list.front().id()

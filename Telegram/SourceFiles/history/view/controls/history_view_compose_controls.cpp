@@ -151,9 +151,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QGuiApplication>
 #include <QtGui/QWindow>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/forward/ayu_forward.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/forward/exteraless_forward.h"
 #include "data/data_ai_compose_tones.h"
 
 
@@ -3271,7 +3271,7 @@ void ComposeControls::init() {
 		updateAttachBotsMenu();
 	}, _wrap->lifetime());
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	rpl::merge(
 		settings.showAttachButtonInMessageFieldChanges() | rpl::to_empty,
 		settings.showCommandsButtonInMessageFieldChanges() | rpl::to_empty,
@@ -3318,7 +3318,7 @@ void ComposeControls::orderControls() {
 }
 
 bool ComposeControls::showRecordButton() const {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (!settings.showMicrophoneButtonInMessageField()) {
 		return false;
 	}
@@ -3779,7 +3779,7 @@ void ComposeControls::fieldChanged() {
 	const auto hideExtra = hideExtraButtons()
 		|| isEditingMessage()
 		|| textExceedsMaxSize();
-	const auto ttlAllowed = AyuSettings::getInstance()
+	const auto ttlAllowed = ExteralessSettings::getInstance()
 		.showAutoDeleteButtonInMessageField();
 	const auto refreshControls = commandShown
 		|| menuRefreshed
@@ -4786,11 +4786,11 @@ void SetupRestrictionView(
 	) | rpl::distinct_until_changed(
 	) | rpl::on_next([=](Controls::WriteRestriction value) {
 		using Type = Controls::WriteRestriction::Type;
-		if (AyuForward::isForwarding(peer->id)) {
+		if (ExteralessForward::isForwarding(peer->id)) {
 			state->icon = nullptr;
 			state->unlock = nullptr;
 			state->label = nullptr;
-			state->button = AyuForwardWriteRestriction(
+			state->button = ExteralessForwardWriteRestriction(
 				widget,
 				peer->id,
 				peer->session());
@@ -5570,7 +5570,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
 	// (_commentsShown) (_attachToggle|_replaceMedia) (_sendAs) -- _inlineResults ------ _tabbedPanel -- _fieldBarCancel (_starsReaction)
 	// (_attachDocument|_attachPhoto) _field (_ttlInfo) (_scheduled) (_silent|_botCommandStart) _tabbedSelectorToggle _send
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	const auto attachShown = _attachToggle
 		&& settings.showAttachButtonInMessageField();
@@ -5753,7 +5753,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
 }
 
 void ComposeControls::updateControlsVisibility() {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	const auto hide = hideExtraButtons()
 		|| isEditingMessage()
@@ -6215,7 +6215,7 @@ void ComposeControls::refreshSendGiftToggle() {
 		&& !user->isServiceUser()
 		&& !user->isSelf()
 		&& !user->isBot()
-		&& AyuSettings::getInstance().showGiftButtonInMessageField()
+		&& ExteralessSettings::getInstance().showGiftButtonInMessageField()
 		&& ((disallowed & Type::SendHide)
 			|| (session().user()->disallowedGiftTypes() & Type::SendHide)
 			|| Data::IsBirthdayToday(user->birthday()))
@@ -6301,7 +6301,7 @@ void ComposeControls::updateAttachBotsMenu() {
 	}
 	_attachBotsMenu->setOrigin(
 		Ui::PanelAnimation::Origin::BottomLeft);
-	if (AyuSettings::getInstance().showAttachPopup()) {
+	if (ExteralessSettings::getInstance().showAttachPopup()) {
 		_attachToggle->installEventFilter(_attachBotsMenu.get());
 	}
 	_attachBotsMenu->heightValue(

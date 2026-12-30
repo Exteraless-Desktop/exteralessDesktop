@@ -18,10 +18,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ui/context_menu/context_menu.h"
-#include "ayu/utils/qt_key_modifiers_extended.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/ui/context_menu/context_menu.h"
+#include "exteraless/utils/qt_key_modifiers_extended.h"
 
 #include <QtGui/QKeyEvent>
 #include <QtGui/QPainter>
@@ -208,8 +208,8 @@ AttachSelectorResult AttachSelectorToMenu(
 		Fn<void(ChosenReaction)> chosen,
 		TextWithEntities about,
 		std::optional<int> *collapsedTop) {
-	const auto &settings = AyuSettings::getInstance();
-	if (!AyuUi::needToShowItem(settings.showReactionsPanelInContextMenu())) {
+	const auto &settings = ExteralessSettings::getInstance();
+	if (!ExteralessUi::needToShowItem(settings.showReactionsPanelInContextMenu())) {
 		return AttachSelectorResult::Skipped;
 	}
 

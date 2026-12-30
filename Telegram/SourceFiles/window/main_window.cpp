@@ -63,8 +63,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <kurlmimedata.h>
 
-// AyuGram includes
-#include "ayu/ui/ayu_logo.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_logo.h"
 
 
 namespace Window {
@@ -134,11 +134,11 @@ base::options::toggle OptionNewWindowsSizeAsFirst({
 const char kOptionNewWindowsSizeAsFirst[] = "new-windows-size-as-first";
 
 QImage Logo() {
-	return AyuAssets::currentAppLogo();
+	return ExteralessAssets::currentAppLogo();
 }
 
 QImage LogoNoMargin() {
-	return AyuAssets::currentAppLogo();
+	return ExteralessAssets::currentAppLogo();
 }
 
 const QImage &LogoTelegramDefault() {

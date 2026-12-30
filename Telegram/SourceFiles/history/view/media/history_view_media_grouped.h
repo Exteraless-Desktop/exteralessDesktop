@@ -13,7 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 class QPainter;
 
-// AyuGram includes
+// Exteraless includes
 #include "ui/effects/animations.h"
 
 

@@ -38,9 +38,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace HistoryView {
@@ -213,7 +213,7 @@ bool BottomControls::isButtonActive() const {
 bool BottomControls::isMuteUnmuteHidden() const {
 	return !isButtonActive()
 		&& isMuteUnmutePeer()
-		&& (AyuSettings::getInstance().channelBottomButton()
+		&& (ExteralessSettings::getInstance().channelBottomButton()
 			== ChannelBottomButton::Hidden);
 }
 
@@ -269,7 +269,7 @@ void BottomControls::setupButtons() {
 			st::historyComposeButton);
 		_discuss = std::make_unique<Ui::FlatButton>(
 			this,
-			tr::ayu_ChannelBottomButtonDiscuss(tr::now, tr::upper),
+			tr::exteraless_ChannelBottomButtonDiscuss(tr::now, tr::upper),
 			st::historyComposeButton);
 		_reportMessages = std::make_unique<Ui::FlatButton>(
 			this,
@@ -502,7 +502,7 @@ void BottomControls::setupPeerUpdates() {
 			updateControlsVisibility();
 		}, lifetime());
 	}
-	AyuSettings::getInstance().channelBottomButtonChanges(
+	ExteralessSettings::getInstance().channelBottomButtonChanges(
 	) | rpl::on_next([=] {
 		refreshMuteUnmuteText();
 		updateControlsVisibility();
@@ -654,7 +654,7 @@ bool BottomControls::isJoinGroup() const {
 
 bool BottomControls::isMuteUnmute() const {
 	return isMuteUnmutePeer()
-		&& (AyuSettings::getInstance().channelBottomButton()
+		&& (ExteralessSettings::getInstance().channelBottomButton()
 			!= ChannelBottomButton::Hidden);
 }
 
@@ -669,7 +669,7 @@ bool BottomControls::isMuteUnmutePeer() const {
 }
 
 bool BottomControls::hasDiscussionGroup() const {
-	if (AyuSettings::getInstance().channelBottomButton()
+	if (ExteralessSettings::getInstance().channelBottomButton()
 			!= ChannelBottomButton::DiscussWithFallback) {
 		return false;
 	}

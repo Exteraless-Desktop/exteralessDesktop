@@ -81,11 +81,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtWidgets/QApplication>
 #include <QtSvg/QSvgRenderer>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "data/data_user.h"
-#include "styles/style_ayu_styles.h"
+#include "styles/style_exteraless_styles.h"
 
 
 namespace {
@@ -1011,7 +1011,7 @@ void StickerSetBox::updateButtons() {
 			const auto setId = _inner->setId();
 			const auto ownerId = setId >> 32;
 
-			menu->addAction(tr::ayu_MessageDetailsPackOwnerPC(tr::now), [=] {
+			menu->addAction(tr::exteraless_MessageDetailsPackOwnerPC(tr::now), [=] {
 				if (!weak) {
 					return;
 				}
@@ -1024,7 +1024,7 @@ void StickerSetBox::updateButtons() {
 					} else if (!user) {
 						QGuiApplication::clipboard()->setText(
 							QString::number(ownerId));
-						strong->showToast(tr::ayu_IDCopiedToast(tr::now));
+						strong->showToast(tr::exteraless_IDCopiedToast(tr::now));
 						return;
 					}
 					if (const auto window = session->tryResolveWindow()) {
@@ -1036,13 +1036,13 @@ void StickerSetBox::updateButtons() {
 				});
 			}, &st::menuIconProfile);
 
-			const auto &settings = AyuSettings::getInstance();
+			const auto &settings = ExteralessSettings::getInstance();
 			if (settings.showPeerId() != PeerIdDisplay::Hidden) {
-				menu->addAction(tr::ayu_ContextCopyID(tr::now), [=] {
+				menu->addAction(tr::exteraless_ContextCopyID(tr::now), [=] {
 					if (const auto strong = weak.get()) {
 						QGuiApplication::clipboard()->setText(
 							QString::number(setId));
-						strong->showToast(tr::ayu_IDCopiedToast(tr::now));
+						strong->showToast(tr::exteraless_IDCopiedToast(tr::now));
 					}
 				}, &st::menuIconCopy);
 			}
@@ -1853,10 +1853,10 @@ void StickerSetBox::Inner::contextMenuEvent(QContextMenuEvent *e) {
 				TextUtilities::SetClipboardText(text);
 			}, &st::menuIconCopy);
 
-			const auto &settings = AyuSettings::getInstance();
+			const auto &settings = ExteralessSettings::getInstance();
 			if (settings.showPeerId() != PeerIdDisplay::Hidden) {
 				const auto id = chosenDocument->id;
-				_menu->addAction(tr::ayu_ContextCopyID(tr::now), [=] {
+				_menu->addAction(tr::exteraless_ContextCopyID(tr::now), [=] {
 					QGuiApplication::clipboard()->setText(QString::number(id));
 				}, &st::menuIconCopy);
 			}

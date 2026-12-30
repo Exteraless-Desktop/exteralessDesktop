@@ -2176,11 +2176,11 @@ void RegisterSettingsHandlers(Router &router) {
 QString SettingsDeepLink(
 		::Settings::Type section,
 		const QString &controlId) {
-	const auto ayuPrefix = u"ayu/"_q;
-	if (controlId.size() > ayuPrefix.size()
-		&& controlId.startsWith(ayuPrefix)) {
-		return u"https://t.me/ayuSettings?s="_q
-			+ controlId.mid(ayuPrefix.size());
+	const auto exteralessPrefix = u"exteraless/"_q;
+	if (controlId.size() > exteralessPrefix.size()
+		&& controlId.startsWith(exteralessPrefix)) {
+		return u"https://t.me/exteralessSettings?s="_q
+			+ controlId.mid(exteralessPrefix.size());
 	}
 	const auto &router = Router::Instance();
 	const auto sectionPath = [&] {

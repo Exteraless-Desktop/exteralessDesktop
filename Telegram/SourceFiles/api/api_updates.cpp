@@ -83,9 +83,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_controller.h"
 #include "window/window_session_controller.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ayu_worker.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/exteraless_worker.h"
 
 
 namespace Api {
@@ -1137,8 +1137,8 @@ void Updates::updateOnline(crl::time lastNonIdleTime, bool gotOtherOffline) {
 		Core::App().checkAutoLock(lastNonIdleTime);
 	});
 
-	// AyuGram sendOnlinePackets
-	const auto &ghost = AyuSettings::ghost(_session);
+	// Exteraless sendOnlinePackets
+	const auto &ghost = ExteralessSettings::ghost(_session);
 	const auto &config = _session->serverConfig();
 	const auto isOnlineOrig = Core::App().hasActiveWindow(&session());
 	auto isOnline = ghost.sendOnlinePackets() && isOnlineOrig;
@@ -2301,7 +2301,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
 			} else if (d.vstatus().type() == mtpc_userStatusOnline) {
 				cSetOtherOnline(
 					d.vstatus().c_userStatusOnline().vexpires().v);
-				AyuWorker::markAsOnline(_session);
+				ExteralessWorker::markAsOnline(_session);
 			}
 		}
 	} break;

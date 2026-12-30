@@ -38,10 +38,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "styles/style_dialogs.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/filters/filters_controller.h"
-#include "ayu/ui/ayu_userpic.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/filters/filters_controller.h"
+#include "exteraless/ui/exteraless_userpic.h"
 
 
 namespace Dialogs {
@@ -268,7 +268,7 @@ constexpr auto kBlurRadius = 24;
 } // namespace
 
 QRect CornerBadgeTTLRect(int photoSize) {
-	return AyuUserpic::OnlineBadgeRect(photoSize, st::dialogsTTLBadgeSize);
+	return ExteralessUserpic::OnlineBadgeRect(photoSize, st::dialogsTTLBadgeSize);
 }
 
 QImage BlurredDarkenedPart(QImage image, QRect part) {
@@ -585,10 +585,10 @@ void Row::PaintCornerBadgeFrame(
 			}
 		}
 		if (peer && (peer->forum() || peer->monoforum())) {
-			const auto &settings = AyuSettings::getInstance();
+			const auto &settings = ExteralessSettings::getInstance();
 			const auto singleRadius = settings.singleCornerRadius();
 			const auto radius = singleRadius
-				? AyuUserpic::ComputeRadiusF(context.st->photoSize)
+				? ExteralessUserpic::ComputeRadiusF(context.st->photoSize)
 				: (context.st->photoSize * Ui::ForumUserpicRadiusMultiplier());
 			Ui::PaintOutlineSegments(q, outline, radius, segments);
 		} else {
@@ -707,7 +707,7 @@ void Row::PaintCornerBadgeFrame(
 	q.setBrush(data->active
 		? st::dialogsOnlineBadgeFgActive
 		: st::dialogsOnlineBadgeFg);
-	const auto badge = AyuUserpic::OnlineBadgeRect(photoSize, size, stroke);
+	const auto badge = ExteralessUserpic::OnlineBadgeRect(photoSize, size, stroke);
 	q.drawEllipse(QRectF(badge).marginsRemoved({
 		shrink,
 		shrink,
@@ -752,7 +752,7 @@ void Row::paintUserpic(
 			hidden);
 	}
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	const auto cornerBadgeShown = !_cornerBadgeUserpic
 		? _cornerBadgeShown
@@ -886,7 +886,7 @@ void Row::paintUserpic(
 		: st::dialogsBg;
 	const auto size = st::dialogsCallBadgeSize;
 	const auto stroke = st::dialogsOnlineBadgeStroke;
-	const auto badge = AyuUserpic::OnlineBadgeRect(
+	const auto badge = ExteralessUserpic::OnlineBadgeRect(
 		context.st->photoSize,
 		size,
 		stroke);

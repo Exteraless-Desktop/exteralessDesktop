@@ -34,7 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "styles/style_intro.h"
 
-// AyuGram includes
+// Exteraless includes
 #include "main/main_domain.h"
 
 

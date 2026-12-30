@@ -146,12 +146,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtWidgets/QApplication>
 
-// AyuGram includes
-#include "ayu/features/forward/ayu_forward.h"
-#include "ayu/ui/context_menu/context_menu.h"
-#include "ayu/utils/qt_key_modifiers_extended.h"
-#include "ayu/utils/telegram_helpers.h"
-#include "styles/style_ayu_icons.h"
+// Exteraless includes
+#include "exteraless/features/forward/exteraless_forward.h"
+#include "exteraless/ui/context_menu/context_menu.h"
+#include "exteraless/utils/qt_key_modifiers_extended.h"
+#include "exteraless/utils/telegram_helpers.h"
+#include "styles/style_exteraless_icons.h"
 
 
 namespace Window {
@@ -1647,7 +1647,7 @@ void Filler::addToggleNoForwards() {
 			}
 		}).send();
 	};
-	const auto disabledNow = user->isAyuNoForwards();
+	const auto disabledNow = user->isExteralessNoForwards();
 	_addAction(disabledNow
 		? tr::lng_enable_sharing(tr::now)
 		: tr::lng_disable_sharing(tr::now), [=] {
@@ -1976,7 +1976,7 @@ void Filler::fillContextMenuActions(Fn<void()> selectChat) {
 	}
 	addBanFromChannel();
 	addClearHistory();
-	AyuUi::AddDeleteOwnMessagesAction(_peer, _topic, _controller, _addAction);
+	ExteralessUi::AddDeleteOwnMessagesAction(_peer, _topic, _controller, _addAction);
 	if (selectChat) {
 		_addAction(
 			tr::lng_dialogs_select(tr::now),
@@ -2005,11 +2005,11 @@ void Filler::fillSearchResultMenuActions() {
 
 void Filler::fillHistoryActions() {
 	addToggleMuteSubmenu(true);
-	AyuUi::AddAyuGramActions(_peer, _thread, _controller, _addAction);
+	ExteralessUi::AddExteralessActions(_peer, _thread, _controller, _addAction);
 	addCreateTopic();
 	addInfo();
-	AyuUi::AddJumpToBeginningAction(_peer, _thread, _controller, _addAction);
-	AyuUi::AddOpenChannelAction(_peer, _controller, _addAction);
+	ExteralessUi::AddJumpToBeginningAction(_peer, _thread, _controller, _addAction);
+	ExteralessUi::AddOpenChannelAction(_peer, _controller, _addAction);
 	addViewAsTopics();
 	addManageChat();
 	addPostStory();
@@ -2027,7 +2027,7 @@ void Filler::fillHistoryActions() {
 	addTranslate();
 	addReport();
 	addClearHistory();
-	AyuUi::AddDeleteOwnMessagesAction(_peer, _topic, _controller, _addAction);
+	ExteralessUi::AddDeleteOwnMessagesAction(_peer, _topic, _controller, _addAction);
 	addDeleteChat();
 	addLeaveChat();
 }
@@ -2051,8 +2051,8 @@ void Filler::fillProfileActions() {
 	addTopicLink();
 	addManageTopic();
 	addToggleTopicClosed();
-	AyuUi::AddOpenChannelAction(_peer, _controller, _addAction);
-	AyuUi::AddShadowBanAction(_peer, _addAction);
+	ExteralessUi::AddOpenChannelAction(_peer, _controller, _addAction);
+	ExteralessUi::AddShadowBanAction(_peer, _addAction);
 	addViewDiscussion();
 	addDirectMessages();
 	addExportChat();
@@ -2067,10 +2067,10 @@ void Filler::fillProfileActions() {
 }
 
 void Filler::fillRepliesActions() {
-	AyuUi::AddAyuGramActions(_peer, _thread, _controller, _addAction);
+	ExteralessUi::AddExteralessActions(_peer, _thread, _controller, _addAction);
 	if (_topic) {
 		addInfo();
-		AyuUi::AddJumpToBeginningAction(
+		ExteralessUi::AddJumpToBeginningAction(
 			_peer,
 			_thread,
 			_controller,
@@ -3685,14 +3685,14 @@ base::weak_qptr<Ui::BoxContent> ShowForwardMessagesBox(
 			options,
 			forwardOptions);
 		const auto items = history->owner().idsToItems(msgIds);
-		const auto ayuForwarding = !items.empty()
-			&& (AyuForward::isAyuForwardNeeded(items)
-				|| AyuForward::isFullAyuForwardNeeded(items.front()));
+		const auto exteralessForwarding = !items.empty()
+			&& (ExteralessForward::isExteralessForwardNeeded(items)
+				|| ExteralessForward::isFullExteralessForwardNeeded(items.front()));
 
-		if ((!state->submit || ayuForwarding) && successCallback) {
+		if ((!state->submit || exteralessForwarding) && successCallback) {
 			successCallback();
 		}
-		// AyuGram-changed
+		// Exteraless-changed
 	};
 
 	const auto sendMenuType = [=] {

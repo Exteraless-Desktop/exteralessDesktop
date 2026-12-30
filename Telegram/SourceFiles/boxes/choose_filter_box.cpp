@@ -281,7 +281,7 @@ void AddCreateFilterAction(
 		Fn<void()> done) {
 	const auto session = &controller->session();
 	const auto limitReached = [=] {
-		// AyuGram can omit the default folder from this list.
+		// Exteraless can omit the default folder from this list.
 		const auto &list = session->data().chatsFilters().list();
 		return ranges::count_if(list, &Data::ChatFilter::id)
 			>= Data::PremiumLimits(session).dialogFiltersCurrent();

@@ -10,7 +10,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SOURCES = (".cpp", ".h", ".mm", ".cxx")
-LICENSES = ("This file is part of ", "This is the source code of AyuGram ")
+LICENSES = ("This file is part of ", "This is the source code of Exteraless ")
 HARNESS = "/SourceFiles/test/"
 LAW_FIXTURES = "tools/rules/laws/fixtures/"
 URL = re.compile(r"https?://")
