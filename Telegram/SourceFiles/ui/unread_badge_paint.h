@@ -15,7 +15,6 @@ enum class UnreadBadgeSize {
 	HistoryToDown,
 	StickersPanel,
 	StickersBox,
-	TouchBar,
 	ReactionInDialogs,
 	PollInDialogs,
 

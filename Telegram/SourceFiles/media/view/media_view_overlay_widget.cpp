@@ -128,10 +128,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QGraphicsOpacityEffect>
 
-#ifdef Q_OS_MACOS
-#include "platform/mac/touchbar/mac_touchbar_media_view.h"
-#endif // Q_OS_MACOS
-
 #include <QtWidgets/QApplication>
 #include <QtCore/QBuffer>
 #include <QtGui/QGuiApplication>
@@ -978,16 +974,6 @@ OverlayWidget::OverlayWidget()
 	subscribeToScreenGeometry();
 	updateGeometry();
 	updateControlsGeometry();
-
-#ifdef Q_OS_MACOS
-	TouchBar::SetupMediaViewTouchBar(
-		_window->winIdValue(),
-		lifetime(),
-		static_cast<PlaybackControls::Delegate*>(this),
-		_touchbarTrackState.events(),
-		_touchbarDisplay.events(),
-		_touchbarFullscreenToggled.events());
-#endif // Q_OS_MACOS
 
 	using namespace rpl::mappers;
 	rpl::combine(
@@ -4991,7 +4977,6 @@ void OverlayWidget::displayPhoto(
 		displayDocument(nullptr, activation, screenshotProtected);
 		return;
 	}
-	_touchbarDisplay.fire(TouchBarItemType::Photo);
 
 	clearStreaming();
 	refreshScreenshotProtection(screenshotProtected);
@@ -5118,8 +5103,6 @@ void OverlayWidget::displayDocument(
 		clearRecognitionSelection();
 	}
 
-	_touchbarDisplay.fire(TouchBarItemType::None);
-
 	refreshMediaViewer();
 	if (_document) {
 		if (_document->sticker()) {
@@ -5151,16 +5134,10 @@ void OverlayWidget::displayDocument(
 					setStaticContent(PrepareStaticImage({
 						.path = location.name(),
 					}));
-					if (!_staticContent.isNull()) {
-						_touchbarDisplay.fire(TouchBarItemType::Photo);
-					}
 				} else {
 					setStaticContent(PrepareStaticImage({
 						.content = _documentMedia->bytes(),
 					}));
-					if (!_staticContent.isNull()) {
-						_touchbarDisplay.fire(TouchBarItemType::Photo);
-					}
 				}
 				location.accessDisable();
 			}
@@ -5255,8 +5232,6 @@ void OverlayWidget::displayVideoStream(
 
 	_rotation = 0;
 	_radial.stop();
-
-	_touchbarDisplay.fire(TouchBarItemType::None);
 
 	contentSizeChanged();
 	_blurred = false;
@@ -5460,8 +5435,6 @@ void OverlayWidget::markStreamedReady() {
 
 void OverlayWidget::initStreamingThumbnail() {
 	Expects(_photo || _document);
-
-	_touchbarDisplay.fire(TouchBarItemType::Video);
 
 	auto userpicImage = std::optional<Image>();
 	const auto computePhotoThumbnail = [&] {
@@ -6478,7 +6451,6 @@ void OverlayWidget::playbackToggleFullScreen() {
 		}
 		_streamed->controls->setInFullScreen(_fullScreenVideo);
 	}
-	_touchbarFullscreenToggled.fire_copy(_fullScreenVideo);
 	updateControls();
 	update();
 }
@@ -6529,7 +6501,6 @@ void OverlayWidget::updatePlaybackState() {
 		if (_streamed->controls) {
 			_streamed->controls->updatePlayback(state);
 			_streamed->controls->updateSpeedToggleQuality();
-			_touchbarTrackState.fire_copy(state);
 			updatePowerSaveBlocker(state);
 		}
 		if (_stories) {

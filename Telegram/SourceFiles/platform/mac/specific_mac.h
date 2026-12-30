@@ -27,8 +27,6 @@ inline bool SkipTaskbarSupported() {
 	return false;
 }
 
-[[nodiscard]] bool HasTouchBar();
-
 void ActivateThisProcess();
 
 void FlushWindowScreenshotProtection();

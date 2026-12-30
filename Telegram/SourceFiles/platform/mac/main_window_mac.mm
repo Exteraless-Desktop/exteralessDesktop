@@ -9,7 +9,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "base/platform/mac/base_utilities_mac.h"
 #include "base/platform/base_platform_info.h"
-#include "base/options.h"
 #include "boxes/about_box.h"
 #include "boxes/peer_list_controllers.h"
 #include "core/application.h"
@@ -28,9 +27,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_account.h"
 #include "main/main_domain.h" // Domain::activeSessionValue
 #include "main/main_session.h"
-#include "media/audio/media_audio.h"
-#include "media/player/media_player_instance.h"
-#include "platform/mac/touchbar/mac_touchbar_manager.h"
 #include "platform/mac/global_menu_mac.h"
 #include "platform/mac/native_event_mac.h"
 #include "platform/mac/window_title_settings_mac.h"
@@ -237,14 +233,7 @@ public:
 	explicit Private(not_null<MainWindow*> window);
 
 	void setNativeWindow(NSWindow *window, NSView *view);
-	void initTouchBar(
-		NSWindow *window,
-		not_null<Window::Controller*> controller);
 	void setWindowBadge(const QString &str);
-
-	void updateMarkdownState(Ui::MarkdownEnabledState state) {
-		_markdownState = state;
-	}
 
 	~Private();
 
@@ -252,13 +241,10 @@ private:
 	not_null<MainWindow*> _public;
 	friend class MainWindow;
 
-	rpl::variable<Ui::MarkdownEnabledState> _markdownState;
-
 	NSWindow * __weak _nativeWindow = nil;
 	NSView * __weak _nativeView = nil;
 
 	MainWindowObserver *_observer = nullptr;
-	RootTouchBar *_touchBar = nil;
 	QPointer<DialogTitle> _dialogTitle;
 	QPointer<Ui::PopupMenu> _titleMenu;
 
@@ -371,32 +357,7 @@ void MainWindow::Private::setNativeWindow(NSWindow *window, NSView *view) {
 		0);
 }
 
-void MainWindow::Private::initTouchBar(
-		NSWindow *window,
-		not_null<Window::Controller*> controller) {
-	if (!IsMac10_13OrGreater()) {
-		return;
-	}
-	[NSApplication sharedApplication]
-		.automaticCustomizeTouchBarMenuItemEnabled = true;
-
-	_touchBar = [[RootTouchBar alloc]
-		init:_markdownState.value()
-		controller:controller
-		domain:(&Core::App().domain())];
-	[window
-		performSelectorOnMainThread:@selector(setTouchBar:)
-		withObject:_touchBar
-		waitUntilDone:true];
-}
-
 MainWindow::Private::~Private() {
-	[_touchBar invalidate];
-	[_touchBar release];
-	_touchBar = nil;
-	if (_nativeWindow) {
-		[_nativeWindow setTouchBar:nil];
-	}
 	@autoreleasepool {
 		[[[NSWorkspace sharedWorkspace] notificationCenter]
 			removeObserver:_observer];
@@ -435,12 +396,6 @@ void MainWindow::initHook() {
 	if (auto view = reinterpret_cast<NSView*>(winId())) {
 		if (auto window = [view window]) {
 			_private->setNativeWindow(window, view);
-			if (!base::options::lookup<bool>(
-					Window::kOptionDisableTouchbar).value()) {
-				_private->initTouchBar(window, &controller());
-			} else {
-				LOG(("Touch Bar was disabled from Experimental Settings."));
-			}
 		}
 	}
 
@@ -470,11 +425,6 @@ void MainWindow::initHook() {
 		if (locked && _private->_titleMenu) {
 			_private->_titleMenu->hideMenu(true);
 		}
-	}, lifetime());
-
-	Platform::GlobalMenuMarkdownState(
-	) | rpl::on_next([this](Ui::MarkdownEnabledState state) {
-		_private->updateMarkdownState(state);
 	}, lifetime());
 }
 
