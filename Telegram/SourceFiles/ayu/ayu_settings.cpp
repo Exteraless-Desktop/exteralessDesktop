@@ -1028,6 +1028,12 @@ void AyuSettings::setQuickAdminShortcuts(bool val) {
 	save();
 }
 
+void AyuSettings::setVimNavigation(bool val) {
+	if (_vimNavigation.current() == val) return;
+	_vimNavigation = val;
+	save();
+}
+
 void AyuSettings::setDisableGreetingSticker(bool val) {
 	if (_disableGreetingSticker.current() == val) return;
 	_disableGreetingSticker = val;
@@ -1229,6 +1235,7 @@ void to_json(nlohmann::json &j, const AyuSettings &s) {
 		{"hideAllChatsFolder", s._hideAllChatsFolder.current()},
 		{"channelBottomButton", s._channelBottomButton.current()},
 		{"quickAdminShortcuts", s._quickAdminShortcuts.current()},
+		{"vimNavigation", s._vimNavigation.current()},
 		{"disableGreetingSticker", s._disableGreetingSticker.current()},
 		{"autoRunWidgets", s._autoRunWidgets.current()},
 		{"showPeerId", s._showPeerId.current()},
@@ -1345,6 +1352,7 @@ void from_json(const nlohmann::json &j, AyuSettings &s) {
 	s._hideAllChatsFolder = ValueOr(j, "hideAllChatsFolder", defaults._hideAllChatsFolder.current());
 	s._channelBottomButton = ValueOr(j, "channelBottomButton", defaults._channelBottomButton.current());
 	s._quickAdminShortcuts = ValueOr(j, "quickAdminShortcuts", defaults._quickAdminShortcuts.current());
+	s._vimNavigation = ValueOr(j, "vimNavigation", defaults._vimNavigation.current());
 	s._disableGreetingSticker = ValueOr(j, "disableGreetingSticker", defaults._disableGreetingSticker.current());
 	s._autoRunWidgets = ValueOr(j, "autoRunWidgets", defaults._autoRunWidgets.current());
 	s._showPeerId = ValueOr(j, "showPeerId", defaults._showPeerId.current());

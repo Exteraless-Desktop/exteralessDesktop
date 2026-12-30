@@ -211,6 +211,14 @@ void BuildQoLToggles(SectionBuilder &builder, AyuSectionBuilder &ayu) {
 		.setter = &AyuSettings::setDisableNotificationsDelay,
 	});
 
+	ayu.addSettingToggle({
+		.id = u"ayu/vimNavigation"_q,
+		.title = tr::ayu_VimNavigation(),
+		.getter = &AyuSettings::vimNavigation,
+		.setter = &AyuSettings::setVimNavigation,
+		.keywords = { u"vim"_q, u"keyboard"_q, u"navigation"_q, u"hjkl"_q },
+	});
+
 	ayu.addSectionDivider();
 
 	const auto zalgoButton = builder.addButton({
