@@ -2365,6 +2365,8 @@ PRIVATE
     settings/sections/settings_business.h
     settings/sections/settings_calls.cpp
     settings/sections/settings_calls.h
+    settings/config_backup.cpp
+    settings/config_backup.h
     settings/settings_codes.cpp
     settings/settings_codes.h
     settings/settings_common_session.h

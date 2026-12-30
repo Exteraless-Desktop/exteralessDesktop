@@ -9826,6 +9826,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_HideReactionsInPrivateChats" = "Private Chats";
 "ayu_QuickAdminShortcuts" = "Quick Admin Shortcuts";
 "ayu_VimNavigation" = "Vim Navigation";
+"ayu_ConfigSection" = "Configuration";
+"ayu_ExportConfig" = "Export Config";
+"ayu_ImportConfig" = "Import Config";
+"ayu_ConfigExported" = "Config exported.";
+"ayu_ConfigExportFailed" = "Failed to export config.";
+"ayu_ConfigImportConfirm" = "Import config from this file? All current settings and theme will be replaced. Account sessions will not be affected.";
+"ayu_ConfigImportFailed" = "Failed to import config.";
 "ayu_DisableGreetingSticker" = "Disable Greeting Sticker";
 "ayu_AutoRunWidgets" = "Run Widgets Automatically";
 "ayu_RunWidget" = "Run Widget";

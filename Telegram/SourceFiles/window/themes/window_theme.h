@@ -207,6 +207,9 @@ public:
 	[[nodiscard]] const QImage &preparedForTiled() const {
 		return _preparedForTiled;
 	}
+	[[nodiscard]] const QImage &originalImage() const {
+		return _original;
+	}
 	[[nodiscard]] std::optional<QColor> colorForFill() const;
 	[[nodiscard]] QImage gradientForFill() const;
 	[[nodiscard]] QImage createCurrentImage() const;

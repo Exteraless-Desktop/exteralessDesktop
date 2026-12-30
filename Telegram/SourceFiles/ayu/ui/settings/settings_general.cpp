@@ -12,17 +12,23 @@
 #include "ayu/ui/settings/settings_main.h"
 #include "ayu/ayu_settings.h"
 #include "base/platform/base_platform_info.h"
+#include "base/weak_ptr.h"
 #include "core/application.h"
+#include "core/file_utilities.h"
 #include "lang/lang_text_entity.h"
 #include "platform/platform_translate_provider.h"
+#include "settings/config_backup.h"
 #include "settings/settings_builder.h"
 #include "settings/settings_common.h"
+#include "ui/boxes/confirm_box.h"
 #include "ui/boxes/single_choice_box.h"
 #include "ui/toast/toast.h"
 #include "ui/widgets/buttons.h"
 #include "ui/wrap/vertical_layout.h"
 #include "window/window_controller.h"
 #include "window/window_session_controller.h"
+
+#include <QtCore/QStandardPaths>
 
 #include "styles/style_menu_icons.h"
 #include "styles/style_settings.h"
@@ -35,6 +41,65 @@ using namespace AyuBuilder;
 namespace {
 
 constexpr auto kNativeTranslateAboutDuration = 6 * crl::time(1000);
+
+void ExportConfig(not_null<Window::SessionController*> controller) {
+	const auto initial = QStandardPaths::writableLocation(
+		QStandardPaths::DocumentsLocation) + u"/exteraless-config.json"_q;
+	const auto weak = base::make_weak(controller);
+	FileDialog::GetWritePath(
+		Core::App().getFileDialogParent(),
+		tr::ayu_ExportConfig(tr::now),
+		u"Exteraless config (*.json)"_q,
+		initial,
+		[weak](QString &&path) {
+			auto error = QString();
+			const auto ok = ConfigBackup::SaveToFile(path, &error);
+			if (!ok) {
+				LOG(("Config export error: %1").arg(error));
+			}
+			if (const auto strong = weak.get()) {
+				strong->showToast(ok
+					? tr::ayu_ConfigExported(tr::now)
+					: tr::ayu_ConfigExportFailed(tr::now));
+			}
+		});
+}
+
+void ImportConfig(not_null<Window::SessionController*> controller) {
+	const auto weak = base::make_weak(controller);
+	FileDialog::GetOpenPath(
+		Core::App().getFileDialogParent(),
+		tr::ayu_ImportConfig(tr::now),
+		u"Exteraless config (*.json)"_q,
+		[weak](FileDialog::OpenResult &&result) {
+			if (result.paths.isEmpty()) {
+				return;
+			}
+			const auto path = result.paths.front();
+			const auto strong = weak.get();
+			if (!strong) {
+				return;
+			}
+			strong->show(Ui::MakeConfirmBox({
+				.text = tr::ayu_ConfigImportConfirm(),
+				.confirmed = [weak, path] {
+					auto error = QString();
+					const auto ok = ConfigBackup::LoadFromFile(path, &error);
+					if (!ok) {
+						LOG(("Config import error: %1").arg(error));
+						if (const auto current = weak.get()) {
+							current->showToast(
+								tr::ayu_ConfigImportFailed(tr::now));
+						}
+						return;
+					}
+					Core::Restart();
+				},
+				.confirmText = tr::ayu_ImportConfig(),
+				.cancelText = tr::lng_cancel(),
+			}));
+		});
+}
 
 void BuildTranslator(SectionBuilder &builder, AyuSectionBuilder &ayu) {
 	builder.addSubsectionTitle(tr::lng_context_translate());
@@ -308,6 +373,20 @@ void BuildQoLToggles(SectionBuilder &builder, AyuSectionBuilder &ayu) {
 			}
 		},
 		.toggledWhenAll = false,
+	});
+
+	builder.addSubsectionTitle(tr::ayu_ConfigSection());
+	builder.addButton({
+		.id = u"ayu/exportConfig"_q,
+		.title = tr::ayu_ExportConfig(),
+		.st = &st::settingsButtonNoIcon,
+		.onClick = [=] { ExportConfig(controller); },
+	});
+	builder.addButton({
+		.id = u"ayu/importConfig"_q,
+		.title = tr::ayu_ImportConfig(),
+		.st = &st::settingsButtonNoIcon,
+		.onClick = [=] { ImportConfig(controller); },
 	});
 }
 
