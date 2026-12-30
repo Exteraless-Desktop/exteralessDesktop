@@ -196,6 +196,12 @@ public:
 	void vimCursorPage(int direction);
 	void vimCursorEdge(bool bottom);
 	void vimOpenMessageMenu();
+	void vimReply();
+	void vimForward();
+	void vimCopy();
+	void vimEdit();
+	void vimDelete();
+	void vimPin();
 	void vimToggleReaction();
 	void vimToggleSelect();
 
@@ -342,6 +348,7 @@ private:
 	[[nodiscard]] const std::vector<Element*> &accessibleElements() const;
 	void invalidateAccessibleElements();
 	[[nodiscard]] HistoryItem *vimFocusedItem() const;
+	[[nodiscard]] Element *vimFocusedView() const;
 	[[nodiscard]] int vimFocusedIndex() const;
 	[[nodiscard]] int vimDefaultIndex(int direction) const;
 	void vimSetFocusedIndex(int index);

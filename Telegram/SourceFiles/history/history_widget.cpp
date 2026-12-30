@@ -3020,6 +3020,42 @@ void HistoryWidget::vimOpenMessageMenu() {
 	}
 }
 
+void HistoryWidget::vimReply() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimReply();
+	}
+}
+
+void HistoryWidget::vimForward() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimForward();
+	}
+}
+
+void HistoryWidget::vimCopy() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimCopy();
+	}
+}
+
+void HistoryWidget::vimEdit() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimEdit();
+	}
+}
+
+void HistoryWidget::vimDelete() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimDelete();
+	}
+}
+
+void HistoryWidget::vimPin() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimPin();
+	}
+}
+
 void HistoryWidget::vimToggleReaction() {
 	if (_list && !_scroll->isHidden()) {
 		_list->vimToggleReaction();

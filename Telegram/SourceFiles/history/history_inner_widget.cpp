@@ -6831,6 +6831,15 @@ HistoryItem *HistoryInner::vimFocusedItem() const {
 		: nullptr;
 }
 
+HistoryView::Element *HistoryInner::vimFocusedView() const {
+	const auto item = vimFocusedItem();
+	if (!item) {
+		return nullptr;
+	}
+	const auto view = viewByItem(item);
+	return (view && itemTop(view) >= 0) ? view : nullptr;
+}
+
 int HistoryInner::vimFocusedIndex() const {
 	if (!_vimFocusedId) {
 		return -1;
@@ -6985,18 +6994,11 @@ void HistoryInner::vimCursorEdge(bool bottom) {
 }
 
 void HistoryInner::vimOpenMessageMenu() {
-	const auto item = vimFocusedItem();
-	if (!item) {
-		return;
-	}
-	const auto view = viewByItem(item);
+	const auto view = vimFocusedView();
 	if (!view) {
 		return;
 	}
 	const auto top = itemTop(view);
-	if (top < 0) {
-		return;
-	}
 	const auto local = view->countGeometry().translated(0, top);
 	const auto point = QPoint(rect::center(local).x(), rect::bottom(local));
 	auto event = QContextMenuEvent(
@@ -7007,15 +7009,83 @@ void HistoryInner::vimOpenMessageMenu() {
 	_widgetSelection->watch(_menu.get());
 }
 
-void HistoryInner::vimToggleReaction() {
+void HistoryInner::vimReply() {
 	const auto item = vimFocusedItem();
-	if (!item) {
+	if (!item || !vimFocusedView()) {
 		return;
 	}
-	if (const auto view = viewByItem(item)) {
-		if (itemTop(view) >= 0) {
-			toggleFavoriteReaction(view);
-		}
+	const auto id = item->fullId();
+	_widget->replyToMessage({ .messageId = id });
+	if (CanSendReply(item)) {
+		_widget->vimFocusInput();
+	}
+}
+
+void HistoryInner::vimForward() {
+	const auto item = vimFocusedItem();
+	if (!item
+		|| !vimFocusedView()
+		|| !item->allowsForward()
+		|| IsAnchoredEphemeral(item)) {
+		return;
+	}
+	forwardAsGroup(item->fullId());
+}
+
+void HistoryInner::vimCopy() {
+	const auto item = vimFocusedItem();
+	if (!item || !vimFocusedView()) {
+		return;
+	}
+	copyContextText(item->fullId());
+}
+
+void HistoryInner::vimEdit() {
+	const auto item = vimFocusedItem();
+	if (!item || !vimFocusedView()) {
+		return;
+	}
+	const auto now = base::unixtime::now();
+	if (!item->allowsEdit(now)) {
+		return;
+	}
+	const auto selection = getSelectedTextRange(item);
+	if (!selection.empty()) {
+		clearSelected(true);
+	}
+	const auto editWindow = item->richPage()
+		|| Iv::Editor::HasEditWindowFor(&session(), item->fullId());
+	if (editWindow) {
+		Ui::PreventDelayedActivation();
+	}
+	const auto media = item->media();
+	const auto external = editWindow
+		|| (media && media->todolist());
+	_widget->editMessage(item, selection);
+	if (!external) {
+		_widget->vimFocusInput();
+	}
+}
+
+void HistoryInner::vimDelete() {
+	const auto item = vimFocusedItem();
+	if (!item || !vimFocusedView() || !item->canDelete()) {
+		return;
+	}
+	deleteAsGroup(item->fullId());
+}
+
+void HistoryInner::vimPin() {
+	const auto item = vimFocusedItem();
+	if (!item || !vimFocusedView() || !item->canPin()) {
+		return;
+	}
+	Window::ToggleMessagePinned(_controller, item->fullId(), !item->isPinned());
+}
+
+void HistoryInner::vimToggleReaction() {
+	if (const auto view = vimFocusedView()) {
+		toggleFavoriteReaction(view);
 	}
 }
 

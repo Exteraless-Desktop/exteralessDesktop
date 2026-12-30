@@ -25,6 +25,10 @@ enum class Key : unsigned char {
 	BracketLeft,
 	BracketRight,
 	R,
+	F,
+	Y,
+	E,
+	P,
 };
 
 struct KeyInput {
@@ -59,6 +63,14 @@ struct KeyInput {
 	case U'\u044A': return { Key::BracketRight, upper };
 	case U'r':
 	case U'\u043A': return { Key::R, upper };
+	case U'f':
+	case U'\u0430': return { Key::F, upper };
+	case U'y':
+	case U'\u043D': return { Key::Y, upper };
+	case U'e':
+	case U'\u0443': return { Key::E, upper };
+	case U'p':
+	case U'\u0437': return { Key::P, upper };
 	default: return {};
 	}
 }

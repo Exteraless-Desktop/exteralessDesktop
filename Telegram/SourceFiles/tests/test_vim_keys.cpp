@@ -49,6 +49,15 @@ int main() {
 	Check(Matches(U'[', false, Key::BracketLeft), "bracket left");
 	Check(Matches(U'r', false, Key::R), "latin r");
 	Check(Matches(0x043A, false, Key::R), "cyrillic k maps to r");
+	Check(Matches(0x043A, true, Key::R), "shifted cyrillic k maps to R");
+	Check(Matches(U'f', false, Key::F), "latin f");
+	Check(Matches(0x0430, false, Key::F), "cyrillic a maps to f");
+	Check(Matches(U'y', false, Key::Y), "latin y");
+	Check(Matches(0x043D, false, Key::Y), "cyrillic n maps to y");
+	Check(Matches(U'e', false, Key::E), "latin e");
+	Check(Matches(0x0443, false, Key::E), "cyrillic u maps to e");
+	Check(Matches(U'p', false, Key::P), "latin p");
+	Check(Matches(0x0437, false, Key::P), "cyrillic z maps to p");
 	Check(Matches(0x0451, false, Key::None), "unmapped cyrillic yo");
 	Check(Matches(U'x', false, Key::None), "unmapped latin x");
 	return Failures ? 1 : 0;

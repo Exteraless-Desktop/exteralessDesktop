@@ -314,6 +314,12 @@ public:
 	void vimMoveCursorPage(int direction);
 	void vimMoveCursorEdge(bool bottom);
 	void vimOpenMessageMenu();
+	void vimReply();
+	void vimForward();
+	void vimCopy();
+	void vimEdit();
+	void vimDelete();
+	void vimPin();
 	void vimToggleReaction();
 	void vimToggleSelect();
 	void vimFocusSearch();

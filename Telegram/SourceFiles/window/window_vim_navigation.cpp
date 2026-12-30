@@ -41,6 +41,10 @@ namespace {
 	case 0x1A: return Vim::Key::BracketLeft;
 	case 0x1B: return Vim::Key::BracketRight;
 	case 0x13: return Vim::Key::R;
+	case 0x21: return Vim::Key::F;
+	case 0x15: return Vim::Key::Y;
+	case 0x12: return Vim::Key::E;
+	case 0x19: return Vim::Key::P;
 	default: return Vim::Key::None;
 	}
 #elif defined(Q_OS_MACOS)
@@ -57,6 +61,10 @@ namespace {
 	case 0x21: return Vim::Key::BracketLeft;
 	case 0x1E: return Vim::Key::BracketRight;
 	case 0x0F: return Vim::Key::R;
+	case 0x03: return Vim::Key::F;
+	case 0x10: return Vim::Key::Y;
+	case 0x0E: return Vim::Key::E;
+	case 0x23: return Vim::Key::P;
 	default: return Vim::Key::None;
 	}
 #elif defined(Q_OS_LINUX)
@@ -74,6 +82,10 @@ namespace {
 	case 34: return Vim::Key::BracketLeft;
 	case 35: return Vim::Key::BracketRight;
 	case 27: return Vim::Key::R;
+	case 41: return Vim::Key::F;
+	case 29: return Vim::Key::Y;
+	case 26: return Vim::Key::E;
+	case 33: return Vim::Key::P;
 	default: return Vim::Key::None;
 	}
 #else
@@ -324,6 +336,36 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 	} else if (parsed.key == Vim::Key::R && !parsed.shifted) {
 		if (region == Region::History && !e->isAutoRepeat()) {
 			_history->vimToggleReaction();
+		}
+		return true;
+	} else if (parsed.key == Vim::Key::R && parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			_history->vimReply();
+		}
+		return true;
+	} else if (parsed.key == Vim::Key::F && !parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			_history->vimForward();
+		}
+		return true;
+	} else if (parsed.key == Vim::Key::Y && !parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			_history->vimCopy();
+		}
+		return true;
+	} else if (parsed.key == Vim::Key::E && !parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			_history->vimEdit();
+		}
+		return true;
+	} else if (parsed.key == Vim::Key::D && !parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			_history->vimDelete();
+		}
+		return true;
+	} else if (parsed.key == Vim::Key::P && !parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			_history->vimPin();
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::I && !parsed.shifted) {
