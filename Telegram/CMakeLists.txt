@@ -85,6 +85,7 @@ include(cmake/test_iv_editor_state.cmake)
 include(cmake/test_iv_editor_table_grid.cmake)
 include(cmake/test_mtproto_aes.cmake)
 include(cmake/test_speech_model_rules.cmake)
+include(cmake/test_vim_keys.cmake)
 include(cmake/test_text_contracts.cmake)
 include(cmake/test_wallet_card_tint.cmake)
 include(cmake/test_wallet_phrase_shares.cmake)
@@ -3103,6 +3104,9 @@ PRIVATE
     window/window_text_drop.cpp
     window/window_text_drop.h
     window/window_top_bar_wrap.h
+    window/window_vim_keys.h
+    window/window_vim_navigation.cpp
+    window/window_vim_navigation.h
     window/window_unlock_passcode_box.cpp
     window/window_unlock_passcode_box.h
     window/themes/window_theme.cpp

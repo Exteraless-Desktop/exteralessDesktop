@@ -110,6 +110,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_window.h"
 
 #include <QtCore/QMimeData>
+#include <QtGui/QKeyEvent>
 #include <QtGui/QShortcut>
 #include <QtGui/QTextBlock>
 #include <QtWidgets/QScrollBar>
@@ -2779,6 +2780,62 @@ void Widget::setInnerFocus(bool unfocusSearch) {
 
 bool Widget::searchHasFocus() const {
 	return _searchHasFocus;
+}
+
+void Widget::vimFocusList() {
+	setInnerFocus(true);
+}
+
+void Widget::vimSelect(int direction) {
+	auto event = QKeyEvent(
+		QEvent::KeyPress,
+		(direction > 0) ? Qt::Key_Down : Qt::Key_Up,
+		Qt::NoModifier);
+	keyPressEvent(&event);
+}
+
+void Widget::vimSelectPage(int direction) {
+	if (suggestionsCoverList()) {
+		_suggestions->selectJump(
+			(direction > 0) ? Qt::Key_Down : Qt::Key_Up,
+			_scroll->height() / 2);
+	} else {
+		_inner->selectSkipHalfPage(direction);
+	}
+}
+
+void Widget::vimSelectEdge(bool last) {
+	auto event = QKeyEvent(
+		QEvent::KeyPress,
+		last ? Qt::Key_End : Qt::Key_Home,
+		Qt::NoModifier);
+	keyPressEvent(&event);
+}
+
+bool Widget::vimOpenSelected() {
+	if (suggestionsCoverList()) {
+		_suggestions->chooseRow();
+		return true;
+	} else if (_inner->chooseRow()) {
+		return true;
+	}
+	const auto state = _inner->state();
+	if (state == WidgetState::Default
+		|| (state == WidgetState::Filtered
+			&& _inner->hasFilteredResults())) {
+		_inner->selectSkip(1);
+		return _inner->chooseRow();
+	}
+	search();
+	return false;
+}
+
+void Widget::vimFocusSearch() {
+	_search->setFocusFast();
+}
+
+void Widget::vimEscape() {
+	escape();
 }
 
 Data::Forum *Widget::openedForum() const {

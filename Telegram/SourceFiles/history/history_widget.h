@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_session_controller.h"
 
 class QPainter;
+class QWidget;
 
 enum class SendMediaType;
 class MessageLinksParser;
@@ -306,6 +307,17 @@ public:
 
 	void activate();
 	void setInnerFocus();
+
+	void vimFocusList();
+	void vimFocusInput();
+	void vimScroll(int direction);
+	void vimScrollPage(int direction);
+	void vimScrollEdge(bool bottom);
+	void vimFocusSearch();
+	void vimEscape();
+	[[nodiscard]] bool vimFieldContains(QWidget *focused) const;
+	[[nodiscard]] bool vimAcceptsKey(QWidget *focused) const;
+	bool vimLeaveFieldOnEscape(QWidget *focused);
 	[[nodiscard]] rpl::producer<> cancelRequests() const {
 		return _cancelRequests.events();
 	}
@@ -944,6 +956,7 @@ private:
 
 	crl::time _lastUserScrolled = 0;
 	bool _synteticScrollEvent = false;
+	bool _vimFocusListPending = false;
 	Tgw::ScrollFlight _scrollToFlight;
 	Ui::Animations::Simple _scrollToAnimation;
 

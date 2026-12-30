@@ -6370,6 +6370,11 @@ void InnerWidget::selectSkipPage(int32 pixels, int32 direction) {
 	update();
 }
 
+void InnerWidget::selectSkipHalfPage(int32 direction) {
+	selectSkipPage(std::max((_visibleBottom - _visibleTop) / 2, 1), direction);
+	announceSelectedFocus();
+}
+
 void InnerWidget::scrollToItem(int top, int height) {
 	_mustScrollTo.fire({ top, top + height });
 }

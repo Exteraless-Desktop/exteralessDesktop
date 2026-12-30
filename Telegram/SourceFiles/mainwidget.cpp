@@ -100,6 +100,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_slide_animation.h"
 #include "window/window_text_drop.h"
 #include "window/window_top_bar_wrap.h"
+#include "window/window_vim_navigation.h"
 
 #include "styles/style_chat.h"
 #include "styles/style_dialogs.h"
@@ -520,6 +521,12 @@ MainWidget::MainWidget(
 				.sessionWindow = weak,
 			}));
 	});
+
+	_vimNavigation = std::make_unique<Window::VimNavigation>(
+		this,
+		_controller.get(),
+		_dialogs.get(),
+		_history.get());
 }
 
 MainWidget::~MainWidget() {

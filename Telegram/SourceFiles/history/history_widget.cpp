@@ -233,6 +233,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_layers.h"
 #include "styles/style_window.h"
 
+#include <QtGui/QKeyEvent>
 #include <QtGui/QWindow>
 #include <QtCore/QMimeData>
 
@@ -2965,12 +2966,98 @@ void HistoryWidget::setInnerFocus() {
 			} else {
 				_list->setFocus();
 			}
+		} else if (AyuSettings::getInstance().vimNavigation()
+			&& (_vimFocusListPending
+				|| (_list && Ui::InFocusChain(_list.data())))) {
+			vimFocusList();
 		} else {
 			_field->setFocus();
 		}
 	} else if (_scroll->isHidden()) {
 		setFocus();
 	}
+}
+
+void HistoryWidget::vimFocusList() {
+	_vimFocusListPending = true;
+	if (_list && !_list->isHidden()) {
+		_list->setFocus();
+	} else if (!isHidden()) {
+		setFocus();
+	}
+}
+
+void HistoryWidget::vimFocusInput() {
+	if (_field->isHidden()) {
+		return;
+	}
+	_vimFocusListPending = false;
+	_field->setFocusFast();
+}
+
+void HistoryWidget::vimScroll(int direction) {
+	if (!_history || _scroll->isHidden()) {
+		return;
+	}
+	Tgw::ListScroll::Input(this);
+	auto event = QKeyEvent(
+		QEvent::KeyPress,
+		(direction > 0) ? Qt::Key_Down : Qt::Key_Up,
+		Qt::NoModifier);
+	_scroll->keyPressEvent(&event);
+}
+
+void HistoryWidget::vimScrollPage(int direction) {
+	if (!_history || _scroll->isHidden()) {
+		return;
+	}
+	const auto half = std::max(_scroll->height() / 2, 1);
+	const auto target = std::clamp(
+		_scroll->scrollTop() + ((direction > 0) ? half : -half),
+		0,
+		_scroll->scrollTopMax());
+	Tgw::ListScroll::Input(this);
+	synteticScrollToY(target);
+}
+
+void HistoryWidget::vimScrollEdge(bool bottom) {
+	if (!_history || _scroll->isHidden()) {
+		return;
+	}
+	Tgw::ListScroll::Input(this);
+	synteticScrollToY(bottom ? _scroll->scrollTopMax() : 0);
+}
+
+void HistoryWidget::vimFocusSearch() {
+	if (_history) {
+		controller()->searchInChat(_history);
+	}
+}
+
+void HistoryWidget::vimEscape() {
+	escape();
+}
+
+bool HistoryWidget::vimFieldContains(QWidget *focused) const {
+	if (!focused) {
+		return false;
+	}
+	return focused == _field.get()
+		|| focused == _field->rawTextEdit().get()
+		|| _field->isAncestorOf(focused);
+}
+
+bool HistoryWidget::vimAcceptsKey(QWidget *focused) const {
+	return focused == this
+		|| (_list && focused == _list.data());
+}
+
+bool HistoryWidget::vimLeaveFieldOnEscape(QWidget *focused) {
+	if (_field->isHidden() || !vimFieldContains(focused)) {
+		return false;
+	}
+	vimFocusList();
+	return true;
 }
 
 bool HistoryWidget::notify_switchInlineBotButtonReceived(
@@ -4076,6 +4163,8 @@ void HistoryWidget::setHistory(History *history) {
 	if (_history == history) {
 		return;
 	}
+	_vimFocusListPending = history
+		&& AyuSettings::getInstance().vimNavigation();
 	_aiRewrite->setPeer(nullptr);
 	_pullToNext->setHistory(history);
 
@@ -8489,6 +8578,7 @@ void HistoryWidget::fieldResized() {
 }
 
 void HistoryWidget::fieldFocused() {
+	_vimFocusListPending = false;
 	if (_list) {
 		_list->clearSelected(true);
 		_list->hideElementOverlay();

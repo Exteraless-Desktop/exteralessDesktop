@@ -166,6 +166,7 @@ public:
 	void showSavedSublists();
 	void selectSkip(int32 direction);
 	void selectSkipPage(int32 pixels, int32 direction);
+	void selectSkipHalfPage(int32 direction);
 
 	void dragLeft();
 	void setNarrowRatio(float64 narrowRatio);
