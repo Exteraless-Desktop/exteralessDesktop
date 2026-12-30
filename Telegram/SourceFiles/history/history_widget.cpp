@@ -2982,6 +2982,7 @@ void HistoryWidget::vimFocusList() {
 	_vimFocusListPending = true;
 	if (_list && !_list->isHidden()) {
 		_list->setFocus();
+		_list->vimEnsureFocused();
 	} else if (!isHidden()) {
 		setFocus();
 	}
@@ -2995,37 +2996,40 @@ void HistoryWidget::vimFocusInput() {
 	_field->setFocusFast();
 }
 
-void HistoryWidget::vimScroll(int direction) {
-	if (!_history || _scroll->isHidden()) {
-		return;
+void HistoryWidget::vimMoveCursor(int direction) {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimCursorMove(direction);
 	}
-	Tgw::ListScroll::Input(this);
-	auto event = QKeyEvent(
-		QEvent::KeyPress,
-		(direction > 0) ? Qt::Key_Down : Qt::Key_Up,
-		Qt::NoModifier);
-	_scroll->keyPressEvent(&event);
 }
 
-void HistoryWidget::vimScrollPage(int direction) {
-	if (!_history || _scroll->isHidden()) {
-		return;
+void HistoryWidget::vimMoveCursorPage(int direction) {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimCursorPage(direction);
 	}
-	const auto half = std::max(_scroll->height() / 2, 1);
-	const auto target = std::clamp(
-		_scroll->scrollTop() + ((direction > 0) ? half : -half),
-		0,
-		_scroll->scrollTopMax());
-	Tgw::ListScroll::Input(this);
-	synteticScrollToY(target);
 }
 
-void HistoryWidget::vimScrollEdge(bool bottom) {
-	if (!_history || _scroll->isHidden()) {
-		return;
+void HistoryWidget::vimMoveCursorEdge(bool bottom) {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimCursorEdge(bottom);
 	}
-	Tgw::ListScroll::Input(this);
-	synteticScrollToY(bottom ? _scroll->scrollTopMax() : 0);
+}
+
+void HistoryWidget::vimOpenMessageMenu() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimOpenMessageMenu();
+	}
+}
+
+void HistoryWidget::vimToggleReaction() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimToggleReaction();
+	}
+}
+
+void HistoryWidget::vimToggleSelect() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimToggleSelect();
+	}
 }
 
 void HistoryWidget::vimFocusSearch() {

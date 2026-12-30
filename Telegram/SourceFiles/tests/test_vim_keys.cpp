@@ -47,6 +47,8 @@ int main() {
 	Check(Matches(0x044A, false, Key::BracketRight), "cyrillic hard sign maps to ]");
 	Check(Matches(U'/', false, Key::Slash), "slash");
 	Check(Matches(U'[', false, Key::BracketLeft), "bracket left");
+	Check(Matches(U'r', false, Key::R), "latin r");
+	Check(Matches(0x043A, false, Key::R), "cyrillic k maps to r");
 	Check(Matches(0x0451, false, Key::None), "unmapped cyrillic yo");
 	Check(Matches(U'x', false, Key::None), "unmapped latin x");
 	return Failures ? 1 : 0;

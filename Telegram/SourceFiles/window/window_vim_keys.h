@@ -24,6 +24,7 @@ enum class Key : unsigned char {
 	Slash,
 	BracketLeft,
 	BracketRight,
+	R,
 };
 
 struct KeyInput {
@@ -56,6 +57,8 @@ struct KeyInput {
 	case U'\u0445': return { Key::BracketLeft, upper };
 	case U']':
 	case U'\u044A': return { Key::BracketRight, upper };
+	case U'r':
+	case U'\u043A': return { Key::R, upper };
 	default: return {};
 	}
 }

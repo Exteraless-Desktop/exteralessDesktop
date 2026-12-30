@@ -40,6 +40,7 @@ namespace {
 	case 0x35: return Vim::Key::Slash;
 	case 0x1A: return Vim::Key::BracketLeft;
 	case 0x1B: return Vim::Key::BracketRight;
+	case 0x13: return Vim::Key::R;
 	default: return Vim::Key::None;
 	}
 #elif defined(Q_OS_MACOS)
@@ -55,6 +56,7 @@ namespace {
 	case 0x2C: return Vim::Key::Slash;
 	case 0x21: return Vim::Key::BracketLeft;
 	case 0x1E: return Vim::Key::BracketRight;
+	case 0x0F: return Vim::Key::R;
 	default: return Vim::Key::None;
 	}
 #elif defined(Q_OS_LINUX)
@@ -71,6 +73,7 @@ namespace {
 	case 61: return Vim::Key::Slash;
 	case 34: return Vim::Key::BracketLeft;
 	case 35: return Vim::Key::BracketRight;
+	case 27: return Vim::Key::R;
 	default: return Vim::Key::None;
 	}
 #else
@@ -229,6 +232,13 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 		}
 		return true;
 	}
+	if (e->key() == Qt::Key_Space && !ctrl) {
+		_gPending = false;
+		if (region == Region::History) {
+			_history->vimToggleSelect();
+		}
+		return true;
+	}
 	const auto parsed = ParseKey(e, shift);
 	if (ctrl) {
 		_gPending = false;
@@ -236,14 +246,14 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 			if (region == Region::Dialogs) {
 				_dialogs->vimSelectPage(1);
 			} else {
-				_history->vimScrollPage(1);
+				_history->vimMoveCursorPage(1);
 			}
 			return true;
 		} else if (parsed.key == Vim::Key::U && !parsed.shifted) {
 			if (region == Region::Dialogs) {
 				_dialogs->vimSelectPage(-1);
 			} else {
-				_history->vimScrollPage(-1);
+				_history->vimMoveCursorPage(-1);
 			}
 			return true;
 		}
@@ -255,6 +265,8 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 		_gPending = false;
 		if (region == Region::Dialogs) {
 			_dialogs->vimOpenSelected();
+		} else {
+			_history->vimOpenMessageMenu();
 		}
 		return true;
 	}
@@ -268,7 +280,7 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 			if (region == Region::Dialogs) {
 				_dialogs->vimSelectEdge(false);
 			} else {
-				_history->vimScrollEdge(false);
+				_history->vimMoveCursorEdge(false);
 			}
 		} else {
 			_gPending = true;
@@ -280,7 +292,7 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 		if (region == Region::Dialogs) {
 			_dialogs->vimSelectEdge(true);
 		} else {
-			_history->vimScrollEdge(true);
+			_history->vimMoveCursorEdge(true);
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::H && parsed.shifted) {
@@ -299,14 +311,19 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 		if (region == Region::Dialogs) {
 			_dialogs->vimSelect(1);
 		} else {
-			_history->vimScroll(1);
+			_history->vimMoveCursor(1);
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::K && !parsed.shifted) {
 		if (region == Region::Dialogs) {
 			_dialogs->vimSelect(-1);
 		} else {
-			_history->vimScroll(-1);
+			_history->vimMoveCursor(-1);
+		}
+		return true;
+	} else if (parsed.key == Vim::Key::R && !parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			_history->vimToggleReaction();
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::I && !parsed.shifted) {

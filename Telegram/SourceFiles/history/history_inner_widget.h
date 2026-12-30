@@ -191,6 +191,14 @@ public:
 	void repaintItem(const Element *view);
 	void repaintItem(const Element *view, QRect rect);
 
+	void vimEnsureFocused();
+	void vimCursorMove(int direction);
+	void vimCursorPage(int direction);
+	void vimCursorEdge(bool bottom);
+	void vimOpenMessageMenu();
+	void vimToggleReaction();
+	void vimToggleSelect();
+
 	[[nodiscard]] bool canCopySelected() const;
 	[[nodiscard]] bool canDeleteSelected() const;
 
@@ -333,6 +341,11 @@ private:
 
 	[[nodiscard]] const std::vector<Element*> &accessibleElements() const;
 	void invalidateAccessibleElements();
+	[[nodiscard]] HistoryItem *vimFocusedItem() const;
+	[[nodiscard]] int vimFocusedIndex() const;
+	[[nodiscard]] int vimDefaultIndex(int direction) const;
+	void vimSetFocusedIndex(int index);
+	void vimEnsureCursorVisible();
 	[[nodiscard]] int accessibilityUnreadBarIndex() const;
 	void toggleMessageSelection();
 	void playPauseFocusedMedia();
@@ -597,6 +610,7 @@ private:
 
 	int _accessibilityFocusedIndex = -1;
 	HistoryItem *_accessibilityFocusedItem = nullptr;
+	FullMsgId _vimFocusedId;
 	HistoryItem *_accessibilitySelectionAnchor = nullptr;
 	bool _announceFirstMessages = false;
 	mutable base::flat_map<

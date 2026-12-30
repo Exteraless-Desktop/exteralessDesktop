@@ -310,9 +310,12 @@ public:
 
 	void vimFocusList();
 	void vimFocusInput();
-	void vimScroll(int direction);
-	void vimScrollPage(int direction);
-	void vimScrollEdge(bool bottom);
+	void vimMoveCursor(int direction);
+	void vimMoveCursorPage(int direction);
+	void vimMoveCursorEdge(bool bottom);
+	void vimOpenMessageMenu();
+	void vimToggleReaction();
+	void vimToggleSelect();
 	void vimFocusSearch();
 	void vimEscape();
 	[[nodiscard]] bool vimFieldContains(QWidget *focused) const;
