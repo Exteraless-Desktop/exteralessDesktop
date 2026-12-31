@@ -33,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <dlfcn.h>
 #include <execinfo.h>
 #include <sys/mount.h>
+#include <sys/sysctl.h>
 #include <sys/xattr.h>
 #include <unistd.h>
 
