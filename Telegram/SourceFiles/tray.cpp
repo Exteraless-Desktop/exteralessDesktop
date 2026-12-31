@@ -137,8 +137,8 @@ void Tray::rebuildMenu() {
 			std::move(ghostActiveChanges)
 		) | rpl::map([=](auto, bool active) {
 			return active
-				? tr::exteraless_DisableGhostModeTray(tr::now)
-				: tr::exteraless_EnableGhostModeTray(tr::now);
+				? tr::lng_exteraless_DisableGhostModeTray(tr::now)
+				: tr::lng_exteraless_EnableGhostModeTray(tr::now);
 		});
 		_tray.addAction(std::move(turnGhostModeText), [] {
 			auto &ghost = ExteralessSettings::ghost();
@@ -152,8 +152,8 @@ void Tray::rebuildMenu() {
 			settings.streamerModeValue()
 		) | rpl::map([=](auto, bool enabled) {
 			return enabled
-				? tr::exteraless_DisableStreamerModeTray(tr::now)
-				: tr::exteraless_EnableStreamerModeTray(tr::now);
+				? tr::lng_exteraless_DisableStreamerModeTray(tr::now)
+				: tr::lng_exteraless_EnableStreamerModeTray(tr::now);
 		});
 		_tray.addAction(std::move(turnStreamerModeText), [] {
 			auto &exteralessSettings = ExteralessSettings::getInstance();

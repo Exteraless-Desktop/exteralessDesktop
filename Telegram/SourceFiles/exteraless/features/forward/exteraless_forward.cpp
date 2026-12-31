@@ -63,17 +63,17 @@ std::pair<QString, QString> stateName(const PeerId &id) {
 	const auto state = fwState->second;
 	if (state->state == ForwardState::State::Downloading) {
 		return std::make_pair(
-			tr::exteraless_ForwardStatusLoadingMedia(tr::now),
+			tr::lng_exteraless_ForwardStatusLoadingMedia(tr::now),
 			QString());
 	}
 
-	const auto messagesString = tr::exteraless_ForwardStatusSentCount(
+	const auto messagesString = tr::lng_exteraless_ForwardStatusSentCount(
 		tr::now,
 		lt_count1,
 		QString::number(state->sentMessages.load()),
 		lt_count2,
 		QString::number(state->totalMessages.load()));
-	const auto chunkString = tr::exteraless_ForwardStatusChunkCount(
+	const auto chunkString = tr::lng_exteraless_ForwardStatusChunkCount(
 		tr::now,
 		lt_count1,
 		QString::number(state->currentChunk.load() + 1),
@@ -85,12 +85,12 @@ std::pair<QString, QString> stateName(const PeerId &id) {
 
 	auto status = QString();
 	if (state->state == ForwardState::State::Preparing) {
-		status = tr::exteraless_ForwardStatusPreparing(tr::now);
+		status = tr::lng_exteraless_ForwardStatusPreparing(tr::now);
 	} else if (state->state == ForwardState::State::Sending) {
-		status = tr::exteraless_ForwardStatusForwarding(tr::now);
+		status = tr::lng_exteraless_ForwardStatusForwarding(tr::now);
 	} else {
 		// ForwardState::State::Finished
-		status = tr::exteraless_ForwardStatusFinished(tr::now);
+		status = tr::lng_exteraless_ForwardStatusFinished(tr::now);
 	}
 	return std::make_pair(status, partString);
 }

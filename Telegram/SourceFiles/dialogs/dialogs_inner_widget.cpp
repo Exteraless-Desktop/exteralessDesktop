@@ -1768,7 +1768,7 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
 				st::searchedBarPosition.x(),
 				st::searchedBarPosition.y(),
 				width(),
-				tr::exteraless_SearchByIDResults(tr::now));
+				tr::lng_exteraless_SearchByIDResults(tr::now));
 			p.translate(0, st::searchedBarHeight);
 
 			auto skip = idSearchOffset();

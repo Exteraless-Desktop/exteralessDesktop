@@ -142,7 +142,7 @@ void BuildDonations(SectionBuilder &builder) {
 		v::match(ctx, [&](const WidgetContext &wctx) {
 			const auto container = wctx.container;
 
-			AddSubsectionTitle(container, tr::exteraless_SupportHeader());
+			AddSubsectionTitle(container, tr::lng_exteraless_SupportHeader());
 			AddDonate(
 				AddButtonWithIcon(
 					container,
@@ -182,14 +182,14 @@ void BuildDonations(SectionBuilder &builder) {
 
 			AddDividerText(
 				container,
-				tr::exteraless_SupportDescription2(
+				tr::lng_exteraless_SupportDescription2(
 					lt_item,
-					tr::exteraless_SupportDescription1(tr::url(u"tg://support"_q)),
+					tr::lng_exteraless_SupportDescription1(tr::url(u"tg://support"_q)),
 					tr::marked));
 		}, [&](const SearchContext &sctx) {
 			sctx.entries->push_back({
 				.id = u"exteraless/donate"_q,
-				.title = tr::exteraless_SupportHeader(tr::now),
+				.title = tr::lng_exteraless_SupportHeader(tr::now),
 				.section = sctx.sectionId,
 			});
 		});
@@ -201,13 +201,13 @@ void BuildCrashReporting(SectionBuilder &builder, ExteralessSectionBuilder &exte
 	exteraless.addSettingToggle({
 		.id = u"exteraless/crashReporting"_q,
 		.altIds = { u"exteraless/crashlytics"_q },
-		.title = tr::exteraless_CrashReporting(),
+		.title = tr::lng_exteraless_CrashReporting(),
 		.getter = &ExteralessSettings::crashReporting,
 		.setter = &ExteralessSettings::setCrashReporting,
 		.icon = { &st::menuIconReport },
 	});
 	builder.addSkip();
-	builder.addDividerText(tr::exteraless_CrashReportingDescription());
+	builder.addDividerText(tr::lng_exteraless_CrashReportingDescription());
 	builder.addSkip();
 #endif // !TDESKTOP_DISABLE_AUTOUPDATE
 }
@@ -217,7 +217,7 @@ void BuildReduceNetworkActivity(
 		ExteralessSectionBuilder &exteraless) {
 	exteraless.addSettingToggle({
 		.id = u"exteraless/reduceNetworkActivity"_q,
-		.title = tr::exteraless_ReduceNetworkActivity(),
+		.title = tr::lng_exteraless_ReduceNetworkActivity(),
 		.getter = &ExteralessSettings::reduceNetworkActivity,
 		.setter = &ExteralessSettings::setReduceNetworkActivity,
 		.icon = { &st::menuIconNetwork },
@@ -227,12 +227,12 @@ void BuildReduceNetworkActivity(
 		v::match(ctx, [&](const WidgetContext &wctx) {
 			AddDividerText(
 				wctx.container,
-				tr::exteraless_ReduceNetworkActivityDescription(
+				tr::lng_exteraless_ReduceNetworkActivityDescription(
 					lt_updates,
-					tr::exteraless_ReduceNetworkActivityUpdates(tr::url(
+					tr::lng_exteraless_ReduceNetworkActivityUpdates(tr::url(
 						u"tg://settings/advanced?highlight=advanced/auto_update"_q)),
 					lt_translator,
-					tr::exteraless_ReduceNetworkActivityTranslator(tr::url(
+					tr::lng_exteraless_ReduceNetworkActivityTranslator(tr::url(
 						u"tg://exteralesssettings?s=translationProvider"_q)),
 					tr::marked));
 		}, [](const SearchContext &) {
@@ -246,7 +246,7 @@ void BuildOtherThings(SectionBuilder &builder) {
 	builder.addSkip();
 	builder.addButton({
 		.id = u"exteraless/registerUrlScheme"_q,
-		.title = tr::exteraless_RegisterURLScheme(),
+		.title = tr::lng_exteraless_RegisterURLScheme(),
 		.icon = { &st::menuIconLink },
 		.onClick = [=] {
 			Core::Application::RegisterUrlScheme();
@@ -255,11 +255,11 @@ void BuildOtherThings(SectionBuilder &builder) {
 	});
 	builder.addButton({
 		.id = u"exteraless/resetSettings"_q,
-		.title = tr::exteraless_ResetSettings(),
+		.title = tr::lng_exteraless_ResetSettings(),
 		.icon = { &st::menuIconRestore },
 		.onClick = [=] {
 			controller->show(Ui::MakeConfirmBox({
-				.text = tr::exteraless_ResetSettingsConfirmation(tr::rich),
+				.text = tr::lng_exteraless_ResetSettingsConfirmation(tr::rich),
 				.confirmed = [=](Fn<void()> &&close) {
 					ExteralessSettings::reset();
 					controller->showToast(tr::lng_box_done(tr::now));
@@ -275,7 +275,7 @@ void BuildOtherThings(SectionBuilder &builder) {
 const auto kMeta = BuildHelper({
 	.id = ExteralessOther::Id(),
 	.parentId = ExteralessMain::Id(),
-	.title = &tr::exteraless_CategoryOther,
+	.title = &tr::lng_exteraless_CategoryOther,
 	.icon = &st::menuIconFave,
 }, [](SectionBuilder &builder) {
 	auto exteraless = ExteralessSectionBuilder(builder);
@@ -283,7 +283,7 @@ const auto kMeta = BuildHelper({
 	builder.addSkip();
 	BuildDonations(builder);
 	builder.addSkip();
-	builder.addSubsectionTitle(tr::exteraless_CategoryOther());
+	builder.addSubsectionTitle(tr::lng_exteraless_CategoryOther());
 	BuildCrashReporting(builder, exteraless);
 	BuildReduceNetworkActivity(builder, exteraless);
 	BuildOtherThings(builder);
@@ -292,7 +292,7 @@ const auto kMeta = BuildHelper({
 } // namespace
 
 rpl::producer<QString> ExteralessOther::title() {
-	return tr::exteraless_CategoryOther();
+	return tr::lng_exteraless_CategoryOther();
 }
 
 ExteralessOther::ExteralessOther(

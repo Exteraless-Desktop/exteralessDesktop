@@ -128,11 +128,11 @@ void RegexEditBuilder(
 
 	if (filter) {
 		box->setTitle(showToast
-			? tr::exteraless_RegexFiltersAdd()
-			: tr::exteraless_RegexFiltersEdit());
+			? tr::lng_exteraless_RegexFiltersAdd()
+			: tr::lng_exteraless_RegexFiltersEdit());
 		data = *filter;
 	} else {
-		box->setTitle(tr::exteraless_RegexFiltersAdd());
+		box->setTitle(tr::lng_exteraless_RegexFiltersAdd());
 		data.enabled = true;
 		data.caseInsensitive = true;
 		data.reversed = false;
@@ -143,27 +143,27 @@ void RegexEditBuilder(
 			box->verticalLayout(),
 			st::windowFilterNameInput,
 			Ui::InputField::Mode::MultiLine,
-			tr::exteraless_RegexFiltersPlaceholder()),
+			tr::lng_exteraless_RegexFiltersPlaceholder()),
 		st::markdownLinkFieldPadding);
 	const auto errorText = AddError(box->verticalLayout(), regexValue);
 	const auto enabled = box->addRow(
 		object_ptr<Ui::Checkbox>(
 			box,
-			tr::exteraless_EnableExpression(tr::now),
+			tr::lng_exteraless_EnableExpression(tr::now),
 			data.enabled,
 			st::defaultBoxCheckbox),
 		st::settingsCheckboxPadding);
 	const auto caseInsensitive = box->addRow(
 		object_ptr<Ui::Checkbox>(
 			box,
-			tr::exteraless_CaseInsensitiveExpression(tr::now),
+			tr::lng_exteraless_CaseInsensitiveExpression(tr::now),
 			data.caseInsensitive,
 			st::defaultBoxCheckbox),
 		st::settingsCheckboxPadding);
 	const auto reversed = box->addRow(
 		object_ptr<Ui::Checkbox>(
 			box,
-			tr::exteraless_ReversedExpression(tr::now),
+			tr::lng_exteraless_ReversedExpression(tr::now),
 			data.reversed,
 			st::defaultBoxCheckbox),
 		st::settingsCheckboxPadding);
@@ -213,7 +213,7 @@ void RegexEditBuilder(
 
 				if (showToast) {
 					auto config = Ui::Toast::Config{
-						.text = tr::exteraless_RegexFilterBulletinText(
+						.text = tr::lng_exteraless_RegexFilterBulletinText(
 							tr::now,
 							tr::rich),
 						.adaptive = true,
@@ -221,7 +221,7 @@ void RegexEditBuilder(
 					if (dialogId.has_value()) {
 						Exteraless::Ui::ShowToastWithAction(
 							std::move(config),
-							tr::exteraless_RegexFilterBulletinAction(tr::now),
+							tr::lng_exteraless_RegexFilterBulletinAction(tr::now),
 							[=]() mutable {
 								newFilter.dialogId = dialogId;
 

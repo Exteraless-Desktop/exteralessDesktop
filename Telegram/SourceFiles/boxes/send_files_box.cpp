@@ -1580,7 +1580,7 @@ void SendFilesBox::addMenuButton() {
 				&_list.files.front().information->media);
 		};
 		if (singleImage()) {
-			_menu->addAction(tr::exteraless_SendAsSticker(tr::now), [=] {
+			_menu->addAction(tr::lng_exteraless_SendAsSticker(tr::now), [=] {
 				const auto image = singleImage();
 				if (!image) {
 					return;

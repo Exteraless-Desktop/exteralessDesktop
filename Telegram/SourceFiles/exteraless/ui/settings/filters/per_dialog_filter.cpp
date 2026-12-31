@@ -108,7 +108,7 @@ void PerDialogFiltersListController::prepare() {
 		auto row = std::make_unique<PerDialogFiltersListRow>(id);
 		auto status = QString();
 		if (count.filters > 0) {
-			status += tr::exteraless_RegexFiltersAmount(
+			status += tr::lng_exteraless_RegexFiltersAmount(
 				tr::now,
 				lt_count,
 				count.filters);
@@ -117,7 +117,7 @@ void PerDialogFiltersListController::prepare() {
 			}
 		}
 		if (count.exclusions > 0) {
-			status += tr::exteraless_RegexFiltersExcludedAmount(
+			status += tr::lng_exteraless_RegexFiltersExcludedAmount(
 				tr::now,
 				lt_count,
 				count.exclusions);

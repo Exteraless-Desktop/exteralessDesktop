@@ -204,7 +204,7 @@ void ExteralessLanguage::applyLanguageJson(const QJsonDocument &doc) {
 	const auto json = doc.object();
 	const auto pcSuffix = u"_PC"_q;
 	for (const auto &brokenKey : json.keys()) {
-		auto key = u"exteraless_"_q + brokenKey;
+		auto key = u"lng_exteraless_"_q + brokenKey;
 		auto val = json.value(brokenKey).toString().replace(
 			u"&amp;"_q,
 			u"&"_q);

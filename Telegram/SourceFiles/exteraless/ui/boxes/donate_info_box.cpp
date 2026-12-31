@@ -146,7 +146,7 @@ void FillDonateInfoBox(
 	box->verticalLayout()->add(
 		object_ptr<Ui::FlatLabel>(
 			box->verticalLayout(),
-			tr::exteraless_SupportBoxHeader(tr::bold),
+			tr::lng_exteraless_SupportBoxHeader(tr::bold),
 			st::boxTitle),
 		st::boxRowPadding,
 		style::al_top);
@@ -154,7 +154,7 @@ void FillDonateInfoBox(
 	box->verticalLayout()->add(
 		object_ptr<Ui::FlatLabel>(
 			box->verticalLayout(),
-			tr::exteraless_SupportBoxInfo(),
+			tr::lng_exteraless_SupportBoxInfo(),
 			st::starrefCenteredText),
 		st::boxRowPadding);
 
@@ -182,7 +182,7 @@ void FillDonateInfoBox(
 		.append(tonAmount)
 		.append(u", "_q)
 		.append(rubleAmount);
-	const auto str = tr::exteraless_SupportBoxMakeDonationInfo(
+	const auto str = tr::lng_exteraless_SupportBoxMakeDonationInfo(
 		tr::now,
 		lt_amount1,
 		tr::marked(dollarAmount),
@@ -193,7 +193,7 @@ void FillDonateInfoBox(
 	box->verticalLayout()->add(InfoRow(
 		box->verticalLayout(),
 		&controller->session(),
-		tr::exteraless_SupportBoxMakeDonationHeader(tr::bold),
+		tr::lng_exteraless_SupportBoxMakeDonationHeader(tr::bold),
 		str,
 		&st::menuIconEarn,
 		emojiHelper.context()));
@@ -205,7 +205,7 @@ void FillDonateInfoBox(
 	if (usernameTrimmed.startsWith('@')) {
 		usernameTrimmed.remove(0, 1);
 	}
-	const auto proofText = tr::exteraless_SupportBoxSendProofInfo(
+	const auto proofText = tr::lng_exteraless_SupportBoxSendProofInfo(
 		tr::now,
 		lt_item,
 		tr::link(
@@ -215,7 +215,7 @@ void FillDonateInfoBox(
 	box->verticalLayout()->add(InfoRow(
 		box->verticalLayout(),
 		&controller->session(),
-		tr::exteraless_SupportBoxSendProofHeader(tr::bold),
+		tr::lng_exteraless_SupportBoxSendProofHeader(tr::bold),
 		proofText,
 		&st::menuIconPhoto,
 		Core::TextContext({
@@ -227,8 +227,8 @@ void FillDonateInfoBox(
 	box->verticalLayout()->add(InfoRow(
 		box->verticalLayout(),
 		&controller->session(),
-		tr::exteraless_SupportBoxReceiveBadgeHeader(tr::bold),
-		tr::exteraless_SupportBoxReceiveBadgeInfo(tr::now, tr::marked),
+		tr::lng_exteraless_SupportBoxReceiveBadgeHeader(tr::bold),
+		tr::lng_exteraless_SupportBoxReceiveBadgeInfo(tr::now, tr::marked),
 		&st::menuIconStarRefShare,
 		Core::TextContext({
 			.session = &controller->session(),

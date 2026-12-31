@@ -48,11 +48,11 @@ void BuildFiltersSettings(SectionBuilder &builder) {
 	const auto settings = &ExteralessSettings::getInstance();
 
 	builder.addSkip();
-	builder.addSubsectionTitle(tr::exteraless_RegexFilters());
+	builder.addSubsectionTitle(tr::lng_exteraless_RegexFilters());
 
 	const auto enabledButton = builder.addButton({
 		.id = u"exteraless/filtersEnabled"_q,
-		.title = tr::exteraless_RegexFiltersEnable(),
+		.title = tr::lng_exteraless_RegexFiltersEnable(),
 		.st = &st::settingsButtonNoIcon,
 		.toggled = rpl::single(settings->filtersEnabled()),
 	});
@@ -70,7 +70,7 @@ void BuildFiltersSettings(SectionBuilder &builder) {
 	const auto sharedButton = builder.addButton({
 		.id = u"exteraless/filtersEnabledInChats"_q,
 		.altIds = { u"exteraless/filtersInChats"_q },
-		.title = tr::exteraless_RegexFiltersEnableSharedInChats(),
+		.title = tr::lng_exteraless_RegexFiltersEnableSharedInChats(),
 		.st = &st::settingsButtonNoIcon,
 		.toggled = rpl::single(settings->filtersEnabledInChats()),
 	});
@@ -87,7 +87,7 @@ void BuildFiltersSettings(SectionBuilder &builder) {
 
 	const auto blockedButton = builder.addButton({
 		.id = u"exteraless/hideFromBlocked"_q,
-		.title = tr::exteraless_FiltersHideFromBlocked(),
+		.title = tr::lng_exteraless_FiltersHideFromBlocked(),
 		.st = &st::settingsButtonNoIcon,
 		.toggled = rpl::single(settings->hideFromBlocked()),
 	});
@@ -112,7 +112,7 @@ void BuildShared(SectionBuilder &builder) {
 	const auto controller = builder.controller();
 	builder.addButton({
 		.id = u"exteraless/sharedFilters"_q,
-		.title = tr::exteraless_RegexFiltersShared(),
+		.title = tr::lng_exteraless_RegexFiltersShared(),
 		.st = &st::settingsButtonNoIcon,
 		.onClick = [=] {
 			controller->dialogId = std::nullopt;
@@ -129,7 +129,7 @@ void BuildShadowBan(SectionBuilder &builder) {
 	builder.addButton({
 		.id = u"exteraless/shadowBanIds"_q,
 		.altIds = { u"exteraless/shadowBanList"_q },
-		.title = tr::exteraless_FiltersShadowBan(),
+		.title = tr::lng_exteraless_FiltersShadowBan(),
 		.st = &st::settingsButtonNoIcon,
 		.onClick = [=] {
 			controller->dialogId = std::nullopt;
@@ -183,7 +183,7 @@ void BuildPerDialog(SectionBuilder &builder) {
 const auto kMeta = BuildHelper({
 	.id = ExteralessFilters::Id(),
 	.parentId = ExteralessMain::Id(),
-	.title = &tr::exteraless_CategoryFilters,
+	.title = &tr::lng_exteraless_CategoryFilters,
 	.icon = &st::menuIconTagFilter,
 }, [](SectionBuilder &builder) {
 	BuildFiltersSettings(builder);
@@ -195,13 +195,13 @@ const auto kMeta = BuildHelper({
 } // namespace
 
 rpl::producer<QString> ExteralessFilters::title() {
-	return tr::exteraless_CategoryFilters();
+	return tr::lng_exteraless_CategoryFilters();
 }
 
 void ExteralessFilters::fillTopBarMenu(const Ui::Menu::MenuCallback &addAction) {
 	const auto controller = this->controller();
 	addAction(
-		tr::exteraless_FiltersMenuSelectChat(tr::now),
+		tr::lng_exteraless_FiltersMenuSelectChat(tr::now),
 		[=] {
 			auto types = InlineBots::PeerTypes();
 			types |= InlineBots::PeerType::Bot;
@@ -218,21 +218,21 @@ void ExteralessFilters::fillTopBarMenu(const Ui::Menu::MenuCallback &addAction) 
 					controller->showSettings(ExteralessFiltersList::Id());
 					return true;
 				},
-				tr::exteraless_FiltersMenuSelectChat(),
+				tr::lng_exteraless_FiltersMenuSelectChat(),
 				nullptr,
 				types);
 		},
 		&st::menuIconSearch);
 	addAction({ .isSeparator = true });
 	addAction(
-		tr::exteraless_FiltersMenuImport(tr::now),
+		tr::lng_exteraless_FiltersMenuImport(tr::now),
 		[=] {
 			controller->show(Box(Ui::FillImportFiltersBox, true));
 		},
 		&st::menuIconArchive);
 	if (ExteralessDatabase::hasFilters()) {
 		addAction(
-			tr::exteraless_FiltersMenuExport(tr::now),
+			tr::lng_exteraless_FiltersMenuExport(tr::now),
 			[=] {
 				controller->show(Box(Ui::FillImportFiltersBox, false));
 			},
@@ -240,7 +240,7 @@ void ExteralessFilters::fillTopBarMenu(const Ui::Menu::MenuCallback &addAction) 
 	}
 	addAction({ .isSeparator = true });
 	addAction({
-		.text = tr::exteraless_FiltersMenuClear(tr::now),
+		.text = tr::lng_exteraless_FiltersMenuClear(tr::now),
 		.handler = [=] {
 			const auto callback = [=](Fn<void()> &&close) {
 				ExteralessDatabase::deleteAllFilters();
@@ -250,9 +250,9 @@ void ExteralessFilters::fillTopBarMenu(const Ui::Menu::MenuCallback &addAction) 
 				close();
 			};
 			controller->show(Ui::MakeConfirmBox({
-				.text = tr::exteraless_FiltersClearPopupText(),
+				.text = tr::lng_exteraless_FiltersClearPopupText(),
 				.confirmed = callback,
-				.confirmText = tr::exteraless_FiltersClearPopupActionText(),
+				.confirmText = tr::lng_exteraless_FiltersClearPopupActionText(),
 				.confirmStyle = &st::attentionBoxButton,
 			}));
 		},

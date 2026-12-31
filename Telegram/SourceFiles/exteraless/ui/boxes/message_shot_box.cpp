@@ -89,19 +89,19 @@ void MessageShotBox::setupContent() {
 		closeBox();
 	}, lifetime());
 
-	setTitle(tr::exteraless_MessageShotTopBarText());
+	setTitle(tr::lng_exteraless_MessageShotTopBarText());
 
 	auto wrap = object_ptr<Ui::VerticalLayout>(this);
 	const auto content = wrap.data();
 	setInnerWidget(object_ptr<Ui::OverrideMargins>(this, std::move(wrap)));
 
-	AddSubsectionTitle(content, tr::exteraless_MessageShotPreview());
+	AddSubsectionTitle(content, tr::lng_exteraless_MessageShotPreview());
 
 	const auto imageView = content->add(object_ptr<ImageView>(content));
 
 	AddDivider(content);
 	AddSkip(content);
-	AddSubsectionTitle(content, tr::exteraless_MessageShotPreferences());
+	AddSubsectionTitle(content, tr::lng_exteraless_MessageShotPreferences());
 
 	auto hasReactions = false;
 	auto hasReplies = false;
@@ -267,7 +267,7 @@ void MessageShotBox::setupContent() {
 
 	AddButtonWithLabel(
 		content,
-		tr::exteraless_MessageShotTheme(),
+		tr::lng_exteraless_MessageShotTheme(),
 		selectedTheme->value(),
 		st::settingsButtonNoIcon
 	)->addClickHandler([=] {
@@ -342,7 +342,7 @@ void MessageShotBox::setupContent() {
 	};
 
 	addToggle(
-		tr::exteraless_MessageShotShowBackground(),
+		tr::lng_exteraless_MessageShotShowBackground(),
 		shotSettings.showBackground(),
 		[](bool enabled) {
 			auto &shot = ExteralessSettings::getInstance().messageShotSettings();
@@ -350,7 +350,7 @@ void MessageShotBox::setupContent() {
 		});
 
 	auto latestToggle = addToggle(
-		tr::exteraless_MessageShotShowDate(),
+		tr::lng_exteraless_MessageShotShowDate(),
 		shotSettings.showDate(),
 		[](bool enabled) {
 			auto &shot = ExteralessSettings::getInstance().messageShotSettings();
@@ -359,7 +359,7 @@ void MessageShotBox::setupContent() {
 
 	if (hasReactions) {
 		latestToggle = addToggle(
-			tr::exteraless_MessageShotShowReactions(),
+			tr::lng_exteraless_MessageShotShowReactions(),
 			shotSettings.showReactions(),
 			[](bool enabled) {
 				auto &shot = ExteralessSettings::getInstance().messageShotSettings();
@@ -369,7 +369,7 @@ void MessageShotBox::setupContent() {
 
 	if (hasHeaderDecorations) {
 		latestToggle = addToggle(
-			tr::exteraless_MessageShotShowHeaderDecorations(),
+			tr::lng_exteraless_MessageShotShowHeaderDecorations(),
 			shotSettings.showHeaderDecorations(),
 			[](bool enabled) {
 				auto &shot = ExteralessSettings::getInstance().messageShotSettings();
@@ -379,7 +379,7 @@ void MessageShotBox::setupContent() {
 
 	if (hasReplies) {
 		latestToggle = addToggle(
-			tr::exteraless_MessageShotShowColorfulReplies(),
+			tr::lng_exteraless_MessageShotShowColorfulReplies(),
 			shotSettings.showColorfulReplies(),
 			[=](bool enabled) {
 				auto &currentSettings = ExteralessSettings::getInstance();
@@ -394,7 +394,7 @@ void MessageShotBox::setupContent() {
 
 	if (hasSpoilers) {
 		latestToggle = addToggle(
-			tr::exteraless_MessageShotRevealSpoilers(),
+			tr::lng_exteraless_MessageShotRevealSpoilers(),
 			shotSettings.revealSpoilers(),
 			[](bool enabled) {
 				auto &shot = ExteralessSettings::getInstance().messageShotSettings();
@@ -416,7 +416,7 @@ void MessageShotBox::setupContent() {
 		return result;
 	};
 
-	addButton(tr::exteraless_MessageShotSave(), [=] {
+	addButton(tr::lng_exteraless_MessageShotSave(), [=] {
 		const auto image = exportImage();
 		const auto path = QFileDialog::getSaveFileName(
 			this,
@@ -431,10 +431,10 @@ void MessageShotBox::setupContent() {
 		_tookShot = true;
 		closeBox();
 	});
-	addButton(tr::exteraless_MessageShotCopy(), [=] {
+	addButton(tr::lng_exteraless_MessageShotCopy(), [=] {
 		QGuiApplication::clipboard()->setImage(exportImage());
 		_config.controller->showToast({
-			.text = { tr::exteraless_MessageShotCopiedToast(tr::now) },
+			.text = { tr::lng_exteraless_MessageShotCopiedToast(tr::now) },
 			.iconLottie = u"toast/copy"_q,
 			.iconLottieSize = st::toastLottieIconSize,
 			.attach = RectPart::Top,

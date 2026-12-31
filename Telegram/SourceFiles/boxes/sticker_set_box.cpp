@@ -1011,7 +1011,7 @@ void StickerSetBox::updateButtons() {
 			const auto setId = _inner->setId();
 			const auto ownerId = setId >> 32;
 
-			menu->addAction(tr::exteraless_MessageDetailsPackOwnerPC(tr::now), [=] {
+			menu->addAction(tr::lng_exteraless_MessageDetailsPackOwnerPC(tr::now), [=] {
 				if (!weak) {
 					return;
 				}
@@ -1024,7 +1024,7 @@ void StickerSetBox::updateButtons() {
 					} else if (!user) {
 						QGuiApplication::clipboard()->setText(
 							QString::number(ownerId));
-						strong->showToast(tr::exteraless_IDCopiedToast(tr::now));
+						strong->showToast(tr::lng_exteraless_IDCopiedToast(tr::now));
 						return;
 					}
 					if (const auto window = session->tryResolveWindow()) {
@@ -1038,11 +1038,11 @@ void StickerSetBox::updateButtons() {
 
 			const auto &settings = ExteralessSettings::getInstance();
 			if (settings.showPeerId() != PeerIdDisplay::Hidden) {
-				menu->addAction(tr::exteraless_ContextCopyID(tr::now), [=] {
+				menu->addAction(tr::lng_exteraless_ContextCopyID(tr::now), [=] {
 					if (const auto strong = weak.get()) {
 						QGuiApplication::clipboard()->setText(
 							QString::number(setId));
-						strong->showToast(tr::exteraless_IDCopiedToast(tr::now));
+						strong->showToast(tr::lng_exteraless_IDCopiedToast(tr::now));
 					}
 				}, &st::menuIconCopy);
 			}
@@ -1856,7 +1856,7 @@ void StickerSetBox::Inner::contextMenuEvent(QContextMenuEvent *e) {
 			const auto &settings = ExteralessSettings::getInstance();
 			if (settings.showPeerId() != PeerIdDisplay::Hidden) {
 				const auto id = chosenDocument->id;
-				_menu->addAction(tr::exteraless_ContextCopyID(tr::now), [=] {
+				_menu->addAction(tr::lng_exteraless_ContextCopyID(tr::now), [=] {
 					QGuiApplication::clipboard()->setText(QString::number(id));
 				}, &st::menuIconCopy);
 			}

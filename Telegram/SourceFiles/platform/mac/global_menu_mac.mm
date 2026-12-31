@@ -319,22 +319,22 @@ void Manager::retranslate() {
 		_clearFormat->setText(tr::lng_menu_formatting_clear(tr::now));
 	}
 	if (_ghostModeMenu) {
-		_ghostModeMenu->setTitle(tr::exteraless_CategoryGhostMode(tr::now));
+		_ghostModeMenu->setTitle(tr::lng_exteraless_CategoryGhostMode(tr::now));
 	}
 	if (_ghostMode) {
 		if (const auto ghost = resolveGhostSettings()) {
 			_ghostMode->setText(ghost->isGhostModeActive()
-				? tr::exteraless_DisableGhostMode(tr::now)
-				: tr::exteraless_EnableGhostMode(tr::now));
+				? tr::lng_exteraless_DisableGhostMode(tr::now)
+				: tr::lng_exteraless_EnableGhostMode(tr::now));
 		} else {
-			_ghostMode->setText(tr::exteraless_EnableGhostMode(tr::now));
+			_ghostMode->setText(tr::lng_exteraless_EnableGhostMode(tr::now));
 		}
 	}
 	if (_readOnInteract) {
-		_readOnInteract->setText(tr::exteraless_MarkReadAfterAction(tr::now));
+		_readOnInteract->setText(tr::lng_exteraless_MarkReadAfterAction(tr::now));
 	}
 	if (_scheduleMessages) {
-		_scheduleMessages->setText(tr::exteraless_UseScheduledMessages(tr::now));
+		_scheduleMessages->setText(tr::lng_exteraless_UseScheduledMessages(tr::now));
 	}
 }
 
@@ -478,8 +478,8 @@ void Manager::recomputeState() {
 		action->blockSignals(wasBlocked);
 	};
 	_ghostMode->setText(next.ghostModeActive
-		? tr::exteraless_DisableGhostMode(tr::now)
-		: tr::exteraless_EnableGhostMode(tr::now));
+		? tr::lng_exteraless_DisableGhostMode(tr::now)
+		: tr::lng_exteraless_EnableGhostMode(tr::now));
 	setChecked(_readOnInteract, next.readOnInteract);
 	setChecked(_scheduleMessages, next.scheduleMessages);
 }

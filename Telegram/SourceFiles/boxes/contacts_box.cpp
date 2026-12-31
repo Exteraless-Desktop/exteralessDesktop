@@ -255,7 +255,7 @@ void ContactsListController::rowRightActionClicked(
 	const auto user = row->peer()->asUser();
 	if (user && (user->flags() & UserDataFlag::MutualContact)) {
 		delegate()->peerListUiShow()->showToast(
-			tr::exteraless_MutualContactInfo(tr::now));
+			tr::lng_exteraless_MutualContactInfo(tr::now));
 	}
 }
 

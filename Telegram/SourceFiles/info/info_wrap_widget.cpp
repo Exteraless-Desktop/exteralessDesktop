@@ -603,7 +603,7 @@ void WrapWidget::setupTopBarMenuToggle() {
 							ExteralessSettings::getInstance().addShadowBan(realId);
 							return true;
 						},
-						tr::exteraless_FiltersMenuSelectChat(),
+						tr::lng_exteraless_FiltersMenuSelectChat(),
 						nullptr,
 						types);
 				});

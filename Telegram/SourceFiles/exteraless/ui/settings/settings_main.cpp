@@ -85,7 +85,7 @@ void BuildVersionInfo(SectionBuilder &builder) {
 		return {
 			.widget = object_ptr<Ui::FlatLabel>(
 				ctx.container,
-				tr::exteraless_SettingsDescription(),
+				tr::lng_exteraless_SettingsDescription(),
 				st::centeredBoxLabel),
 			.align = style::al_top,
 		};
@@ -100,7 +100,7 @@ void BuildCategories(SectionBuilder &builder) {
 	builder.addDivider();
 	builder.addSkip();
 
-	builder.addSubsectionTitle(tr::exteraless_CategoriesHeader());
+	builder.addSubsectionTitle(tr::lng_exteraless_CategoriesHeader());
 
 	builder.addSectionButton({
 		.title = rpl::single(u"Exteraless"_q),
@@ -108,27 +108,27 @@ void BuildCategories(SectionBuilder &builder) {
 		.icon = { &st::menuIconGroupReactions },
 	});
 	builder.addSectionButton({
-		.title = tr::exteraless_CategoryFilters(),
+		.title = tr::lng_exteraless_CategoryFilters(),
 		.targetSection = ExteralessFilters::Id(),
 		.icon = { &st::menuIconTagFilter },
 	});
 	builder.addSectionButton({
-		.title = tr::exteraless_CategoryGeneral(),
+		.title = tr::lng_exteraless_CategoryGeneral(),
 		.targetSection = ExteralessGeneral::Id(),
 		.icon = { &st::menuIconShowAll },
 	});
 	builder.addSectionButton({
-		.title = tr::exteraless_CategoryAppearance(),
+		.title = tr::lng_exteraless_CategoryAppearance(),
 		.targetSection = ExteralessAppearance::Id(),
 		.icon = { &st::menuIconPalette },
 	});
 	builder.addSectionButton({
-		.title = tr::exteraless_CategoryChats(),
+		.title = tr::lng_exteraless_CategoryChats(),
 		.targetSection = ExteralessChats::Id(),
 		.icon = { &st::menuIconChatBubble },
 	});
 	builder.addSectionButton({
-		.title = tr::exteraless_CategoryOther(),
+		.title = tr::lng_exteraless_CategoryOther(),
 		.targetSection = ExteralessOther::Id(),
 		.icon = { &st::menuIconFave },
 	});
@@ -139,7 +139,7 @@ void BuildLinks(SectionBuilder &builder) {
 	builder.addDivider();
 	builder.addSkip();
 
-	builder.addSubsectionTitle(tr::exteraless_LinksHeader());
+	builder.addSubsectionTitle(tr::lng_exteraless_LinksHeader());
 
 
 	builder.addButton({
@@ -159,7 +159,7 @@ void BuildLinks(SectionBuilder &builder) {
 const auto kMeta = BuildHelper({
 	.id = ExteralessMain::Id(),
 	.parentId = MainId(),
-	.title = &tr::exteraless_Preferences,
+	.title = &tr::lng_exteraless_Preferences,
 	.icon = &st::menuIconPremium,
 }, [](SectionBuilder &builder) {
 	BuildLogo(builder);

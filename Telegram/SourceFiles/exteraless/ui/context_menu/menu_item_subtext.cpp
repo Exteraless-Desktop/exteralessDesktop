@@ -200,8 +200,8 @@ ActionStickerPackAuthor::ActionStickerPackAuthor(
 	menu->st(),
 	st::menuIconStickers,
 	[] {},
-	tr::exteraless_MessageDetailsPackOwnerPC(tr::now),
-	tr::exteraless_MessageDetailsPackOwnerFetchingPC(tr::now))
+	tr::lng_exteraless_MessageDetailsPackOwnerPC(tr::now),
+	tr::lng_exteraless_MessageDetailsPackOwnerFetchingPC(tr::now))
 , _session(session) {
 	searchAuthor(authorId);
 }
@@ -228,7 +228,7 @@ void ActionStickerPackAuthor::searchAuthor(ID authorId) {
 		}
 
 		if (username.isEmpty() && !user) {
-			strong->_subText = tr::exteraless_MessageDetailsPackOwnerNotFoundPC(
+			strong->_subText = tr::lng_exteraless_MessageDetailsPackOwnerNotFoundPC(
 				tr::now);
 			strong->setActionTriggered([=] {
 				QGuiApplication::clipboard()->setText(
@@ -238,7 +238,7 @@ void ActionStickerPackAuthor::searchAuthor(ID authorId) {
 					? window->widget()->sessionController()
 					: nullptr;
 				if (controller) {
-					controller->showToast(tr::exteraless_IDCopiedToast(tr::now));
+					controller->showToast(tr::lng_exteraless_IDCopiedToast(tr::now));
 				}
 			});
 			repaint();

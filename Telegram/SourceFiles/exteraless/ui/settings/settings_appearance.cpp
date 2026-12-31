@@ -57,7 +57,7 @@ bool HasDrawerBots(not_null<Window::SessionController*> controller) {
 void BuildAppIcon(SectionBuilder &builder, ExteralessSectionBuilder &exteraless) {
 	builder.addSubsectionTitle({
 		.id = u"exteraless/appIcon"_q,
-		.title = tr::exteraless_AppIconHeader(),
+		.title = tr::lng_exteraless_AppIconHeader(),
 	});
 
 	builder.add([](const WidgetContext &ctx) -> SectionBuilder::WidgetToAdd {
@@ -72,12 +72,12 @@ void BuildAppIcon(SectionBuilder &builder, ExteralessSectionBuilder &exteraless)
 	builder.addSkip();
 	exteraless.addSettingToggle({
 		.id = u"exteraless/hideNotificationBadge"_q,
-		.title = tr::exteraless_HideNotificationBadge(),
+		.title = tr::lng_exteraless_HideNotificationBadge(),
 		.getter = &ExteralessSettings::hideNotificationBadge,
 		.setter = &ExteralessSettings::setHideNotificationBadge,
 	});
 	builder.addSkip();
-	builder.addDividerText(tr::exteraless_HideNotificationBadgeDescription());
+	builder.addDividerText(tr::lng_exteraless_HideNotificationBadgeDescription());
 	builder.addSkip();
 #else // Q_OS_WIN || Q_OS_MAC
 	builder.addDivider();
@@ -91,9 +91,9 @@ void BuildAvatarCorners(SectionBuilder &builder, ExteralessSectionBuilder &exter
 
 	const auto mapRadius = [](int val) {
 		if (val == 0) {
-			return tr::exteraless_AvatarCornersSquare(tr::now).toUpper();
+			return tr::lng_exteraless_AvatarCornersSquare(tr::now).toUpper();
 		} else if (val == ExteralessUiSettings::kMaxAvatarCorners) {
-			return tr::exteraless_AvatarCornersCircle(tr::now).toUpper();
+			return tr::lng_exteraless_AvatarCornersCircle(tr::now).toUpper();
 		}
 		return QString::number(val);
 	};
@@ -102,7 +102,7 @@ void BuildAvatarCorners(SectionBuilder &builder, ExteralessSectionBuilder &exter
 		const auto container = ctx.container;
 		auto title = object_ptr<Ui::FlatLabel>(
 			container,
-			tr::exteraless_AvatarCorners(),
+			tr::lng_exteraless_AvatarCorners(),
 			st::defaultSubsectionTitle);
 		const auto titleRaw = title.data();
 
@@ -140,7 +140,7 @@ void BuildAvatarCorners(SectionBuilder &builder, ExteralessSectionBuilder &exter
 	}, [] {
 		return SearchEntry{
 			.id = u"exteraless/avatarCorners"_q,
-			.title = tr::exteraless_AvatarCorners(tr::now),
+			.title = tr::lng_exteraless_AvatarCorners(tr::now),
 		};
 	});
 
@@ -178,38 +178,38 @@ void BuildAvatarCorners(SectionBuilder &builder, ExteralessSectionBuilder &exter
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/singleCornerRadius"_q,
-		.title = tr::exteraless_SingleCornerRadius(),
+		.title = tr::lng_exteraless_SingleCornerRadius(),
 		.getter = &ExteralessSettings::singleCornerRadius,
 		.setter = &ExteralessSettings::setSingleCornerRadius,
 	});
 
 	builder.addSkip();
-	builder.addDividerText(tr::exteraless_SingleCornerRadiusDescription());
+	builder.addDividerText(tr::lng_exteraless_SingleCornerRadiusDescription());
 	builder.addSkip();
 }
 
 void BuildAppearance(SectionBuilder &builder, ExteralessSectionBuilder &exteraless) {
 	const auto settings = &ExteralessSettings::getInstance();
 
-	builder.addSubsectionTitle(tr::exteraless_CategoryAppearance());
+	builder.addSubsectionTitle(tr::lng_exteraless_CategoryAppearance());
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/materialSwitches"_q,
 		.altIds = { u"exteraless/newSwitchStyle"_q },
-		.title = tr::exteraless_MaterialSwitches(),
+		.title = tr::lng_exteraless_MaterialSwitches(),
 		.getter = &ExteralessSettings::materialSwitches,
 		.setter = &ExteralessSettings::setMaterialSwitches,
 	});
 	exteraless.addSettingToggle({
 		.id = u"exteraless/disableCustomBackgrounds"_q,
 		.altIds = { u"exteraless/customThemes"_q },
-		.title = tr::exteraless_DisableCustomBackgrounds(),
+		.title = tr::lng_exteraless_DisableCustomBackgrounds(),
 		.getter = &ExteralessSettings::disableCustomBackgrounds,
 		.setter = &ExteralessSettings::setDisableCustomBackgrounds,
 	});
 	exteraless.addSettingToggle({
 		.id = u"exteraless/hidePremiumStatuses"_q,
-		.title = tr::exteraless_HidePremiumStatuses(),
+		.title = tr::lng_exteraless_HidePremiumStatuses(),
 		.getter = &ExteralessSettings::hidePremiumStatuses,
 		.setter = &ExteralessSettings::setHidePremiumStatuses,
 	});
@@ -217,11 +217,11 @@ void BuildAppearance(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 	const auto controller = builder.controller();
 	builder.addButton({
 		.id = u"exteraless/monoFont"_q,
-		.title = tr::exteraless_MonospaceFont(),
+		.title = tr::lng_exteraless_MonospaceFont(),
 		.st = &st::settingsButtonNoIcon,
 		.label = rpl::combine(
 			settings->monoFontValue(),
-			tr::exteraless_FontDefault()
+			tr::lng_exteraless_FontDefault()
 		) | rpl::map([](const QString &font, const QString &fallback) {
 			return font.isEmpty() ? fallback : font;
 		}),
@@ -238,19 +238,19 @@ void BuildAppearance(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 }
 
 void BuildChatFolders(SectionBuilder &builder, ExteralessSectionBuilder &exteraless) {
-	builder.addSubsectionTitle(tr::exteraless_ChatFoldersHeader());
+	builder.addSubsectionTitle(tr::lng_exteraless_ChatFoldersHeader());
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/hideNotificationCounters"_q,
 		.altIds = { u"exteraless/tabCounter"_q },
-		.title = tr::exteraless_HideNotificationCounters(),
+		.title = tr::lng_exteraless_HideNotificationCounters(),
 		.getter = &ExteralessSettings::hideNotificationCounters,
 		.setter = &ExteralessSettings::setHideNotificationCounters,
 	});
 	exteraless.addSettingToggle({
 		.id = u"exteraless/hideAllChatsFolder"_q,
 		.altIds = { u"exteraless/hideAllChats"_q },
-		.title = tr::exteraless_HideAllChats(),
+		.title = tr::lng_exteraless_HideAllChats(),
 		.getter = &ExteralessSettings::hideAllChatsFolder,
 		.setter = &ExteralessSettings::setHideAllChatsFolder,
 	});
@@ -259,11 +259,11 @@ void BuildChatFolders(SectionBuilder &builder, ExteralessSectionBuilder &exteral
 }
 
 void BuildTrayElements(SectionBuilder &builder, ExteralessSectionBuilder &exteraless) {
-	builder.addSubsectionTitle(tr::exteraless_TrayElementsHeader());
+	builder.addSubsectionTitle(tr::lng_exteraless_TrayElementsHeader());
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/showGhostToggleInTray"_q,
-		.title = tr::exteraless_EnableGhostModeTray(),
+		.title = tr::lng_exteraless_EnableGhostModeTray(),
 		.getter = &ExteralessSettings::showGhostToggleInTray,
 		.setter = &ExteralessSettings::setShowGhostToggleInTray,
 	});
@@ -271,7 +271,7 @@ void BuildTrayElements(SectionBuilder &builder, ExteralessSectionBuilder &extera
 #if defined Q_OS_WIN || defined Q_OS_MAC
 	exteraless.addSettingToggle({
 		.id = u"exteraless/showStreamerToggleInTray"_q,
-		.title = tr::exteraless_EnableStreamerModeTray(),
+		.title = tr::lng_exteraless_EnableStreamerModeTray(),
 		.getter = &ExteralessSettings::showStreamerToggleInTray,
 		.setter = &ExteralessSettings::setShowStreamerToggleInTray,
 	});
@@ -281,7 +281,7 @@ void BuildTrayElements(SectionBuilder &builder, ExteralessSectionBuilder &extera
 }
 
 void BuildDrawerElements(SectionBuilder &builder, ExteralessSectionBuilder &exteraless) {
-	builder.addSubsectionTitle(tr::exteraless_DrawerElementsHeader());
+	builder.addSubsectionTitle(tr::lng_exteraless_DrawerElementsHeader());
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/showMyProfileInDrawer"_q,
@@ -339,14 +339,14 @@ void BuildDrawerElements(SectionBuilder &builder, ExteralessSectionBuilder &exte
 	});
 	exteraless.addSettingToggle({
 		.id = u"exteraless/showLReadToggleInDrawer"_q,
-		.title = tr::exteraless_LReadMessages(),
+		.title = tr::lng_exteraless_LReadMessages(),
 		.getter = &ExteralessSettings::showLReadToggleInDrawer,
 		.setter = &ExteralessSettings::setShowLReadToggleInDrawer,
 		.icon = { &st::exteralessLReadMenuIcon },
 	});
 	exteraless.addSettingToggle({
 		.id = u"exteraless/showSReadToggleInDrawer"_q,
-		.title = tr::exteraless_SReadMessages(),
+		.title = tr::lng_exteraless_SReadMessages(),
 		.getter = &ExteralessSettings::showSReadToggleInDrawer,
 		.setter = &ExteralessSettings::setShowSReadToggleInDrawer,
 		.icon = { &st::exteralessSReadMenuIcon },
@@ -378,7 +378,7 @@ void BuildDrawerElements(SectionBuilder &builder, ExteralessSectionBuilder &exte
 	});
 	exteraless.addSettingToggle({
 		.id = u"exteraless/showGhostToggleInDrawer"_q,
-		.title = tr::exteraless_GhostModeToggle(),
+		.title = tr::lng_exteraless_GhostModeToggle(),
 		.getter = &ExteralessSettings::showGhostToggleInDrawer,
 		.setter = &ExteralessSettings::setShowGhostToggleInDrawer,
 		.icon = { &st::exteralessGhostIcon },
@@ -387,7 +387,7 @@ void BuildDrawerElements(SectionBuilder &builder, ExteralessSectionBuilder &exte
 #if defined Q_OS_WIN || defined Q_OS_MAC
 	exteraless.addSettingToggle({
 		.id = u"exteraless/showStreamerToggleInDrawer"_q,
-		.title = tr::exteraless_StreamerModeToggle(),
+		.title = tr::lng_exteraless_StreamerModeToggle(),
 		.getter = &ExteralessSettings::showStreamerToggleInDrawer,
 		.setter = &ExteralessSettings::setShowStreamerToggleInDrawer,
 		.icon = { &st::exteralessStreamerModeMenuIcon },
@@ -400,7 +400,7 @@ void BuildDrawerElements(SectionBuilder &builder, ExteralessSectionBuilder &exte
 const auto kMeta = BuildHelper({
 	.id = ExteralessAppearance::Id(),
 	.parentId = ExteralessMain::Id(),
-	.title = &tr::exteraless_CategoryAppearance,
+	.title = &tr::lng_exteraless_CategoryAppearance,
 	.icon = &st::menuIconPalette,
 }, [](SectionBuilder &builder) {
 	auto exteraless = ExteralessSectionBuilder(builder);
@@ -418,7 +418,7 @@ const auto kMeta = BuildHelper({
 } // namespace
 
 rpl::producer<QString> ExteralessAppearance::title() {
-	return tr::exteraless_CategoryAppearance();
+	return tr::lng_exteraless_CategoryAppearance();
 }
 
 ExteralessAppearance::ExteralessAppearance(

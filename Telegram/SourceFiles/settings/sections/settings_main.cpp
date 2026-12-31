@@ -195,14 +195,14 @@ Cover::Cover(
 	_name->setContextCopyText(tr::lng_profile_copy_fullname(tr::now));
 
 	_id->setSelectable(true);
-	_id->setContextCopyText(tr::exteraless_ContextCopyID(tr::now));
+	_id->setContextCopyText(tr::lng_exteraless_ContextCopyID(tr::now));
 	const auto hook = [=](Ui::FlatLabel::ContextMenuRequest request) {
 		if (request.selection.empty()) {
 			const auto callback = [=] {
 				TextUtilities::SetClipboardText({ IDString(_user) });
 			};
 			request.menu->addAction(
-				tr::exteraless_ContextCopyID(tr::now),
+				tr::lng_exteraless_ContextCopyID(tr::now),
 				callback,
 				&st::menuIconCopy);
 		} else {
@@ -394,7 +394,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
 	const auto showOther = builder.showOther();
 
 	builder.addSectionButton({
-		.title = tr::exteraless_Preferences(),
+		.title = tr::lng_exteraless_Preferences(),
 		.targetSection = ExteralessMain::Id(),
 		.icon = { &st::menuIconPremium },
 		.keywords = { u"exteraless"_q },

@@ -377,7 +377,7 @@ bool BotWidgetPage::runAllowed() const {
 void BotWidgetPage::setupRunButton() {
 	_run = base::make_unique_q<Ui::RoundButton>(
 		this,
-		tr::exteraless_RunWidget(),
+		tr::lng_exteraless_RunWidget(),
 		st::exteralessWidgetRunButton);
 	_run->setFullRadius(true);
 	_run->setClickedCallback([=] {

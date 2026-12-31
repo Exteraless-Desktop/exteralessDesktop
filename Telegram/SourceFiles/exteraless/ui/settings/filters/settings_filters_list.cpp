@@ -38,10 +38,10 @@ namespace Settings {
 
 rpl::producer<QString> ExteralessFiltersList::title() {
 	if (shadowBan) {
-		return tr::exteraless_FiltersShadowBan();
+		return tr::lng_exteraless_FiltersShadowBan();
 	}
 	if (!dialogId.has_value()) {
-		return tr::exteraless_RegexFiltersShared();
+		return tr::lng_exteraless_RegexFiltersShared();
 	}
 
 	const auto did = std::abs(*dialogId);
@@ -56,7 +56,7 @@ rpl::producer<QString> ExteralessFiltersList::title() {
 		}
 		return rpl::single(name);
 	}
-	return tr::exteraless_RegexFiltersHeader() | rpl::map([=](const QString &text) {
+	return tr::lng_exteraless_RegexFiltersHeader() | rpl::map([=](const QString &text) {
 		return text + u" ("_q + QString::number(did) + ')';
 	});
 }
@@ -219,7 +219,7 @@ void ExteralessFiltersList::initializeSharedFilters(
 
 	if (!filters.empty()) {
 		AddSkip(container);
-		filtersTitle = AddSubsectionTitle(container, tr::exteraless_RegexFiltersHeader());
+		filtersTitle = AddSubsectionTitle(container, tr::lng_exteraless_RegexFiltersHeader());
 
 		for (const auto &filter : filters) {
 			addNewFilter(filter);
@@ -233,7 +233,7 @@ void ExteralessFiltersList::initializeSharedFilters(
 
 		excludedTitle = AddSubsectionTitle(
 			container,
-			tr::exteraless_RegexFiltersExcluded());
+			tr::lng_exteraless_RegexFiltersExcluded());
 
 		for (const auto &exclusion : exclusions) {
 			addNewFilter(exclusion, true);
@@ -241,7 +241,7 @@ void ExteralessFiltersList::initializeSharedFilters(
 	}
 
 	if (filters.empty() && exclusions.empty()) {
-		Ui::AddDividerText(container, tr::exteraless_RegexFiltersListEmpty());
+		Ui::AddDividerText(container, tr::lng_exteraless_RegexFiltersListEmpty());
 	}
 }
 
@@ -268,7 +268,7 @@ void ExteralessFiltersList::initializeShadowBan(
 	if (!ExteralessSettings::getInstance().shadowBanIds().empty()) {
 		AddSkip(container);
 
-		filtersTitle = AddSubsectionTitle(container, tr::exteraless_RegexFiltersHeader());
+		filtersTitle = AddSubsectionTitle(container, tr::lng_exteraless_RegexFiltersHeader());
 		const auto content = container->add(std::move(list));
 
 		AddSkip(container);
@@ -278,7 +278,7 @@ void ExteralessFiltersList::initializeShadowBan(
 		delegate->setContent(content->entity());
 		ctrl->setDelegate(delegate);
 	} else {
-		Ui::AddDividerText(container, tr::exteraless_RegexFiltersListEmpty());
+		Ui::AddDividerText(container, tr::lng_exteraless_RegexFiltersListEmpty());
 	}
 }
 

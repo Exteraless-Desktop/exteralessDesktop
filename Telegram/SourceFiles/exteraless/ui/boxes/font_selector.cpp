@@ -796,9 +796,9 @@ void ExteralessUi::FontSelectorBox::prepare() {
 		closeBox();
 	};
 	addButton(tr::lng_box_ok(), [=] { apply(_selectedFont); });
-	addLeftButton(tr::exteraless_BoxActionReset(), [=] { apply(QString()); });
+	addLeftButton(tr::lng_exteraless_BoxActionReset(), [=] { apply(QString()); });
 
-	setTitle(tr::exteraless_CustomizeFontTitle());
+	setTitle(tr::lng_exteraless_CustomizeFontTitle());
 
 	const auto topContainer = Ui::CreateChild<Ui::VerticalLayout>(this);
 	setupTop(topContainer);

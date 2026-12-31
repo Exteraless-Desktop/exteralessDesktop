@@ -276,18 +276,18 @@ Fn<void()> badgeClickHandler(not_null<PeerData*> peer) {
 			text = !custom.text.isEmpty()
 				? tr::rich(custom.text)
 				: isExtera
-				? tr::exteraless_DeveloperPopup(tr::now, lt_item, name, tr::rich)
-				: tr::exteraless_SupporterPopup(tr::now, lt_item, name, tr::rich);
+				? tr::lng_exteraless_DeveloperPopup(tr::now, lt_item, name, tr::rich)
+				: tr::lng_exteraless_SupporterPopup(tr::now, lt_item, name, tr::rich);
 		} else if (isExtera) {
 			text = peer->isUser()
-				? tr::exteraless_DeveloperPopup(tr::now, lt_item, name, tr::rich)
-				: tr::exteraless_OfficialResourcePopup(
+				? tr::lng_exteraless_DeveloperPopup(tr::now, lt_item, name, tr::rich)
+				: tr::lng_exteraless_OfficialResourcePopup(
 					tr::now,
 					lt_item,
 					name,
 					tr::rich);
 		} else if (isSupporter) {
-			text = tr::exteraless_SupporterPopup(tr::now, lt_item, name, tr::rich);
+			text = tr::lng_exteraless_SupporterPopup(tr::now, lt_item, name, tr::rich);
 		} else {
 			return;
 		}
@@ -1401,12 +1401,12 @@ namespace {
 		const TextWithEntities &date) {
 	if (flag == u"EXACT"_q || flag == u"INTERPOLATED"_q) {
 		return isSelf
-			? tr::exteraless_CreationDateSelfApproximately(
+			? tr::lng_exteraless_CreationDateSelfApproximately(
 				tr::now,
 				lt_item,
 				date,
 				tr::rich)
-			: tr::exteraless_CreationDateUserApproximately(
+			: tr::lng_exteraless_CreationDateUserApproximately(
 				tr::now,
 				lt_item1,
 				name,
@@ -1415,12 +1415,12 @@ namespace {
 				tr::rich);
 	} else if (flag == u"LT"_q) {
 		return isSelf
-			? tr::exteraless_CreationDateSelfEarlier(
+			? tr::lng_exteraless_CreationDateSelfEarlier(
 				tr::now,
 				lt_item,
 				date,
 				tr::rich)
-			: tr::exteraless_CreationDateUserEarlier(
+			: tr::lng_exteraless_CreationDateUserEarlier(
 				tr::now,
 				lt_item1,
 				name,
@@ -1429,12 +1429,12 @@ namespace {
 				tr::rich);
 	} else if (flag == u"ET"_q) {
 		return isSelf
-			? tr::exteraless_CreationDateSelfLater(
+			? tr::lng_exteraless_CreationDateSelfLater(
 				tr::now,
 				lt_item,
 				date,
 				tr::rich)
-			: tr::exteraless_CreationDateUserLater(
+			: tr::lng_exteraless_CreationDateUserLater(
 				tr::now,
 				lt_item1,
 				name,
@@ -1534,14 +1534,14 @@ void getUserRegistrationDate(
 	const auto formatted = tr::marked(
 		langDayOfMonthFull(base::unixtime::parse(date).date()));
 	return joined
-		? tr::exteraless_JoinDateChat(
+		? tr::lng_exteraless_JoinDateChat(
 			tr::now,
 			lt_item1,
 			name,
 			lt_item2,
 			formatted,
 			tr::rich)
-		: tr::exteraless_CreationDateChat(
+		: tr::lng_exteraless_CreationDateChat(
 			tr::now,
 			lt_item1,
 			name,

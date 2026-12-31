@@ -196,7 +196,7 @@ QRect HtmlWidget::runButtonRect() const {
 		(padding.left()
 			+ st::exteralessWidgetRunIcon.width()
 			+ st::exteralessWidgetRunIconSkip
-			+ st::exteralessWidgetRunFont->width(tr::exteraless_RunWidget(tr::now))
+			+ st::exteralessWidgetRunFont->width(tr::lng_exteraless_RunWidget(tr::now))
 			+ padding.right()),
 		st::exteralessWidgetRunHeight);
 	const auto card = cardRect();
@@ -235,7 +235,7 @@ void HtmlWidget::drawRunButton(
 	p.drawText(
 		iconLeft + icon.width() + st::exteralessWidgetRunIconSkip,
 		button.y() + (button.height() - font->height) / 2 + font->ascent,
-		tr::exteraless_RunWidget(tr::now));
+		tr::lng_exteraless_RunWidget(tr::now));
 }
 
 std::unique_ptr<Tgw::Runtime> HtmlWidget::takeRuntime(

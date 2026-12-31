@@ -835,7 +835,7 @@ FillMenuResult FillSendMenu(
 			menu->addAction(
 				(silent
 					? tr::lng_send_silent_message(tr::now)
-					: tr::exteraless_SendWithSound(tr::now)),
+					: tr::lng_exteraless_SendWithSound(tr::now)),
 				[=] {
 					action({ Api::SendOptions{ .silent = !silent } }, details);
 				},

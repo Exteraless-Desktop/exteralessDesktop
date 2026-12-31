@@ -46,7 +46,7 @@ void ThemeSelectorBox::prepare() {
 void ThemeSelectorBox::setupContent() {
 	using namespace Settings;
 
-	setTitle(tr::exteraless_MessageShotThemeSelectTitle());
+	setTitle(tr::lng_exteraless_MessageShotThemeSelectTitle());
 
 	auto wrap2 = object_ptr<Ui::VerticalLayout>(this);
 	const auto container = wrap2.data();
@@ -162,12 +162,12 @@ void ThemeSelectorBox::setupContent() {
 		const auto type = ExteralessFeatures::MessageShot::getSelectedFromDefault();
 		const auto name = (type != Window::Theme::EmbeddedType(-1))
 			? ExteralessFeatures::MessageShot::embeddedThemeDisplayName(type)
-			: tr::exteraless_MessageShotThemeDefault(tr::now);
+			: tr::lng_exteraless_MessageShotThemeDefault(tr::now);
 		_themeNames.fire_copy(name);
 		_selectedPalette = palette;
 	}, lifetime());
 
-	addButton(tr::exteraless_MessageShotThemeApply(), [=] {
+	addButton(tr::lng_exteraless_MessageShotThemeApply(), [=] {
 		_palettes.fire(std::move(_selectedPalette));
 		closeBox();
 	});

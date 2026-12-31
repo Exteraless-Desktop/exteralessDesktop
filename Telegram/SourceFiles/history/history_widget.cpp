@@ -352,7 +352,7 @@ HistoryWidget::HistoryWidget(
 	st::historyComposeButton)
 , _discuss(
 	this,
-	tr::exteraless_ChannelBottomButtonDiscuss(tr::now).toUpper(),
+	tr::lng_exteraless_ChannelBottomButtonDiscuss(tr::now).toUpper(),
 	st::historyComposeButton)
 , _reportMessages(this, QString(), st::historyComposeButton)
 , _attachToggle(this, st::historyAttach)

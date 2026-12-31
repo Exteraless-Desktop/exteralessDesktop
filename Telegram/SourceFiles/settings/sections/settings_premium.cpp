@@ -1359,7 +1359,7 @@ base::weak_qptr<Ui::RpWidget> Premium::createPinnedToTop(
 
 		const auto &settings = ExteralessSettings::getInstance();
 		if (settings.localPremium()) {
-			return tr::exteraless_LocalPremiumNotice(tr::rich);
+			return tr::lng_exteraless_LocalPremiumNotice(tr::rich);
 		}
 
 		return rpl::conditional(

@@ -48,7 +48,7 @@ void ExportConfig(not_null<Window::SessionController*> controller) {
 	const auto weak = base::make_weak(controller);
 	FileDialog::GetWritePath(
 		Core::App().getFileDialogParent(),
-		tr::exteraless_ExportConfig(tr::now),
+		tr::lng_exteraless_ExportConfig(tr::now),
 		u"Exteraless config (*.json)"_q,
 		initial,
 		[weak](QString &&path) {
@@ -59,8 +59,8 @@ void ExportConfig(not_null<Window::SessionController*> controller) {
 			}
 			if (const auto strong = weak.get()) {
 				strong->showToast(ok
-					? tr::exteraless_ConfigExported(tr::now)
-					: tr::exteraless_ConfigExportFailed(tr::now));
+					? tr::lng_exteraless_ConfigExported(tr::now)
+					: tr::lng_exteraless_ConfigExportFailed(tr::now));
 			}
 		});
 }
@@ -69,7 +69,7 @@ void ImportConfig(not_null<Window::SessionController*> controller) {
 	const auto weak = base::make_weak(controller);
 	FileDialog::GetOpenPath(
 		Core::App().getFileDialogParent(),
-		tr::exteraless_ImportConfig(tr::now),
+		tr::lng_exteraless_ImportConfig(tr::now),
 		u"Exteraless config (*.json)"_q,
 		[weak](FileDialog::OpenResult &&result) {
 			if (result.paths.isEmpty()) {
@@ -81,7 +81,7 @@ void ImportConfig(not_null<Window::SessionController*> controller) {
 				return;
 			}
 			strong->show(Ui::MakeConfirmBox({
-				.text = tr::exteraless_ConfigImportConfirm(),
+				.text = tr::lng_exteraless_ConfigImportConfirm(),
 				.confirmed = [weak, path] {
 					auto error = QString();
 					const auto ok = ConfigBackup::LoadFromFile(path, &error);
@@ -89,13 +89,13 @@ void ImportConfig(not_null<Window::SessionController*> controller) {
 						LOG(("Config import error: %1").arg(error));
 						if (const auto current = weak.get()) {
 							current->showToast(
-								tr::exteraless_ConfigImportFailed(tr::now));
+								tr::lng_exteraless_ConfigImportFailed(tr::now));
 						}
 						return;
 					}
 					Core::Restart();
 				},
-				.confirmText = tr::exteraless_ImportConfig(),
+				.confirmText = tr::lng_exteraless_ImportConfig(),
 				.cancelText = tr::lng_cancel(),
 			}));
 		});
@@ -150,7 +150,7 @@ void BuildTranslator(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 	const auto controller = builder.controller();
 	const auto button = builder.addButton({
 		.id = u"exteraless/translationProvider"_q,
-		.title = tr::exteraless_TranslationProvider(),
+		.title = tr::lng_exteraless_TranslationProvider(),
 		.st = &st::settingsButtonNoIcon,
 		.label = std::move(currentVal),
 		.onClick = [=] {
@@ -171,7 +171,7 @@ void BuildTranslator(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 					}
 				};
 				SingleChoiceBox(box, {
-					.title = tr::exteraless_TranslationProvider(),
+					.title = tr::lng_exteraless_TranslationProvider(),
 					.options = optionLabels,
 					.initialSelection = getIndex(
 						settings->translationProvider()),
@@ -189,7 +189,7 @@ void BuildShowPeerId(SectionBuilder &builder) {
 	const auto settings = &ExteralessSettings::getInstance();
 
 	const auto options = std::vector{
-		tr::exteraless_SettingsShowID_Hide(tr::now),
+		tr::lng_exteraless_SettingsShowID_Hide(tr::now),
 		u"Telegram API"_q,
 		u"Bot API"_q,
 	};
@@ -203,7 +203,7 @@ void BuildShowPeerId(SectionBuilder &builder) {
 	builder.addButton({
 		.id = u"exteraless/showPeerId"_q,
 		.altIds = { u"exteraless/showIdAndDc"_q },
-		.title = tr::exteraless_SettingsShowID(),
+		.title = tr::lng_exteraless_SettingsShowID(),
 		.st = &st::settingsButtonNoIcon,
 		.label = std::move(currentVal),
 		.onClick = [=] {
@@ -214,7 +214,7 @@ void BuildShowPeerId(SectionBuilder &builder) {
 							static_cast<PeerIdDisplay>(index));
 					};
 					SingleChoiceBox(box, {
-						.title = tr::exteraless_SettingsShowID(),
+						.title = tr::lng_exteraless_SettingsShowID(),
 						.options = options,
 						.initialSelection = static_cast<int>(settings->showPeerId()),
 						.callback = save,
@@ -230,13 +230,13 @@ void BuildQoLToggles(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 	BuildTranslator(builder, exteraless);
 	exteraless.addSectionDivider();
 
-	builder.addSubsectionTitle(tr::exteraless_CategoryGeneral());
+	builder.addSubsectionTitle(tr::lng_exteraless_CategoryGeneral());
 
 	const auto controller = builder.controller();
 	exteraless.addToggle({
 		.id = u"exteraless/disableStories"_q,
 		.altIds = { u"exteraless/hideStories"_q },
-		.title = tr::exteraless_DisableStories(),
+		.title = tr::lng_exteraless_DisableStories(),
 		.getter = [=] { return settings->disableStories(); },
 		.setter = [=](bool enabled) {
 			ExteralessSettings::getInstance().setDisableStories(enabled);
@@ -246,22 +246,22 @@ void BuildQoLToggles(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/disableOpenLinkWarning"_q,
-		.title = tr::exteraless_DisableOpenLinkWarning(),
+		.title = tr::lng_exteraless_DisableOpenLinkWarning(),
 		.getter = &ExteralessSettings::disableOpenLinkWarning,
 		.setter = &ExteralessSettings::setDisableOpenLinkWarning,
 	});
 
 	exteraless.addCollapsibleToggle({
 		.id = u"exteraless/similarChannels"_q,
-		.title = tr::exteraless_DisableSimilarChannels(),
+		.title = tr::lng_exteraless_DisableSimilarChannels(),
 		.checkboxes = {
 			NestedEntry{
-				tr::exteraless_CollapseSimilarChannels(tr::now),
+				tr::lng_exteraless_CollapseSimilarChannels(tr::now),
 				[] { return ExteralessSettings::getInstance().collapseSimilarChannels(); },
 				[](bool v) { ExteralessSettings::getInstance().setCollapseSimilarChannels(v); }
 			},
 			NestedEntry{
-				tr::exteraless_HideSimilarChannelsTab(tr::now),
+				tr::lng_exteraless_HideSimilarChannelsTab(tr::now),
 				[] { return ExteralessSettings::getInstance().hideSimilarChannels(); },
 				[](bool v) { ExteralessSettings::getInstance().setHideSimilarChannels(v); }
 			}
@@ -271,14 +271,14 @@ void BuildQoLToggles(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/disableNotificationsDelay"_q,
-		.title = tr::exteraless_DisableNotificationsDelay(),
+		.title = tr::lng_exteraless_DisableNotificationsDelay(),
 		.getter = &ExteralessSettings::disableNotificationsDelay,
 		.setter = &ExteralessSettings::setDisableNotificationsDelay,
 	});
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/vimNavigation"_q,
-		.title = tr::exteraless_VimNavigation(),
+		.title = tr::lng_exteraless_VimNavigation(),
 		.getter = &ExteralessSettings::vimNavigation,
 		.setter = &ExteralessSettings::setVimNavigation,
 		.keywords = { u"vim"_q, u"keyboard"_q, u"navigation"_q, u"hjkl"_q },
@@ -288,7 +288,7 @@ void BuildQoLToggles(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 
 	const auto zalgoButton = builder.addButton({
 		.id = u"exteraless/filterZalgo"_q,
-		.title = tr::exteraless_FilterZalgo(),
+		.title = tr::lng_exteraless_FilterZalgo(),
 		.st = &st::settingsButtonNoIcon,
 		.toggled = rpl::single(settings->filterZalgo()),
 	});
@@ -305,31 +305,31 @@ void BuildQoLToggles(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/improveLinkPreviews"_q,
-		.title = tr::exteraless_ImproveLinkPreviews(),
+		.title = tr::lng_exteraless_ImproveLinkPreviews(),
 		.getter = &ExteralessSettings::improveLinkPreviews,
 		.setter = &ExteralessSettings::setImproveLinkPreviews,
 	});
 	exteraless.addCollapsibleToggle({
 		.id = u"exteraless/confirmations"_q,
-		.title = tr::exteraless_ConfirmationsTitle(),
+		.title = tr::lng_exteraless_ConfirmationsTitle(),
 		.checkboxes = {
 			NestedEntry{
-				tr::exteraless_StickerConfirmation(tr::now),
+				tr::lng_exteraless_StickerConfirmation(tr::now),
 				[] { return ExteralessSettings::getInstance().stickerConfirmation(); },
 				[](bool v) { ExteralessSettings::getInstance().setStickerConfirmation(v); }
 			},
 			NestedEntry{
-				tr::exteraless_GIFConfirmation(tr::now),
+				tr::lng_exteraless_GIFConfirmation(tr::now),
 				[] { return ExteralessSettings::getInstance().gifConfirmation(); },
 				[](bool v) { ExteralessSettings::getInstance().setGifConfirmation(v); }
 			},
 			NestedEntry{
-				tr::exteraless_VoiceConfirmation(tr::now),
+				tr::lng_exteraless_VoiceConfirmation(tr::now),
 				[] { return ExteralessSettings::getInstance().voiceConfirmation(); },
 				[](bool v) { ExteralessSettings::getInstance().setVoiceConfirmation(v); }
 			},
 			NestedEntry{
-				tr::exteraless_RoundConfirmation(tr::now),
+				tr::lng_exteraless_RoundConfirmation(tr::now),
 				[] { return ExteralessSettings::getInstance().roundConfirmation(); },
 				[](bool v) { ExteralessSettings::getInstance().setRoundConfirmation(v); }
 			}
@@ -339,7 +339,7 @@ void BuildQoLToggles(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 	exteraless.addSettingToggle({
 		.id = u"exteraless/showMessageSeconds"_q,
 		.altIds = { u"exteraless/formatTimeWithSeconds"_q },
-		.title = tr::exteraless_SettingsShowMessageSeconds(),
+		.title = tr::lng_exteraless_SettingsShowMessageSeconds(),
 		.getter = &ExteralessSettings::showMessageSeconds,
 		.setter = &ExteralessSettings::setShowMessageSeconds,
 	});
@@ -352,22 +352,22 @@ void BuildQoLToggles(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/spoofWebviewAsAndroid"_q,
-		.title = tr::exteraless_SettingsSpoofWebviewAsAndroid(),
+		.title = tr::lng_exteraless_SettingsSpoofWebviewAsAndroid(),
 		.getter = &ExteralessSettings::spoofWebviewAsAndroid,
 		.setter = &ExteralessSettings::setSpoofWebviewAsAndroid,
 	});
 
 	exteraless.addCollapsibleToggle({
 		.id = u"exteraless/biggerWindow"_q,
-		.title = tr::exteraless_SettingsBiggerWindow(),
+		.title = tr::lng_exteraless_SettingsBiggerWindow(),
 		.checkboxes = {
 			NestedEntry{
-				tr::exteraless_SettingsIncreaseWebviewHeight(tr::now),
+				tr::lng_exteraless_SettingsIncreaseWebviewHeight(tr::now),
 				[] { return ExteralessSettings::getInstance().increaseWebviewHeight(); },
 				[](bool v) { ExteralessSettings::getInstance().setIncreaseWebviewHeight(v); }
 			},
 			NestedEntry{
-				tr::exteraless_SettingsIncreaseWebviewWidth(tr::now),
+				tr::lng_exteraless_SettingsIncreaseWebviewWidth(tr::now),
 				[] { return ExteralessSettings::getInstance().increaseWebviewWidth(); },
 				[](bool v) { ExteralessSettings::getInstance().setIncreaseWebviewWidth(v); }
 			}
@@ -375,16 +375,16 @@ void BuildQoLToggles(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 		.toggledWhenAll = false,
 	});
 
-	builder.addSubsectionTitle(tr::exteraless_ConfigSection());
+	builder.addSubsectionTitle(tr::lng_exteraless_ConfigSection());
 	builder.addButton({
 		.id = u"exteraless/exportConfig"_q,
-		.title = tr::exteraless_ExportConfig(),
+		.title = tr::lng_exteraless_ExportConfig(),
 		.st = &st::settingsButtonNoIcon,
 		.onClick = [=] { ExportConfig(controller); },
 	});
 	builder.addButton({
 		.id = u"exteraless/importConfig"_q,
-		.title = tr::exteraless_ImportConfig(),
+		.title = tr::lng_exteraless_ImportConfig(),
 		.st = &st::settingsButtonNoIcon,
 		.onClick = [=] { ImportConfig(controller); },
 	});
@@ -393,7 +393,7 @@ void BuildQoLToggles(SectionBuilder &builder, ExteralessSectionBuilder &exterale
 const auto kMeta = BuildHelper({
 	.id = ExteralessGeneral::Id(),
 	.parentId = ExteralessMain::Id(),
-	.title = &tr::exteraless_CategoryGeneral,
+	.title = &tr::lng_exteraless_CategoryGeneral,
 	.icon = &st::menuIconShowAll,
 }, [](SectionBuilder &builder) {
 	auto exteraless = ExteralessSectionBuilder(builder);
@@ -406,7 +406,7 @@ const auto kMeta = BuildHelper({
 } // namespace
 
 rpl::producer<QString> ExteralessGeneral::title() {
-	return tr::exteraless_CategoryGeneral();
+	return tr::lng_exteraless_CategoryGeneral();
 }
 
 ExteralessGeneral::ExteralessGeneral(

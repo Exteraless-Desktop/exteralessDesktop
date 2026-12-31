@@ -186,7 +186,7 @@ void WindowsIntegration::refreshCustomJumpList() {
 
 	AddJumpListItem(
 		collection.get(),
-		tr::exteraless_GhostModeShortcut(tr::now),
+		tr::lng_exteraless_GhostModeShortcut(tr::now),
 		u"-ghost"_q,
 		Tray::GhostJumpListIconPath());
 	AddJumpListItem(

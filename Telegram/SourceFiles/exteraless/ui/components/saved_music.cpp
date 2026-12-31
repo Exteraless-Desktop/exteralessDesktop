@@ -490,8 +490,8 @@ namespace {
 
 					contextMenu->addAction(
 						settings.adaptiveCoverColor()
-							? tr::exteraless_DisableColorfulCover(tr::now)
-							: tr::exteraless_EnableColorfulCover(tr::now),
+							? tr::lng_exteraless_DisableColorfulCover(tr::now)
+							: tr::lng_exteraless_EnableColorfulCover(tr::now),
 						crl::guard(musicButton, [=] {
 							auto &instance = ExteralessSettings::getInstance();
 							instance.setAdaptiveCoverColor(

@@ -3716,7 +3716,7 @@ void VoiceRecordBar::stopRecording(StopType type, bool ttlBeforeHide) {
 						});
 						if (ExteralessSettings::getInstance().roundConfirmation()) {
 							_show->showBox(Ui::MakeConfirmBox({
-								.text = tr::exteraless_ConfirmationRound(),
+								.text = tr::lng_exteraless_ConfirmationRound(),
 								.confirmed = std::move(send),
 								.confirmText = tr::lng_send_button(),
 							}));
@@ -3759,7 +3759,7 @@ void VoiceRecordBar::stopRecording(StopType type, bool ttlBeforeHide) {
 			});
 			if (ExteralessSettings::getInstance().voiceConfirmation()) {
 				_show->showBox(Ui::MakeConfirmBox({
-					.text = tr::exteraless_ConfirmationVoice(),
+					.text = tr::lng_exteraless_ConfirmationVoice(),
 					.confirmed = std::move(send),
 					.confirmText = tr::lng_send_button(),
 				}));
@@ -3898,8 +3898,8 @@ void VoiceRecordBar::requestToSendWithOptions(Api::SendOptions options) {
 		if (confirm) {
 			_show->showBox(Ui::MakeConfirmBox({
 				.text = (video
-					? tr::exteraless_ConfirmationRound()
-					: tr::exteraless_ConfirmationVoice()),
+					? tr::lng_exteraless_ConfirmationRound()
+					: tr::lng_exteraless_ConfirmationVoice()),
 				.confirmed = std::move(send),
 				.confirmText = tr::lng_send_button(),
 			}));

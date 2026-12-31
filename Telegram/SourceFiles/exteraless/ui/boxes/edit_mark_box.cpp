@@ -44,7 +44,7 @@ void EditMarkBox::prepare() {
 	newHeight += st::boxPadding.bottom() + st::contactPadding.bottom();
 	setDimensions(st::boxWidth, newHeight);
 
-	addLeftButton(tr::exteraless_BoxActionReset(), [=] {
+	addLeftButton(tr::lng_exteraless_BoxActionReset(), [=] {
 		_text->setText(_defaultValue);
 	});
 	addButton(tr::lng_settings_save(), [=] { save(); });

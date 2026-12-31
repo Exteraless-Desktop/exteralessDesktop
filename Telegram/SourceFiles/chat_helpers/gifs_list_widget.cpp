@@ -554,7 +554,7 @@ void GifsListWidget::selectInlineResult(
 				&& _requireConfirmation
 				&& !needsCaption) {
 				_show->showBox(Ui::MakeConfirmBox({
-					.text = tr::exteraless_ConfirmationGIF(),
+					.text = tr::lng_exteraless_ConfirmationGIF(),
 					.confirmed = sendGIFCallback,
 					.confirmText = tr::lng_send_button(),
 				}));

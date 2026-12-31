@@ -58,14 +58,14 @@ Fn<void()> ClearDeletedMessagesHandler(
 		ID topicId) {
 	return [=] {
 		controller->show(Ui::MakeConfirmBox({
-			.text = tr::exteraless_ClearDeletedMessagesText(tr::now),
+			.text = tr::lng_exteraless_ClearDeletedMessagesText(tr::now),
 			.confirmed = [=](Fn<void()> &&close) {
 				ExteralessMessages::clearDeletedMessages(peer, topicId);
 				peer->owner().history(peer)->destroyDeletedMessages(
 					MsgId(topicId));
 				close();
 			},
-			.confirmText = tr::exteraless_ClearDeletedMessagesActionText(tr::now),
+			.confirmText = tr::lng_exteraless_ClearDeletedMessagesActionText(tr::now),
 			.cancelText = tr::lng_cancel(),
 			.confirmStyle = &st::attentionBoxButton,
 		}));
@@ -249,7 +249,7 @@ Fn<void()> DeleteMyMessagesHandler(
 	return [=] {
 		if (!controller->showFrozenError()) {
 			controller->show(Ui::MakeConfirmBox({
-				.text = tr::exteraless_DeleteOwnMessagesConfirmation(tr::now),
+				.text = tr::lng_exteraless_DeleteOwnMessagesConfirmation(tr::now),
 				.confirmed = [=](Fn<void()> &&close) {
 					DeleteMyMessagesAfterConfirm(peer);
 					close();
@@ -300,7 +300,7 @@ void AddExteralessActions(
 		.fillSubmenu = [=](not_null<Ui::PopupMenu*> menu) {
 			const auto addAction = Ui::Menu::CreateAddActionCallback(menu);
 			if (showFilters) {
-				addAction(tr::exteraless_ViewFiltersMenuText(tr::now), [=] {
+				addAction(tr::lng_exteraless_ViewFiltersMenuText(tr::now), [=] {
 					const auto id = getDialogIdFromPeer(peerData);
 					sessionController->dialogId = id;
 					sessionController->showExclude = true;
@@ -314,8 +314,8 @@ void AddExteralessActions(
 			if (filteredToggleShown) {
 				addAction(
 					(*filteredToggleShown
-						? tr::exteraless_HideFilteredMessagesMenuText(tr::now)
-						: tr::exteraless_ShowFilteredMessagesMenuText(tr::now)),
+						? tr::lng_exteraless_HideFilteredMessagesMenuText(tr::now)
+						: tr::lng_exteraless_ShowFilteredMessagesMenuText(tr::now)),
 					[=] {
 						FiltersController::toggleFilteredMessagesShown(
 							peerData);
@@ -325,7 +325,7 @@ void AddExteralessActions(
 						: &st::menuIconCaptionShow));
 			}
 			if (saveDeletedMessages) {
-				addAction(tr::exteraless_ViewDeletedMenuText(tr::now), [=] {
+				addAction(tr::lng_exteraless_ViewDeletedMenuText(tr::now), [=] {
 					const auto window
 						= sessionController->session().tryResolveWindow();
 					if (window) {
@@ -340,7 +340,7 @@ void AddExteralessActions(
 					addAction({ .isSeparator = true });
 				}
 				addAction({
-					.text = tr::exteraless_ClearDeletedMenuText(tr::now),
+					.text = tr::lng_exteraless_ClearDeletedMenuText(tr::now),
 					.handler = ClearDeletedMessagesHandler(
 						sessionController,
 						peerData,
@@ -458,7 +458,7 @@ void AddJumpToBeginningAction(
 			Window::SectionShow::Way::Forward);
 	};
 
-	addCallback(tr::exteraless_JumpToBeginning(tr::now), [=] {
+	addCallback(tr::lng_exteraless_JumpToBeginning(tr::now), [=] {
 		auto &data = controller->session().data();
 		if (user) {
 			jumpToDate(data.history(user), showPeerHistory);
@@ -531,8 +531,8 @@ void AddShadowBanAction(
 
 	addCallback({
 		.text = (shadowBanned
-			? tr::exteraless_FiltersQuickUnshadowBan(tr::now)
-			: tr::exteraless_FiltersQuickShadowBan(tr::now)),
+			? tr::lng_exteraless_FiltersQuickUnshadowBan(tr::now)
+			: tr::lng_exteraless_FiltersQuickShadowBan(tr::now)),
 		.handler = toggleShadowBan,
 		.icon = shadowBanned ? &st::menuIconShowInChat : &st::menuIconStealth,
 	});
@@ -558,7 +558,7 @@ void AddDeleteOwnMessagesAction(
 		return;
 	}
 	addCallback(
-		tr::exteraless_DeleteOwnMessages(tr::now),
+		tr::lng_exteraless_DeleteOwnMessages(tr::now),
 		DeleteMyMessagesHandler(sessionController, peerData),
 		&st::menuIconTTL);
 }
@@ -580,7 +580,7 @@ void AddHistoryAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item) {
 
 	const auto history = item->history();
 	const auto itemId = item->fullId();
-	menu->addAction(tr::exteraless_EditsHistoryMenuText(tr::now), [=] {
+	menu->addAction(tr::lng_exteraless_EditsHistoryMenuText(tr::now), [=] {
 		if (const auto window = history->session().tryResolveWindow()) {
 			window->showSection(
 				std::make_shared<MessageHistory::SectionMemento>(
@@ -604,7 +604,7 @@ void AddHideMessageAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item) {
 	const auto history = item->history();
 	const auto owner = &history->owner();
 	const auto itemId = item->fullId();
-	menu->addAction(tr::exteraless_ContextHideMessage(tr::now), [=] {
+	menu->addAction(tr::lng_exteraless_ContextHideMessage(tr::now), [=] {
 		const auto item = owner->message(itemId);
 		if (!item) {
 			return;
@@ -636,7 +636,7 @@ void AddUserMessagesAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item) {
 		return;
 	}
 	const auto itemId = item->fullId();
-	menu->addAction(tr::exteraless_UserMessagesMenuText(tr::now), [=] {
+	menu->addAction(tr::lng_exteraless_UserMessagesMenuText(tr::now), [=] {
 		const auto item = history->owner().message(itemId);
 		if (!item) {
 			return;
@@ -729,7 +729,7 @@ void AddMessageDetailsAction(
 	const auto callback = Ui::Menu::CreateAddActionCallback(menu);
 
 	callback(Window::PeerMenuCallback::Args{
-		.text = tr::exteraless_MessageDetailsPC(tr::now),
+		.text = tr::lng_exteraless_MessageDetailsPC(tr::now),
 		.handler = nullptr,
 		.icon = &st::menuIconInfo,
 		.fillSubmenu = [&](not_null<Ui::PopupMenu*> menu2) {
@@ -738,7 +738,7 @@ void AddMessageDetailsAction(
 					menu2->addAction(Ui::ContextActionWithSubText(
 						menu2->menu(),
 						st::menuIconShowInChat,
-						tr::exteraless_MessageDetailsViewsPC(tr::now),
+						tr::lng_exteraless_MessageDetailsViewsPC(tr::now),
 						messageViews));
 				}
 
@@ -746,7 +746,7 @@ void AddMessageDetailsAction(
 					menu2->addAction(Ui::ContextActionWithSubText(
 						menu2->menu(),
 						st::menuIconViewReplies,
-						tr::exteraless_MessageDetailsSharesPC(tr::now),
+						tr::lng_exteraless_MessageDetailsSharesPC(tr::now),
 						messageForwards));
 				}
 
@@ -762,14 +762,14 @@ void AddMessageDetailsAction(
 			menu2->addAction(Ui::ContextActionWithSubText(
 				menu2->menu(),
 				st::menuIconSchedule,
-				tr::exteraless_MessageDetailsDatePC(tr::now),
+				tr::lng_exteraless_MessageDetailsDatePC(tr::now),
 				formatDateTime(messageDate)));
 
 			if (view && view->displayedEditDate()) {
 				menu2->addAction(Ui::ContextActionWithSubText(
 					menu2->menu(),
 					st::menuIconEdit,
-					tr::exteraless_MessageDetailsEditedDatePC(tr::now),
+					tr::lng_exteraless_MessageDetailsEditedDatePC(tr::now),
 					formatDateTime(messageEditDate)));
 			}
 
@@ -777,7 +777,7 @@ void AddMessageDetailsAction(
 				menu2->addAction(Ui::ContextActionWithSubText(
 					menu2->menu(),
 					st::menuIconTTL,
-					tr::exteraless_MessageDetailsForwardedDatePC(tr::now),
+					tr::lng_exteraless_MessageDetailsForwardedDatePC(tr::now),
 					formatDateTime(messageForwardedDate)));
 			}
 
@@ -788,7 +788,7 @@ void AddMessageDetailsAction(
 					menu2->addAction(Ui::ContextActionWithSubText(
 						menu2->menu(),
 						st::menuIconDownload,
-						tr::exteraless_MessageDetailsFileSizePC(tr::now),
+						tr::lng_exteraless_MessageDetailsFileSizePC(tr::now),
 						mediaSize));
 				}
 
@@ -796,7 +796,7 @@ void AddMessageDetailsAction(
 					menu2->addAction(Ui::ContextActionWithSubText(
 						menu2->menu(),
 						st::menuIconShowAll,
-						tr::exteraless_MessageDetailsMimeTypePC(tr::now),
+						tr::lng_exteraless_MessageDetailsMimeTypePC(tr::now),
 						mediaMime));
 				}
 
@@ -808,7 +808,7 @@ void AddMessageDetailsAction(
 					menu2->addAction(Ui::ContextActionWithSubText(
 						menu2->menu(),
 						st::exteralessEditsHistoryIcon,
-						tr::exteraless_MessageDetailsFileNamePC(tr::now),
+						tr::lng_exteraless_MessageDetailsFileNamePC(tr::now),
 						shortified,
 						[=] {
 							QGuiApplication::clipboard()->setText(mediaName);
@@ -819,7 +819,7 @@ void AddMessageDetailsAction(
 					menu2->addAction(Ui::ContextActionWithSubText(
 						menu2->menu(),
 						st::menuIconStats,
-						tr::exteraless_MessageDetailsResolutionPC(tr::now),
+						tr::lng_exteraless_MessageDetailsResolutionPC(tr::now),
 						mediaResolution));
 				}
 
@@ -827,7 +827,7 @@ void AddMessageDetailsAction(
 					menu2->addAction(Ui::ContextActionWithSubText(
 						menu2->menu(),
 						st::menuIconSoundOn,
-						tr::exteraless_MessageDetailsBitratePC(tr::now),
+						tr::lng_exteraless_MessageDetailsBitratePC(tr::now),
 						mediaBitrate));
 				}
 
@@ -841,7 +841,7 @@ void AddMessageDetailsAction(
 							Ui::ContextActionWithSubText(
 								menu2->menu(),
 								st::menuIconDevices,
-								tr::exteraless_MessageDetailsPlatformPC(tr::now),
+								tr::lng_exteraless_MessageDetailsPlatformPC(tr::now),
 								details.platform));
 					}
 					if (const auto location = details.location) {
@@ -858,7 +858,7 @@ void AddMessageDetailsAction(
 							Ui::ContextActionWithSubText(
 								menu2->menu(),
 								st::menuIconAddress,
-								tr::exteraless_MessageDetailsLocationPC(tr::now),
+								tr::lng_exteraless_MessageDetailsLocationPC(tr::now),
 								latitude + u", "_q + longitude,
 								[=] {
 									File::OpenUrl(
@@ -873,7 +873,7 @@ void AddMessageDetailsAction(
 					menu2->addAction(Ui::ContextActionWithSubText(
 						menu2->menu(),
 						st::menuIconBoosts,
-						tr::exteraless_MessageDetailsDatacenterPC(tr::now),
+						tr::lng_exteraless_MessageDetailsDatacenterPC(tr::now),
 						mediaDC));
 				}
 
@@ -935,7 +935,7 @@ void AddRepeatMessageAction(
 	const auto itemId = item->fullId();
 	const auto session = &history->session();
 
-	menu->addAction(tr::exteraless_RepeatMessage(tr::now), [=] {
+	menu->addAction(tr::lng_exteraless_RepeatMessage(tr::now), [=] {
 		const auto currentItem = history->owner().message(itemId);
 		if (!currentItem) {
 			return;
@@ -1061,7 +1061,7 @@ void AddReadUntilAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item) {
 
 	const auto history = readItem->history();
 	const auto itemId = readItem->fullId();
-	menu->addAction(tr::exteraless_ReadUntilMenuText(tr::now), [=] {
+	menu->addAction(tr::lng_exteraless_ReadUntilMenuText(tr::now), [=] {
 		const auto readItem = history->owner().message(itemId);
 		if (!readItem) {
 			return;
@@ -1100,7 +1100,7 @@ void AddBurnAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item) {
 
 	const auto history = item->history();
 	const auto itemId = item->fullId();
-	menu->addAction(tr::exteraless_ExpireMediaContextMenuText(tr::now), [=] {
+	menu->addAction(tr::lng_exteraless_ExpireMediaContextMenuText(tr::now), [=] {
 		const auto ids = MTP_vector<MTPint>(1, MTP_int(itemId.msg));
 		history->session().api().request(MTPmessages_ReadMessageContents(
 			ids
@@ -1131,7 +1131,7 @@ void AddCreateFilterAction(
 	}
 
 	const auto dialogId = getDialogIdFromPeer(item->history()->peer);
-	menu->addAction(tr::exteraless_RegexFilterQuickAdd(tr::now), [=] {
+	menu->addAction(tr::lng_exteraless_RegexFilterQuickAdd(tr::now), [=] {
 		auto filter = RegexFilter();
 		filter.text = selectedText.toStdString();
 		filter.enabled = true;

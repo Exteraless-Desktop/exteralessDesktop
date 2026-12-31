@@ -357,7 +357,7 @@ QString embeddedThemeDisplayName(Window::Theme::EmbeddedType type) {
 	case Window::Theme::EmbeddedType::NightGreen:
 		return tr::lng_settings_theme_night(tr::now);
 	}
-	return tr::exteraless_MessageShotThemeDefault(tr::now);
+	return tr::lng_exteraless_MessageShotThemeDefault(tr::now);
 }
 
 QString resolveThemeName() {
@@ -370,7 +370,7 @@ QString resolveThemeName() {
 			shot.embeddedThemeType());
 		return embeddedThemeDisplayName(type);
 	}
-	return tr::exteraless_MessageShotThemeDefault(tr::now);
+	return tr::lng_exteraless_MessageShotThemeDefault(tr::now);
 }
 
 std::shared_ptr<style::palette> getPersistedPalette() {

@@ -296,7 +296,7 @@ QString GetAccountName(uint64 userId) {
 
 QString PickerLabel(uint64 userId) {
 	return (userId == 0)
-		? tr::exteraless_GhostModeGlobalSettings(tr::now)
+		? tr::lng_exteraless_GhostModeGlobalSettings(tr::now)
 		: GetAccountName(userId);
 }
 
@@ -321,8 +321,8 @@ void SelectGhostProfile(
 
 	if (wasGlobal != nowGlobal) {
 		controller->showToast(nowGlobal
-			? tr::exteraless_GhostModeSwitchedToGlobalSettings(tr::now)
-			: tr::exteraless_GhostModeSwitchedToIndividualSettings(tr::now));
+			? tr::lng_exteraless_GhostModeSwitchedToGlobalSettings(tr::now)
+			: tr::lng_exteraless_GhostModeSwitchedToIndividualSettings(tr::now));
 	}
 }
 
@@ -371,7 +371,7 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 
 			const auto title = AddSubsectionTitle(
 				container,
-				tr::exteraless_GhostEssentialsHeader());
+				tr::lng_exteraless_GhostEssentialsHeader());
 
 			const auto pickerButton = Ui::CreateChild<Ui::LinkButton>(
 				container.get(),
@@ -416,35 +416,35 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 
 			auto checkboxes = std::vector{
 				NestedEntry{
-					tr::exteraless_DontReadMessages(tr::now),
+					tr::lng_exteraless_DontReadMessages(tr::now),
 					[state] { return !ExteralessSettings::ghost(state->selectedUserId.current()).sendReadMessages(); },
 					[state](bool v) { ExteralessSettings::ghost(state->selectedUserId.current()).setSendReadMessages(!v); },
 					[state] { return ExteralessSettings::ghost(state->selectedUserId.current()).sendReadMessagesLocked(); },
 					[state](bool v) { ExteralessSettings::ghost(state->selectedUserId.current()).setSendReadMessagesLocked(v); }
 				},
 				NestedEntry{
-					tr::exteraless_DontReadStories(tr::now),
+					tr::lng_exteraless_DontReadStories(tr::now),
 					[state] { return !ExteralessSettings::ghost(state->selectedUserId.current()).sendReadStories(); },
 					[state](bool v) { ExteralessSettings::ghost(state->selectedUserId.current()).setSendReadStories(!v); },
 					[state] { return ExteralessSettings::ghost(state->selectedUserId.current()).sendReadStoriesLocked(); },
 					[state](bool v) { ExteralessSettings::ghost(state->selectedUserId.current()).setSendReadStoriesLocked(v); }
 				},
 				NestedEntry{
-					tr::exteraless_DontSendOnlinePackets(tr::now),
+					tr::lng_exteraless_DontSendOnlinePackets(tr::now),
 					[state] { return !ExteralessSettings::ghost(state->selectedUserId.current()).sendOnlinePackets(); },
 					[state](bool v) { ExteralessSettings::ghost(state->selectedUserId.current()).setSendOnlinePackets(!v); },
 					[state] { return ExteralessSettings::ghost(state->selectedUserId.current()).sendOnlinePacketsLocked(); },
 					[state](bool v) { ExteralessSettings::ghost(state->selectedUserId.current()).setSendOnlinePacketsLocked(v); }
 				},
 				NestedEntry{
-					tr::exteraless_DontSendUploadProgress(tr::now),
+					tr::lng_exteraless_DontSendUploadProgress(tr::now),
 					[state] { return !ExteralessSettings::ghost(state->selectedUserId.current()).sendUploadProgress(); },
 					[state](bool v) { ExteralessSettings::ghost(state->selectedUserId.current()).setSendUploadProgress(!v); },
 					[state] { return ExteralessSettings::ghost(state->selectedUserId.current()).sendUploadProgressLocked(); },
 					[state](bool v) { ExteralessSettings::ghost(state->selectedUserId.current()).setSendUploadProgressLocked(v); }
 				},
 				NestedEntry{
-					tr::exteraless_SendOfflinePacketAfterOnline(tr::now),
+					tr::lng_exteraless_SendOfflinePacketAfterOnline(tr::now),
 					[state] { return ExteralessSettings::ghost(state->selectedUserId.current()).sendOfflinePacketAfterOnline(); },
 					[state](bool v) { ExteralessSettings::ghost(state->selectedUserId.current()).setSendOfflinePacketAfterOnline(v); },
 					[state] { return ExteralessSettings::ghost(state->selectedUserId.current()).sendOfflinePacketAfterOnlineLocked(); },
@@ -454,10 +454,10 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 
 			auto collapsible = AddCollapsibleToggle(
 				container,
-				tr::exteraless_GhostModeToggle(),
+				tr::lng_exteraless_GhostModeToggle(),
 				std::move(checkboxes),
 				true,
-				tr::exteraless_GhostModeOptionShiftDescription(tr::now));
+				tr::lng_exteraless_GhostModeOptionShiftDescription(tr::now));
 			state->refreshCheckboxes = std::move(collapsible.refresh);
 			if (wctx.highlights && collapsible.widget) {
 				wctx.highlights->push_back(std::make_pair(
@@ -467,7 +467,7 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 
 			const auto markReadButton = AddButtonWithIcon(
 				container,
-				tr::exteraless_MarkReadAfterAction(),
+				tr::lng_exteraless_MarkReadAfterAction(),
 				st::settingsButtonNoIcon);
 			if (wctx.highlights) {
 				wctx.highlights->push_back(std::make_pair(
@@ -494,12 +494,12 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 				},
 				container->lifetime());
 			AddSkip(container);
-			AddDividerText(container, tr::exteraless_MarkReadAfterActionDescription());
+			AddDividerText(container, tr::lng_exteraless_MarkReadAfterActionDescription());
 
 			AddSkip(container);
 			const auto scheduleButton = AddButtonWithIcon(
 				container,
-				tr::exteraless_UseScheduledMessages(),
+				tr::lng_exteraless_UseScheduledMessages(),
 				st::settingsButtonNoIcon);
 			if (wctx.highlights) {
 				wctx.highlights->push_back(std::make_pair(
@@ -526,13 +526,13 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 				},
 				container->lifetime());
 			AddSkip(container);
-			AddDividerText(container, tr::exteraless_UseScheduledMessagesDescription());
+			AddDividerText(container, tr::lng_exteraless_UseScheduledMessagesDescription());
 
 			AddSkip(container);
 			const auto silentOptions = std::vector<QString>{
-				tr::exteraless_SendWithoutSoundByDefaultNever(tr::now),
-				tr::exteraless_SendWithoutSoundByDefaultInGhostMode(tr::now),
-				tr::exteraless_SendWithoutSoundByDefaultAlways(tr::now),
+				tr::lng_exteraless_SendWithoutSoundByDefaultNever(tr::now),
+				tr::lng_exteraless_SendWithoutSoundByDefaultInGhostMode(tr::now),
+				tr::lng_exteraless_SendWithoutSoundByDefaultAlways(tr::now),
 			};
 			auto silentOptionText = state->selectedUserId.value(
 			) | rpl::map([=](uint64 id) {
@@ -543,7 +543,7 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 			}) | rpl::flatten_latest();
 			const auto silentButton = AddButtonWithLabel(
 				container,
-				tr::exteraless_SendWithoutSoundByDefault(),
+				tr::lng_exteraless_SendWithoutSoundByDefault(),
 				std::move(silentOptionText),
 				st::settingsButtonNoIcon);
 			if (wctx.highlights) {
@@ -559,7 +559,7 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 							static_cast<SendWithoutSoundOption>(index));
 					};
 					SingleChoiceBox(box, {
-						.title = tr::exteraless_SendWithoutSoundByDefault(),
+						.title = tr::lng_exteraless_SendWithoutSoundByDefault(),
 						.options = silentOptions,
 						.initialSelection = static_cast<int>(
 							ExteralessSettings::ghost(state->selectedUserId.current()
@@ -569,12 +569,12 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 				}));
 			});
 			AddSkip(container);
-			AddDividerText(container, tr::exteraless_SendWithoutSoundByDefaultDescription());
+			AddDividerText(container, tr::lng_exteraless_SendWithoutSoundByDefaultDescription());
 
 			AddSkip(container);
 			const auto suggestGhostModeButton = AddButtonWithIcon(
 				container,
-				tr::exteraless_SuggestGhostModeBeforeViewingStory(),
+				tr::lng_exteraless_SuggestGhostModeBeforeViewingStory(),
 				st::settingsButtonNoIcon);
 			if (wctx.highlights) {
 				wctx.highlights->push_back(std::make_pair(
@@ -597,7 +597,7 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 				},
 				container->lifetime());
 			AddSkip(container);
-			AddDividerText(container, tr::exteraless_SuggestGhostModeBeforeViewingStoryDescription());
+			AddDividerText(container, tr::lng_exteraless_SuggestGhostModeBeforeViewingStoryDescription());
 
 			const auto showMenu = [=] {
 				state->menu = base::make_unique_q<Ui::PopupMenu>(
@@ -608,7 +608,7 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 					base::make_unique_q<GlobalAction>(
 						state->menu->menu(),
 						st::defaultPopupMenu.menu,
-						tr::exteraless_GhostModeGlobalSettings(tr::now),
+						tr::lng_exteraless_GhostModeGlobalSettings(tr::now),
 						state->selectedUserId.current() == 0,
 						[=] { SelectGhostProfile(controller, state, 0); }));
 
@@ -636,27 +636,27 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 		}, [&](const SearchContext &sctx) {
 			sctx.entries->push_back({
 				.id = u"exteraless/ghostModeToggle"_q,
-				.title = tr::exteraless_GhostModeToggle(tr::now),
+				.title = tr::lng_exteraless_GhostModeToggle(tr::now),
 				.section = sctx.sectionId,
 			});
 			sctx.entries->push_back({
 				.id = u"exteraless/markReadAfterAction"_q,
-				.title = tr::exteraless_MarkReadAfterAction(tr::now),
+				.title = tr::lng_exteraless_MarkReadAfterAction(tr::now),
 				.section = sctx.sectionId,
 			});
 			sctx.entries->push_back({
 				.id = u"exteraless/useScheduledMessages"_q,
-				.title = tr::exteraless_UseScheduledMessages(tr::now),
+				.title = tr::lng_exteraless_UseScheduledMessages(tr::now),
 				.section = sctx.sectionId,
 			});
 			sctx.entries->push_back({
 				.id = u"exteraless/sendWithoutSound"_q,
-				.title = tr::exteraless_SendWithoutSoundByDefault(tr::now),
+				.title = tr::lng_exteraless_SendWithoutSoundByDefault(tr::now),
 				.section = sctx.sectionId,
 			});
 			sctx.entries->push_back({
 				.id = u"exteraless/suggestGhostModeBeforeViewingStory"_q,
-				.title = tr::exteraless_SuggestGhostModeBeforeViewingStory(tr::now),
+				.title = tr::lng_exteraless_SuggestGhostModeBeforeViewingStory(tr::now),
 				.section = sctx.sectionId,
 			});
 		});
@@ -664,17 +664,17 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 }
 
 void BuildSpyEssentials(SectionBuilder &builder, ExteralessSectionBuilder &exteraless) {
-	builder.addSubsectionTitle(tr::exteraless_SpyEssentialsHeader());
+	builder.addSubsectionTitle(tr::lng_exteraless_SpyEssentialsHeader());
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/saveDeletedMessages"_q,
-		.title = tr::exteraless_SaveDeletedMessages(),
+		.title = tr::lng_exteraless_SaveDeletedMessages(),
 		.getter = &ExteralessSettings::saveDeletedMessages,
 		.setter = &ExteralessSettings::setSaveDeletedMessages,
 	});
 	exteraless.addSettingToggle({
 		.id = u"exteraless/saveMessagesHistory"_q,
-		.title = tr::exteraless_SaveMessagesHistory(),
+		.title = tr::lng_exteraless_SaveMessagesHistory(),
 		.getter = &ExteralessSettings::saveMessagesHistory,
 		.setter = &ExteralessSettings::setSaveMessagesHistory,
 	});
@@ -683,24 +683,24 @@ void BuildSpyEssentials(SectionBuilder &builder, ExteralessSectionBuilder &exter
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/saveForBots"_q,
-		.title = tr::exteraless_MessageSavingSaveForBots(),
+		.title = tr::lng_exteraless_MessageSavingSaveForBots(),
 		.getter = &ExteralessSettings::saveForBots,
 		.setter = &ExteralessSettings::setSaveForBots,
 	});
 }
 
 void BuildOther(SectionBuilder &builder, ExteralessSectionBuilder &exteraless) {
-	builder.addSubsectionTitle(tr::exteraless_MessageSavingOtherHeader());
+	builder.addSubsectionTitle(tr::lng_exteraless_MessageSavingOtherHeader());
 
 	exteraless.addSettingToggle({
 		.id = u"exteraless/localPremium"_q,
-		.title = tr::exteraless_LocalPremium(),
+		.title = tr::lng_exteraless_LocalPremium(),
 		.getter = &ExteralessSettings::localPremium,
 		.setter = &ExteralessSettings::setLocalPremium,
 	});
 	exteraless.addSettingToggle({
 		.id = u"exteraless/disableAds"_q,
-		.title = tr::exteraless_DisableAds(),
+		.title = tr::lng_exteraless_DisableAds(),
 		.getter = &ExteralessSettings::disableAds,
 		.setter = &ExteralessSettings::setDisableAds,
 	});

@@ -269,7 +269,7 @@ void BottomControls::setupButtons() {
 			st::historyComposeButton);
 		_discuss = std::make_unique<Ui::FlatButton>(
 			this,
-			tr::exteraless_ChannelBottomButtonDiscuss(tr::now, tr::upper),
+			tr::lng_exteraless_ChannelBottomButtonDiscuss(tr::now, tr::upper),
 			st::historyComposeButton);
 		_reportMessages = std::make_unique<Ui::FlatButton>(
 			this,

@@ -79,7 +79,7 @@ bool ResolveUser(
 
 			Core::App().hideMediaView();
 			controller->show(
-				Ui::MakeInformBox(tr::exteraless_UserNotFoundMessage()));
+				Ui::MakeInformBox(tr::lng_exteraless_UserNotFoundMessage()));
 		}));
 
 	return true;
@@ -110,7 +110,7 @@ bool ResolveChat(
 
 			Core::App().hideMediaView();
 			controller->show(
-				Ui::MakeInformBox(tr::exteraless_UserNotFoundMessage()));
+				Ui::MakeInformBox(tr::lng_exteraless_UserNotFoundMessage()));
 		}));
 
 	return true;

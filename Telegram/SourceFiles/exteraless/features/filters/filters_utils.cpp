@@ -83,7 +83,7 @@ TextWithEntities ChangeSummaryText(const ApplyChanges &changes) {
 	if (!changes.newFilters.empty()) {
 		AppendChangeSummary(
 			result,
-			tr::exteraless_FiltersSheetNewFilters(
+			tr::lng_exteraless_FiltersSheetNewFilters(
 				tr::now,
 				lt_count,
 				int(changes.newFilters.size()),
@@ -92,7 +92,7 @@ TextWithEntities ChangeSummaryText(const ApplyChanges &changes) {
 	if (!changes.removeFiltersById.empty()) {
 		AppendChangeSummary(
 			result,
-			tr::exteraless_FiltersSheetRemovedFilters(
+			tr::lng_exteraless_FiltersSheetRemovedFilters(
 				tr::now,
 				lt_count,
 				int(changes.removeFiltersById.size()),
@@ -101,7 +101,7 @@ TextWithEntities ChangeSummaryText(const ApplyChanges &changes) {
 	if (!changes.filtersOverrides.empty()) {
 		AppendChangeSummary(
 			result,
-			tr::exteraless_FiltersSheetUpdatedFilters(
+			tr::lng_exteraless_FiltersSheetUpdatedFilters(
 				tr::now,
 				lt_count,
 				int(changes.filtersOverrides.size()),
@@ -110,7 +110,7 @@ TextWithEntities ChangeSummaryText(const ApplyChanges &changes) {
 	if (!changes.newExclusions.empty()) {
 		AppendChangeSummary(
 			result,
-			tr::exteraless_FiltersSheetNewExclusions(
+			tr::lng_exteraless_FiltersSheetNewExclusions(
 				tr::now,
 				lt_count,
 				int(changes.newExclusions.size()),
@@ -119,7 +119,7 @@ TextWithEntities ChangeSummaryText(const ApplyChanges &changes) {
 	if (!changes.removeExclusions.empty()) {
 		AppendChangeSummary(
 			result,
-			tr::exteraless_FiltersSheetRemovedExclusions(
+			tr::lng_exteraless_FiltersSheetRemovedExclusions(
 				tr::now,
 				lt_count,
 				int(changes.removeExclusions.size()),
@@ -128,7 +128,7 @@ TextWithEntities ChangeSummaryText(const ApplyChanges &changes) {
 	if (!changes.peersToBeResolved.empty()) {
 		AppendChangeSummary(
 			result,
-			tr::exteraless_FiltersSheetDialogsToResolve(
+			tr::lng_exteraless_FiltersSheetDialogsToResolve(
 				tr::now,
 				lt_count,
 				int(changes.peersToBeResolved.size()),
@@ -287,7 +287,7 @@ void ResolveFilterBackupPeers(const std::vector<QString> &peerHints) {
 
 void FilterUtils::importFromLink(const QString &link) {
 	if (link.isEmpty()) {
-		Ui::Toast::Show(tr::exteraless_FiltersToastFailFetch(tr::now));
+		Ui::Toast::Show(tr::lng_exteraless_FiltersToastFailFetch(tr::now));
 		return;
 	}
 
@@ -312,7 +312,7 @@ void FilterUtils::importFromLink(const QString &link) {
 
 			if (jsonString.isNull()) {
 				LOG(("FilterUtils: Invalid response."));
-				Ui::Toast::Show(tr::exteraless_FiltersToastFailImport(tr::now));
+				Ui::Toast::Show(tr::lng_exteraless_FiltersToastFailImport(tr::now));
 
 				reply->deleteLater();
 				return;
@@ -377,7 +377,7 @@ void FilterUtils::publishFilters() {
 				LOG(("Failed to publish filters to dpaste, error: %1"
 				).arg(reply->errorString()));
 
-				Ui::Toast::Show(tr::exteraless_FiltersToastFailPublish(tr::now));
+				Ui::Toast::Show(tr::lng_exteraless_FiltersToastFailPublish(tr::now));
 			}
 			reply->deleteLater();
 		});
@@ -388,20 +388,20 @@ void FilterUtils::importFromJson(const QByteArray &json) {
 	const auto document = QJsonDocument::fromJson(json, &error);
 
 	if (error.error != QJsonParseError::NoError) {
-		Ui::Toast::Show(tr::exteraless_FiltersToastFailImport(tr::now));
+		Ui::Toast::Show(tr::lng_exteraless_FiltersToastFailImport(tr::now));
 		LOG(("FilterUtils: Failed to parse JSON, error: %1"
 		).arg(error.errorString()));
 		return;
 	}
 	if (!document.isObject()) {
-		Ui::Toast::Show(tr::exteraless_FiltersToastFailImport(tr::now));
+		Ui::Toast::Show(tr::lng_exteraless_FiltersToastFailImport(tr::now));
 		LOG(("FilterUtils: not an object received in JSON"));
 		return;
 	}
 	const auto changes = prepareChanges(document.object());
 
 	if (!HasChanges(changes)) {
-		Ui::Toast::Show(tr::exteraless_FiltersToastFailNoChanges(tr::now));
+		Ui::Toast::Show(tr::lng_exteraless_FiltersToastFailNoChanges(tr::now));
 		LOG(("FilterUtils: received empty changes"));
 		return;
 	}
@@ -412,14 +412,14 @@ void FilterUtils::importFromJson(const QByteArray &json) {
 			close();
 			try {
 				applyChanges(changes);
-				Ui::Toast::Show(tr::exteraless_FiltersToastSuccess(tr::now));
+				Ui::Toast::Show(tr::lng_exteraless_FiltersToastSuccess(tr::now));
 			} catch (...) {
 				LOG(("FilterUtils: Failed to apply import changes"));
-				Ui::Toast::Show(tr::exteraless_FiltersToastFailImport(tr::now));
+				Ui::Toast::Show(tr::lng_exteraless_FiltersToastFailImport(tr::now));
 			}
 		},
-		.confirmText = tr::exteraless_FiltersMenuImport(),
-		.title = tr::exteraless_FiltersSheetTitle(),
+		.confirmText = tr::lng_exteraless_FiltersMenuImport(),
+		.title = tr::lng_exteraless_FiltersSheetTitle(),
 	});
 	Ui::show(std::move(box));
 }
@@ -719,13 +719,13 @@ void FilterUtils::handleResponse(const QByteArray &response) {
 		importFromJson(response);
 	} catch (...) {
 		LOG(("FilterUtils: Failed to apply response"));
-		Ui::Toast::Show(tr::exteraless_FiltersToastFailImport(tr::now));
+		Ui::Toast::Show(tr::lng_exteraless_FiltersToastFailImport(tr::now));
 	}
 }
 
 void FilterUtils::gotFailure(const QNetworkReply::NetworkError &error) {
 	LOG(("FilterUtils: Error %1").arg(error));
-	Ui::Toast::Show(tr::exteraless_FiltersToastFailFetch(tr::now));
+	Ui::Toast::Show(tr::lng_exteraless_FiltersToastFailFetch(tr::now));
 }
 
 ApplyChanges FilterUtils::prepareChanges(const QJsonObject &root) {

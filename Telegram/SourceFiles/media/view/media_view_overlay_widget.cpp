@@ -1368,8 +1368,8 @@ void OverlayWidget::refreshTtlBadge(TimeId destroyAt) {
 					tr::rich)
 			: ExteralessSettings::getInstance().saveDeletedMessages()
 			? (isVideo
-				? tr::exteraless_OnceVideoMessageNote
-				: tr::exteraless_OncePhotoMessageNote)(tr::rich)
+				? tr::lng_exteraless_OnceVideoMessageNote
+				: tr::lng_exteraless_OncePhotoMessageNote)(tr::rich)
 			: (isVideo
 				? tr::lng_ttl_video_tooltip_in
 				: tr::lng_ttl_photo_tooltip_in)(tr::rich);

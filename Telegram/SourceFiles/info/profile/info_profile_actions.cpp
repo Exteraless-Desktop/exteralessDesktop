@@ -1905,13 +1905,13 @@ BlockPart DetailsFiller::makeInfo() {
 			auto idInfo = addInfoOneLine(
 				rpl::single(idLabel),
 				std::move(idDrawableText),
-				tr::exteraless_ContextCopyID(tr::now));
+				tr::lng_exteraless_ContextCopyID(tr::now));
 
 			idInfo.text->setClickHandlerFilter([=](auto &&...) {
 				const auto idText = IDString(user);
 				if (!idText.isEmpty()) {
 					QGuiApplication::clipboard()->setText(idText);
-					controller->showToast(tr::exteraless_IDCopiedToast(tr::now));
+					controller->showToast(tr::lng_exteraless_IDCopiedToast(tr::now));
 				}
 				return false;
 			});
@@ -2022,13 +2022,13 @@ BlockPart DetailsFiller::makeInfo() {
 			auto idInfo = addInfoOneLine(
 				idLabel,
 				std::move(idDrawableText),
-				tr::exteraless_ContextCopyID(tr::now));
+				tr::lng_exteraless_ContextCopyID(tr::now));
 
 			idInfo.text->setClickHandlerFilter([=, peer = _peer](auto &&...) {
 				const auto idText = IDString(peer);
 				if (!idText.isEmpty()) {
 					QGuiApplication::clipboard()->setText(idText);
-					controller->showToast(tr::exteraless_IDCopiedToast(tr::now));
+					controller->showToast(tr::lng_exteraless_IDCopiedToast(tr::now));
 				}
 				return false;
 			});
@@ -2048,13 +2048,13 @@ BlockPart DetailsFiller::makeInfo() {
 			auto idInfo = addInfoOneLine(
 				rpl::single(u"ID"_q),
 				std::move(idDrawableText),
-				tr::exteraless_ContextCopyID(tr::now));
+				tr::lng_exteraless_ContextCopyID(tr::now));
 
 			idInfo.text->setClickHandlerFilter([=](auto &&...) {
 				const auto idText = IDString(topicRootId);
 				if (!idText.isEmpty()) {
 					QGuiApplication::clipboard()->setText(idText);
-					controller->showToast(tr::exteraless_IDCopiedToast(tr::now));
+					controller->showToast(tr::lng_exteraless_IDCopiedToast(tr::now));
 				}
 				return false;
 			});

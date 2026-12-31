@@ -2736,7 +2736,7 @@ void Widget::checkUpdateStatus() {
 		}
 		_updateTelegram.create(
 			this,
-			tr::exteraless_UpdateExteraless(tr::now),
+			tr::lng_exteraless_UpdateExteraless(tr::now),
 			st::dialogsUpdateButton,
 			st::dialogsInstallUpdate,
 			st::dialogsInstallUpdateOver,

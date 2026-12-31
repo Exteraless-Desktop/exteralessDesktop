@@ -30,8 +30,8 @@ void FillImportFiltersBox(not_null<Ui::GenericBox*> box, bool import) {
 	box->setStyle(st::giveawayGiftCodeBox);
 	box->setNoContentMargin(true);
 	box->setTitle(import
-		? tr::exteraless_FiltersMenuImport()
-		: tr::exteraless_FiltersMenuExport());
+		? tr::lng_exteraless_FiltersMenuImport()
+		: tr::lng_exteraless_FiltersMenuExport());
 	box->verticalLayout()->resizeToWidth(box->width());
 
 	const auto container = box->verticalLayout();
@@ -86,13 +86,13 @@ void FillImportFiltersBox(not_null<Ui::GenericBox*> box, bool import) {
 	addOption(
 		false,
 		import
-			? tr::exteraless_FiltersImportClipboard(tr::now)
-			: tr::exteraless_FiltersExportClipboard(tr::now));
+			? tr::lng_exteraless_FiltersImportClipboard(tr::now)
+			: tr::lng_exteraless_FiltersExportClipboard(tr::now));
 	addOption(
 		true,
 		import
-			? tr::exteraless_FiltersImportURL(tr::now)
-			: tr::exteraless_FiltersExportURL(tr::now));
+			? tr::lng_exteraless_FiltersImportURL(tr::now)
+			: tr::lng_exteraless_FiltersExportURL(tr::now));
 
 	intoURL->setChangedCallback([=](bool value) {
 		if (import) {
@@ -101,7 +101,7 @@ void FillImportFiltersBox(not_null<Ui::GenericBox*> box, bool import) {
 	});
 
 	const auto actionButton = box->addButton(
-		import ? tr::exteraless_FiltersMenuImport() : tr::exteraless_FiltersMenuExport(),
+		import ? tr::lng_exteraless_FiltersMenuImport() : tr::lng_exteraless_FiltersMenuExport(),
 		[=] {
 			const auto isURL = intoURL->current();
 			auto &utils = FilterUtils::getInstance();

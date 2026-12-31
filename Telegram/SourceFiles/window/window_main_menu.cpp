@@ -118,7 +118,7 @@ constexpr auto kPlayStatusLimit = 12;
 
 [[nodiscard]] rpl::producer<TextWithEntities> SetStatusLabel(
 		not_null<Main::Session*> session) {
-	return tr::exteraless_Preferences() | rpl::map([](const QString &text) {
+	return tr::lng_exteraless_Preferences() | rpl::map([](const QString &text) {
 		return tr::link(text);
 	});
 }
@@ -804,7 +804,7 @@ void MainMenu::setupMenu() {
 
 		if (settings.showLReadToggleInDrawer()) {
 			addAction(
-				tr::exteraless_LReadMessages(),
+				tr::lng_exteraless_LReadMessages(),
 				{ &st::exteralessLReadMenuIcon }
 			)->setClickedCallback([=] {
 				auto &ghost = ExteralessSettings::ghost(&controller->session());
@@ -837,13 +837,13 @@ void MainMenu::setupMenu() {
 			};
 
 			addAction(
-				tr::exteraless_SReadMessages(),
+				tr::lng_exteraless_SReadMessages(),
 				{ &st::exteralessSReadMenuIcon }
 			)->setClickedCallback([=] {
 				controller->show(Ui::MakeConfirmBox({
-					.text = tr::exteraless_ReadConfirmationBoxQuestion(),
+					.text = tr::lng_exteraless_ReadConfirmationBoxQuestion(),
 					.confirmed = callback,
-					.confirmText = tr::exteraless_ReadConfirmationBoxActionText(),
+					.confirmText = tr::lng_exteraless_ReadConfirmationBoxActionText(),
 				}));
 			});
 		}
@@ -976,7 +976,7 @@ void MainMenu::setupMenu() {
 		}) | rpl::flatten_latest();
 
 		const auto ghostModeToggle = addAction(
-			tr::exteraless_GhostModeToggle(),
+			tr::lng_exteraless_GhostModeToggle(),
 			{ &st::exteralessGhostIcon }
 		)->toggleOn(std::move(ghostActiveChanges));
 
@@ -988,7 +988,7 @@ void MainMenu::setupMenu() {
 
 	if (settings.showStreamerToggleInDrawer()) {
 		const auto streamerModeToggle = addAction(
-			tr::exteraless_StreamerModeToggle(),
+			tr::lng_exteraless_StreamerModeToggle(),
 			{ &st::exteralessStreamerModeMenuIcon }
 		)->toggleOn(settings.streamerModeValue());
 

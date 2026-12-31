@@ -700,7 +700,7 @@ void Controller::openInMediaView(Media::View::OpenRequest &&request) {
 					context));
 			};
 			show(Ui::MakeConfirmBox({
-				.text = tr::exteraless_SuggestGhostModeStoryText(tr::now, tr::rich),
+				.text = tr::lng_exteraless_SuggestGhostModeStoryText(tr::now, tr::rich),
 				.confirmed = [=](Fn<void()> close) {
 					close();
 					open(true);
@@ -709,9 +709,9 @@ void Controller::openInMediaView(Media::View::OpenRequest &&request) {
 					close();
 					open(false);
 				},
-				.confirmText = tr::exteraless_SuggestGhostModeStoryActionTextYes(),
-				.cancelText = tr::exteraless_SuggestGhostModeStoryActionTextNo(),
-				.title = tr::exteraless_SuggestGhostModeTitle(),
+				.confirmText = tr::lng_exteraless_SuggestGhostModeStoryActionTextYes(),
+				.cancelText = tr::lng_exteraless_SuggestGhostModeStoryActionTextNo(),
+				.title = tr::lng_exteraless_SuggestGhostModeTitle(),
 				.strictCancel = true,
 			}));
 			return;
