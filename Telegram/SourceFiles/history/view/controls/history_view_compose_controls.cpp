@@ -6708,7 +6708,7 @@ void ComposeControls::updateForwarding() {
 	updateSendButtonType();
 }
 
-bool ComposeControls::handleCancelRequest() {
+bool ComposeControls::handleCancelRequest(bool fromVimList) {
 	if (_isInlineBot) {
 		cancelInlineBot();
 		return true;
@@ -6722,7 +6722,7 @@ bool ComposeControls::handleCancelRequest() {
 		maybeCancelEditMessage();
 		return true;
 	} else if (replyingToMessage().replying()
-		&& _field->getTextWithTags().empty()) {
+		&& (fromVimList || _field->getTextWithTags().empty())) {
 		cancelReplyMessage();
 		return true;
 	} else if (readyToForward()) {

@@ -4341,12 +4341,52 @@ void ChatWidget::doSetInnerFocus() {
 		_composeSearch->setInnerFocus();
 	} else if (isChoosingTheme()) {
 		_chooseTheme->setFocus();
+	} else if (ExteralessSettings::getInstance().vimNavigation()
+		&& !Ui::ScreenReaderModeActive()
+		&& !_composeControls->focused()
+		&& !_composeControls->isRecording()) {
+		_inner->setFocus();
+		_inner->vimEnsureCursor();
 	} else if (!_inner->getSelectedText().rich.text.isEmpty()
 		|| !_inner->getSelectedItems().empty()
 		|| _inner->wasSelectedText()
 		|| !_composeControls->focus()) {
 		_inner->setFocus();
 	}
+}
+
+ListWidget *ChatWidget::vimList() const {
+	return _inner.data();
+}
+
+bool ChatWidget::vimFieldContains(QWidget *focused) const {
+	const auto field = _composeControls->fieldForMention();
+	return field && (field == focused || field->isAncestorOf(focused));
+}
+
+bool ChatWidget::vimAcceptsKey(QWidget *focused) const {
+	return _inner && (focused == this || focused == _inner.data());
+}
+
+bool ChatWidget::vimLeaveFieldOnEscape(QWidget *focused) {
+	if (!vimFieldContains(focused)) {
+		return false;
+	}
+	_inner->setFocus();
+	_inner->vimEnsureCursor();
+	return true;
+}
+
+void ChatWidget::vimFocusInput() {
+	_composeControls->focus();
+}
+
+void ChatWidget::vimFocusSearch() {
+	searchRequested();
+}
+
+void ChatWidget::vimEscape() {
+	handleListCancelRequest(true);
 }
 
 bool ChatWidget::showInternal(
@@ -4385,6 +4425,12 @@ bool ChatWidget::showInternal(
 					&& !logMemento->highlightId()) {
 					showAtPosition(Data::UnreadMessagePosition);
 				}
+			}
+			if (params.activation != anim::activation::background
+				&& ExteralessSettings::getInstance().vimNavigation()
+				&& !Ui::ScreenReaderModeActive()
+				&& !Ui::InFocusChain(this)) {
+				doSetInnerFocus();
 			}
 			return true;
 		}
@@ -5102,6 +5148,11 @@ void ChatWidget::updateInnerVisibleArea() {
 	}
 	const auto scrollTop = _scroll->scrollTop();
 	_inner->setVisibleTopBottom(scrollTop, scrollTop + _scroll->height());
+	if (_inner->hasFocus()
+		&& ExteralessSettings::getInstance().vimNavigation()
+		&& !Ui::ScreenReaderModeActive()) {
+		_inner->vimEnsureCursor();
+	}
 	updatePinnedVisibility();
 	_topControls->updatePinnedViewer();
 	_cornerButtons.updateJumpDownVisibility();
@@ -5256,6 +5307,10 @@ bool ChatWidget::listScrollTo(int top, bool syntetic) {
 }
 
 void ChatWidget::listCancelRequest() {
+	handleListCancelRequest(false);
+}
+
+void ChatWidget::handleListCancelRequest(bool fromVimList) {
 	if (_chooseForReport && _chooseForReport->active) {
 		controller()->clearChooseReportMessages();
 		return;
@@ -5282,10 +5337,11 @@ void ChatWidget::listCancelRequest() {
 	} else if (_bottom->botStartShown()) {
 		controller()->showBackFromStack();
 		return;
-	} else if (_composeControls->handleCancelRequest()) {
+	} else if (_composeControls->handleCancelRequest(fromVimList)) {
 		refreshTopBarActiveChat();
 		return;
-	} else if (_suggestOptions && _composeControls->fieldTextEmpty()) {
+	} else if (_suggestOptions
+		&& (fromVimList || _composeControls->fieldTextEmpty())) {
 		cancelSuggestPost();
 		return;
 	}

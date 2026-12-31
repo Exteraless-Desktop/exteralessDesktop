@@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_controller.h"
 #include "window/window_peer_menu.h"
 #include "window/window_session_controller.h"
+#include "window/window_vim_paint.h"
 
 #include "styles/style_chat.h"
 #include "styles/style_menu_icons.h"
@@ -1957,12 +1958,14 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
 		if (const auto view = viewByItem(item)) {
 			const auto top = itemTop(view);
 			if (top >= 0) {
-				p.fillRect(
-					0,
-					top,
-					width(),
-					view->height(),
-					context.st->msgSelectOverlay());
+				const auto document = item->media()
+					? item->media()->document()
+					: nullptr;
+				Window::Vim::PaintCursor(
+					p,
+					view->countGeometry().translated(0, top),
+					context.st->windowActiveTextFg()->c,
+					document && document->isVideoMessage());
 			}
 		}
 	}
@@ -6903,6 +6906,9 @@ void HistoryInner::vimSetFocusedIndex(int index) {
 	const auto item = elements[index]->data().get();
 	const auto oldId = _vimFocusedId;
 	_vimFocusedId = item->fullId();
+	if (_history) {
+		_history->vimFocusedId = _vimFocusedId;
+	}
 	if (oldId && oldId != _vimFocusedId) {
 		if (const auto old = session().data().message(oldId)) {
 			repaintItem(old);
@@ -6940,6 +6946,14 @@ void HistoryInner::vimEnsureCursorVisible() {
 void HistoryInner::vimEnsureFocused() {
 	if (_visibleAreaBottom <= _visibleAreaTop) {
 		return;
+	}
+	if (!_vimFocusedId && _history) {
+		_vimFocusedId = _history->vimFocusedId;
+		if (vimFocusedIndex() >= 0) {
+			vimEnsureCursorVisible();
+			return;
+		}
+		_vimFocusedId = FullMsgId();
 	}
 	if (vimFocusedIndex() < 0) {
 		const auto index = vimDefaultIndex(1);

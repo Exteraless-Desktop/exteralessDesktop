@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/click_handler_types.h"
 #include "core/shortcuts.h"
 #include "core/update_checker.h"
+#include "exteraless/exteraless_settings.h"
 #include "data/components/recent_peers.h"
 #include "data/components/sponsored_messages.h"
 #include "data/data_changes.h"
@@ -3069,7 +3070,7 @@ void Widget::updateStoriesTitleShown() {
 }
 
 void Widget::showFast() {
-	if (isHidden()) {
+	if (isHidden() && !ExteralessSettings::getInstance().vimNavigation()) {
 		_inner->clearSelection();
 	}
 	show();

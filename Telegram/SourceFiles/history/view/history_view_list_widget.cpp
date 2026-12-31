@@ -74,6 +74,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history_item_helpers.h"
 #include "history/history_item_text.h"
 #include "history/history_streamed_drafts.h"
+#include "iv/editor/iv_editor_session.h"
+#include "iv/iv_rich_message_html_export.h"
 #include "lang/lang_keys.h"
 #include "lang/lang_tag.h"
 #include "layout/layout_selection.h"
@@ -86,6 +88,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "tgw/tgw_selection.h"
 #include "tgw/tgw_touch.h"
 #include "ui/chat/chat_style.h"
+#include "ui/delayed_activation.h"
 #include "ui/chat/chat_theme.h"
 #include "ui/effects/message_sending_animation_controller.h"
 #include "ui/effects/path_shift_gradient.h"
@@ -100,11 +103,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/power_saving.h"
 #include "ui/rect.h"
 #include "ui/screen_reader_mode.h"
+#include "ui/text/text_utilities.h"
 #include "ui/ui_utility.h"
 #include "window/section_widget.h"
 #include "window/window_adaptive.h"
 #include "window/window_peer_menu.h"
 #include "window/window_session_controller.h"
+#include "window/window_vim_keys.h"
+#include "window/window_vim_paint.h"
 
 #include "styles/style_chat.h"
 #include "styles/style_window.h" // columnMaximalWidthLeft
@@ -3675,6 +3681,11 @@ void ListWidget::paintEvent(QPaintEvent *e) {
 	const auto keptToPaint = (_kept && !_kept->painted)
 		? keptView()
 		: nullptr;
+	const auto vimCursor = hasFocus()
+		&& ExteralessSettings::getInstance().vimNavigation()
+		&& !Ui::ScreenReaderModeActive()
+		? vimFocusedView()
+		: nullptr;
 	for (auto i = from; i != to; ++i) {
 		while (nextGapIndex < int(collapseGaps().size())) {
 			const auto &gap = collapseGaps()[nextGapIndex];
@@ -3702,6 +3713,16 @@ void ListWidget::paintEvent(QPaintEvent *e) {
 			context.messageSelection = selection.messageSelection;
 			context.highlight = _highlighter.state(item);
 			view->draw(p, context);
+			if (view == vimCursor) {
+				const auto document = item->media()
+					? item->media()->document()
+					: nullptr;
+				Window::Vim::PaintCursor(
+					p,
+					view->countGeometry(),
+					context.st->windowActiveTextFg()->c,
+					document && document->isVideoMessage());
+			}
 			if (view == keptToPaint) {
 				markKeptPainted();
 			}
@@ -6899,6 +6920,239 @@ ListWidget::~ListWidget() {
 	_reactionsManager = nullptr;
 }
 
+Element *ListWidget::vimFocusedView() const {
+	const auto view = _vimFocusedId ? viewForItem(_vimFocusedId) : nullptr;
+	return (view && !view->isHidden() && itemTop(view) >= 0) ? view : nullptr;
+}
+
+int ListWidget::vimFocusedIndex() const {
+	const auto view = vimFocusedView();
+	const auto &rows = accessibleElements();
+	const auto i = ranges::find(rows, view);
+	return (i == end(rows)) ? -1 : int(i - begin(rows));
+}
+
+void ListWidget::vimSetCursor(int index, bool scroll) {
+	const auto &rows = accessibleElements();
+	if (index < 0 || index >= int(rows.size())) {
+		return;
+	}
+	const auto view = rows[index];
+	const auto id = view->data()->fullId();
+	if (id != _vimFocusedId) {
+		repaintItem(base::take(_vimFocusedId));
+		_vimFocusedId = id;
+		repaintItem(view);
+	}
+	if (const auto history = _delegate->listTranslateHistory()) {
+		history->vimFocusedId = _vimFocusedId;
+	}
+	if (!scroll || _visibleBottom <= _visibleTop) {
+		return;
+	}
+	const auto top = itemTop(view);
+	const auto bottom = top + view->height();
+	const auto visible = _visibleBottom - _visibleTop;
+	if (top < _visibleTop
+		|| (bottom > _visibleBottom && view->height() > visible)) {
+		_delegate->listScrollTo(top);
+	} else if (bottom > _visibleBottom) {
+		_delegate->listScrollTo(bottom - visible);
+	}
+}
+
+void ListWidget::vimEnsureCursor() {
+	if (_visibleBottom <= _visibleTop) {
+		return;
+	}
+	const auto history = _delegate->listTranslateHistory();
+	if (!_vimFocusedId && history) {
+		_vimFocusedId = history->vimFocusedId;
+		if (_vimFocusedId) {
+			const auto &rows = accessibleElements();
+			const auto i = ranges::find_if(rows, [&](not_null<Element*> view) {
+				return view->data()->fullId() == _vimFocusedId;
+			});
+			if (i != end(rows)) {
+				vimSetCursor(int(i - begin(rows)));
+				return;
+			}
+			_vimFocusedId = FullMsgId();
+		}
+	}
+	if (vimFocusedView()) {
+		return;
+	}
+	const auto &rows = accessibleElements();
+	auto index = -1;
+	auto newestTop = -1;
+	for (auto i = 0, count = int(rows.size()); i != count; ++i) {
+		const auto top = itemTop(rows[i]);
+		if (top < 0) {
+			continue;
+		}
+		const auto bottom = top + rows[i]->height();
+		if (bottom <= _visibleTop || top >= _visibleBottom) {
+			continue;
+		}
+		if (top > newestTop) {
+			newestTop = top;
+			index = i;
+		}
+	}
+	if (index < 0 && !rows.empty()) {
+		index = int(rows.size()) - 1;
+	}
+	vimSetCursor(index, false);
+}
+
+void ListWidget::vimMoveCursor(int direction) {
+	const auto index = vimFocusedIndex();
+	if (index < 0) {
+		vimEnsureCursor();
+	} else {
+		vimSetCursor(Window::Vim::StepCursor(
+			index,
+			direction,
+			int(accessibleElements().size())));
+	}
+}
+
+void ListWidget::vimMoveCursorPage(int direction) {
+	const auto index = vimFocusedIndex();
+	if (index < 0) {
+		vimEnsureCursor();
+		return;
+	}
+	const auto &rows = accessibleElements();
+	const auto target = itemTop(rows[index])
+		+ direction * (_visibleBottom - _visibleTop);
+	const auto i = std::lower_bound(
+		begin(rows),
+		end(rows),
+		target,
+		[&](not_null<Element*> view, int y) { return itemTop(view) < y; });
+	const auto delta = int(i - begin(rows)) - index;
+	vimSetCursor(Window::Vim::StepCursor(
+		index,
+		(direction < 0) ? std::min(delta, -1) : std::max(delta, 1),
+		int(rows.size())));
+}
+
+void ListWidget::vimMoveCursorEdge(bool bottom) {
+	vimSetCursor(bottom ? int(accessibleElements().size()) - 1 : 0);
+}
+
+void ListWidget::vimOpenMessageMenu() {
+	if (const auto view = vimFocusedView()) {
+		showHighlightedMenu(view);
+	}
+}
+
+void ListWidget::vimReply() {
+	if (const auto view = vimFocusedView()) {
+		const auto item = view->data();
+		if (!IsAnchoredEphemeral(item)
+			&& (item->isRegular() || CanReplyToEphemeral(item))) {
+			replyToMessageRequestNotify({ .messageId = item->fullId() });
+		}
+	}
+}
+
+void ListWidget::vimForward() {
+	if (const auto view = vimFocusedView()) {
+		const auto item = view->data();
+		if (!item->allowsForward() || IsAnchoredEphemeral(item)) {
+			return;
+		}
+		const auto &owner = item->history()->owner();
+		if (const auto group = owner.groups().find(item)) {
+			if (!ranges::all_of(group->items, &HistoryItem::allowsForward)) {
+				return;
+			}
+		}
+		Window::ShowForwardMessagesBox(
+			controller(),
+			owner.itemOrItsGroup(item));
+	}
+}
+
+void ListWidget::vimCopy() {
+	if (const auto view = vimFocusedView()) {
+		const auto item = view->data();
+		if (showCopyRestriction(item)) {
+			return;
+		}
+		if (const auto group = item->history()->owner().groups().find(item)) {
+			TextUtilities::SetClipboardText(HistoryGroupText(group));
+		} else {
+			Iv::SetRichBlocksClipboard(
+				HistoryItemText(item),
+				HistoryItemRichBlocks(item),
+				&item->history()->session());
+		}
+	}
+}
+
+void ListWidget::vimEdit() {
+	if (const auto view = vimFocusedView()) {
+		const auto item = view->data();
+		if (!item->allowsEdit(base::unixtime::now())) {
+			return;
+		}
+		const auto id = item->fullId();
+		if (item->richPage() || Iv::Editor::HasEditWindowFor(&session(), id)) {
+			Ui::PreventDelayedActivation();
+		}
+		editMessageRequestNotify(id);
+	}
+}
+
+void ListWidget::vimDelete() {
+	if (const auto view = vimFocusedView()) {
+		const auto item = view->data();
+		if (!item->canDelete()) {
+			return;
+		}
+		const auto &owner = item->history()->owner();
+		if (const auto group = owner.groups().find(item)) {
+			if (ranges::none_of(group->items, [](not_null<HistoryItem*> item) {
+				return item->isLocal() || !item->canDelete();
+			})) {
+				controller()->show(Box<DeleteMessagesBox>(
+					&session(),
+					owner.itemsToIds(group->items)));
+			}
+		} else if (item->isUploading()) {
+			controller()->cancelUploadLayer(item);
+		} else {
+			controller()->show(Box<DeleteMessagesBox>(item));
+		}
+	}
+}
+
+void ListWidget::vimPin() {
+	if (const auto view = vimFocusedView(); view && view->data()->canPin()) {
+		const auto item = view->data();
+		Window::ToggleMessagePinned(
+			controller(),
+			item->fullId(),
+			!item->isPinned());
+	}
+}
+
+void ListWidget::vimToggleReaction() {
+	if (const auto view = vimFocusedView()) {
+		toggleFavoriteReaction(view);
+	}
+}
+
+void ListWidget::vimToggleSelect() {
+	if (const auto view = vimFocusedView()) {
+		changeKeyboardSelection(view, SelectAction::Invert);
+	}
+}
+
 // Accessibility.
 
 auto ListWidget::accessibleElements() const
@@ -7014,7 +7268,15 @@ void ListWidget::changeAccessibilitySelection(
 	if (elementIndex < 0 || elementIndex >= int(elements.size())) {
 		return;
 	}
-	const auto view = elements[elementIndex];
+	if (changeKeyboardSelection(elements[elementIndex], action)) {
+		accessibilityChildSelectionChanged(index);
+		accessibilityChildNameChanged(index);
+	}
+}
+
+bool ListWidget::changeKeyboardSelection(
+		not_null<Element*> view,
+		SelectAction action) {
 	const auto item = view->data();
 	// Growing the selection respects the same restrictions the mouse
 	// paths check; deselecting an already selected message stays
@@ -7023,7 +7285,7 @@ void ListWidget::changeAccessibilitySelection(
 		|| ((action == SelectAction::Invert)
 			&& !isSelectedAsGroup(_selected, item));
 	if (selecting && (!_selectEnabled || hasSelectRestriction())) {
-		return;
+		return false;
 	}
 	// Detect the change by container size, not by the group membership
 	// flip: deselecting a partially selected album really mutates the
@@ -7034,13 +7296,12 @@ void ListWidget::changeAccessibilitySelection(
 	const auto sizeBefore = _selected.size();
 	changeSelectionAsGroup(_selected, item, action);
 	if (_selected.size() == sizeBefore) {
-		return;
+		return false;
 	}
 	clearTextSelection();
 	repaintItem(view);
 	pushSelectedItems();
-	accessibilityChildSelectionChanged(index);
-	accessibilityChildNameChanged(index);
+	return true;
 }
 
 void ListWidget::extendAccessibilitySelection(
@@ -7385,12 +7646,22 @@ void ListWidget::announceAccessibilityFocusedChild() {
 
 void ListWidget::focusInEvent(QFocusEvent *e) {
 	RpWidget::focusInEvent(e);
+	if (_vimFocusedId) {
+		repaintItem(_vimFocusedId);
+	}
 
 	InvokeQueued(this, [=] {
 		if (hasFocus()) {
 			announceAccessibilityFocusedChild();
 		}
 	});
+}
+
+void ListWidget::focusOutEvent(QFocusEvent *e) {
+	RpWidget::focusOutEvent(e);
+	if (_vimFocusedId) {
+		repaintItem(_vimFocusedId);
+	}
 }
 
 bool ListWidget::accessibilityChildSupportsActions(int index) const {

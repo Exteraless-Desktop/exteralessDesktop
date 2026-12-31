@@ -41,6 +41,13 @@ private:
 
 	[[nodiscard]] base::EventFilterResult filterEvent(QEvent *event);
 	[[nodiscard]] bool handleKeyPress(QKeyEvent *event);
+	template <typename Chat, typename Messages>
+	[[nodiscard]] bool handleKeyPress(
+		QKeyEvent *event,
+		QWidget *focused,
+		Region region,
+		Chat *chat,
+		Messages *messages);
 	[[nodiscard]] Region regionFor(QWidget *focused) const;
 	void switchFolder(bool next);
 

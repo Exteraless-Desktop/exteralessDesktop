@@ -60,5 +60,9 @@ int main() {
 	Check(Matches(0x0437, false, Key::P), "cyrillic z maps to p");
 	Check(Matches(0x0451, false, Key::None), "unmapped cyrillic yo");
 	Check(Matches(U'x', false, Key::None), "unmapped latin x");
+	Check(StepCursor(0, -1, 0) == -1, "empty list has no cursor row");
+	Check(StepCursor(0, -1, 4) == 0, "up stops at first message");
+	Check(StepCursor(1, 1, 4) == 2, "down moves to the next message");
+	Check(StepCursor(2, 8, 4) == 3, "page down stops at last message");
 	return Failures ? 1 : 0;
 }

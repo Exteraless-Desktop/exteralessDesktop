@@ -7,9 +7,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 
 namespace Window::Vim {
+
+[[nodiscard]] constexpr int StepCursor(int index, int delta, int count) {
+	return (count <= 0) ? -1 : std::clamp(index + delta, 0, count - 1);
+}
 
 enum class Key : unsigned char {
 	None,
