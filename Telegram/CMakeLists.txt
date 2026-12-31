@@ -3108,6 +3108,7 @@ PRIVATE
     window/window_text_drop.h
     window/window_top_bar_wrap.h
     window/window_vim_keys.h
+    window/window_vim_paint.h
     window/window_vim_navigation.cpp
     window/window_vim_navigation.h
     window/window_unlock_passcode_box.cpp

@@ -110,6 +110,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_peer_menu.h"
 #include "window/window_session_controller.h"
 #include "window/window_vim_keys.h"
+#include "window/window_vim_paint.h"
 
 #include "styles/style_chat.h"
 #include "styles/style_window.h" // columnMaximalWidthLeft
@@ -3713,8 +3714,14 @@ void ListWidget::paintEvent(QPaintEvent *e) {
 			context.highlight = _highlighter.state(item);
 			view->draw(p, context);
 			if (view == vimCursor) {
-				p.fillRect(
-					0, 0, width(), height, context.st->msgSelectOverlay());
+				const auto document = item->media()
+					? item->media()->document()
+					: nullptr;
+				Window::Vim::PaintCursor(
+					p,
+					view->countGeometry(),
+					context.st->windowActiveTextFg()->c,
+					document && document->isVideoMessage());
 			}
 			if (view == keptToPaint) {
 				markKeptPainted();
