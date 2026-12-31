@@ -7604,7 +7604,9 @@ void ListWidget::announceAccessibilityFocusedChild() {
 
 void ListWidget::focusInEvent(QFocusEvent *e) {
 	RpWidget::focusInEvent(e);
-	repaintItem(_vimFocusedId);
+	if (_vimFocusedId) {
+		repaintItem(_vimFocusedId);
+	}
 
 	InvokeQueued(this, [=] {
 		if (hasFocus()) {
@@ -7615,7 +7617,9 @@ void ListWidget::focusInEvent(QFocusEvent *e) {
 
 void ListWidget::focusOutEvent(QFocusEvent *e) {
 	RpWidget::focusOutEvent(e);
-	repaintItem(_vimFocusedId);
+	if (_vimFocusedId) {
+		repaintItem(_vimFocusedId);
+	}
 }
 
 bool ListWidget::accessibilityChildSupportsActions(int index) const {
