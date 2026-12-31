@@ -269,7 +269,7 @@ public:
 	[[nodiscard]] QVector<FullMsgId> replyReturns() const;
 	void setReplyReturns(PeerId peer, QVector<FullMsgId> replyReturns);
 
-	void escape();
+	void escape(bool fromVimList = false);
 
 	void sendBotCommand(const Bot::SendCommandRequest &request);
 	void hideSingleUseKeyboard(FullMsgId replyToId);
@@ -452,6 +452,7 @@ private:
 	void updateField();
 	void fieldChanged();
 	[[nodiscard]] bool suppressSendAction() const;
+	[[nodiscard]] bool vimShouldFocusList() const;
 	void fieldFocused();
 	void fieldResized();
 

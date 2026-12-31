@@ -2952,6 +2952,8 @@ void HistoryWidget::setInnerFocus() {
 			_composeSearch->setInnerFocus();
 		} else if (isChoosingTheme()) {
 			_chooseTheme->setFocus();
+		} else if (vimShouldFocusList()) {
+			vimFocusList();
 		} else if (_showAnimation
 			|| _nonEmptySelection
 			|| (_list && _list->wasSelectedText())
@@ -2966,10 +2968,6 @@ void HistoryWidget::setInnerFocus() {
 			} else {
 				_list->setFocus();
 			}
-		} else if (ExteralessSettings::getInstance().vimNavigation()
-			&& (_vimFocusListPending
-				|| (_list && Ui::InFocusChain(_list.data())))) {
-			vimFocusList();
 		} else {
 			_field->setFocus();
 		}
@@ -2978,9 +2976,16 @@ void HistoryWidget::setInnerFocus() {
 	}
 }
 
+bool HistoryWidget::vimShouldFocusList() const {
+	return ExteralessSettings::getInstance().vimNavigation()
+		&& !Ui::ScreenReaderModeActive()
+		&& (_vimFocusListPending
+			|| (_list && Ui::InFocusChain(_list.data())));
+}
+
 void HistoryWidget::vimFocusList() {
 	_vimFocusListPending = true;
-	if (_list && !_list->isHidden()) {
+	if (_list && !_scroll->isHidden() && !_list->isHidden()) {
 		_list->setFocus();
 		_list->vimEnsureFocused();
 	} else if (!isHidden()) {
@@ -3075,7 +3080,7 @@ void HistoryWidget::vimFocusSearch() {
 }
 
 void HistoryWidget::vimEscape() {
-	escape();
+	escape(true);
 }
 
 bool HistoryWidget::vimFieldContains(QWidget *focused) const {
@@ -12107,7 +12112,7 @@ void HistoryWidget::messageShotSelected() {
 		[=] { clearSelected(); });
 }
 
-void HistoryWidget::escape() {
+void HistoryWidget::escape(bool fromVimList) {
 	if (_composeSearch) {
 		if (_nonEmptySelection) {
 			clearSelected();
@@ -12146,7 +12151,7 @@ void HistoryWidget::escape() {
 	} else if (_attachBotsMenu && !_attachBotsMenu->isHidden()) {
 		_attachBotsMenu->hideAnimated();
 	} else if ((_replyTo || _suggestOptions)
-		&& _field->getTextWithTags().empty()) {
+		&& (fromVimList || _field->getTextWithTags().empty())) {
 		cancelReplyOrSuggest();
 	} else if (auto &voice = _voiceRecordBar; voice->isActive()) {
 		voice->showDiscardBox(nullptr, anim::type::normal);
@@ -12224,6 +12229,8 @@ void HistoryWidget::updateTopBarSelection(bool keepFocus) {
 		&& !Core::App().passcodeLocked()) {
 		if (isSearching() && !_nonEmptySelection) {
 			_composeSearch->setInnerFocus();
+		} else if (vimShouldFocusList()) {
+			vimFocusList();
 		} else if (_nonEmptySelection
 			|| (_list && _list->wasSelectedText())
 			|| isRecording()
