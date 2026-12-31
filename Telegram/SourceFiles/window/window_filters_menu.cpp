@@ -860,6 +860,18 @@ void FiltersMenu::showMenu(QPoint position, FilterId id) {
 			MarkAsReadMenu::ChatListKind::AllChats,
 			[=] { return _session->session().data().chatsList(); },
 			addAction);
+		if (!ExteralessSettings::getInstance().hideAllChatsFolder()) {
+			addAction(
+				tr::lng_exteraless_HideAllChats(tr::now),
+				crl::guard(&_outer, [this] {
+					// Refreshing the folders destroys the popup's parent.
+					InvokeQueued(&_outer, [] {
+						auto &settings = ExteralessSettings::getInstance();
+						settings.setHideAllChatsFolder(true);
+					});
+				}),
+				nullptr);
+		}
 	}
 	if (_popupMenu->empty()) {
 		_popupMenu = nullptr;
