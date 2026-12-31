@@ -17,7 +17,7 @@
 
 namespace {
 
-constexpr auto kPrimaryUrl = "https://raw.githubusercontent.com/poluprovodnik228/ExteralessDesktop/dev/rc/desktop2.json";
+constexpr auto kPrimaryUrl = "https://raw.githubusercontent.com/Exteraless-Desktop/exteralessDesktop/main/rc/desktop2.json";
 constexpr auto kExteraUrl = "https://api.exteragram.app/api/v1/profiles/compact";
 constexpr auto kFetchTimeout = std::chrono::seconds(15);
 constexpr auto kRefreshInterval = 60 * 60 * 1000;

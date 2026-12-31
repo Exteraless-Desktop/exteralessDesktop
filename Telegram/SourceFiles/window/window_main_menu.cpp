@@ -402,7 +402,7 @@ MainMenu::MainMenu(
 
 	_telegram->setMarkedText(tr::link(
 		u"Exteraless Desktop"_q,
-		u"https://github.com/poluprovodnik228/ExteralessDesktop"_q));
+		u"https://github.com/Exteraless-Desktop/exteralessDesktop"_q));
 	_telegram->setLinksTrusted();
 	// The canary version is too long for the "Version {version}" form.
 	_version->setMarkedText(
