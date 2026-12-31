@@ -525,6 +525,8 @@ public:
 	TimeId listScrollTopItemDate = 0;
 	int listScrollTopShift = 0;
 
+	FullMsgId vimFocusedId;
+
 	bool lastKeyboardInited = false;
 	bool lastKeyboardUsed = false;
 	MsgId lastKeyboardId = 0;

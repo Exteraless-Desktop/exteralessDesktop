@@ -6906,6 +6906,9 @@ void HistoryInner::vimSetFocusedIndex(int index) {
 	const auto item = elements[index]->data().get();
 	const auto oldId = _vimFocusedId;
 	_vimFocusedId = item->fullId();
+	if (_history) {
+		_history->vimFocusedId = _vimFocusedId;
+	}
 	if (oldId && oldId != _vimFocusedId) {
 		if (const auto old = session().data().message(oldId)) {
 			repaintItem(old);
@@ -6943,6 +6946,14 @@ void HistoryInner::vimEnsureCursorVisible() {
 void HistoryInner::vimEnsureFocused() {
 	if (_visibleAreaBottom <= _visibleAreaTop) {
 		return;
+	}
+	if (!_vimFocusedId && _history) {
+		_vimFocusedId = _history->vimFocusedId;
+		if (vimFocusedIndex() >= 0) {
+			vimEnsureCursorVisible();
+			return;
+		}
+		_vimFocusedId = FullMsgId();
 	}
 	if (vimFocusedIndex() < 0) {
 		const auto index = vimDefaultIndex(1);

@@ -6944,6 +6944,9 @@ void ListWidget::vimSetCursor(int index, bool scroll) {
 		_vimFocusedId = id;
 		repaintItem(view);
 	}
+	if (const auto history = _delegate->listTranslateHistory()) {
+		history->vimFocusedId = _vimFocusedId;
+	}
 	if (!scroll || _visibleBottom <= _visibleTop) {
 		return;
 	}
@@ -6959,16 +6962,48 @@ void ListWidget::vimSetCursor(int index, bool scroll) {
 }
 
 void ListWidget::vimEnsureCursor() {
-	if (_visibleBottom <= _visibleTop || vimFocusedView()) {
+	if (_visibleBottom <= _visibleTop) {
+		return;
+	}
+	const auto history = _delegate->listTranslateHistory();
+	if (!_vimFocusedId && history) {
+		_vimFocusedId = history->vimFocusedId;
+		if (_vimFocusedId) {
+			const auto &rows = accessibleElements();
+			const auto i = ranges::find_if(rows, [&](not_null<Element*> view) {
+				return view->data()->fullId() == _vimFocusedId;
+			});
+			if (i != end(rows)) {
+				vimSetCursor(int(i - begin(rows)));
+				return;
+			}
+			_vimFocusedId = FullMsgId();
+		}
+	}
+	if (vimFocusedView()) {
 		return;
 	}
 	const auto &rows = accessibleElements();
-	const auto i = ranges::find_if(rows, [&](not_null<Element*> view) {
-		return itemTop(view) + view->height() > _visibleTop;
-	});
-	vimSetCursor(
-		(i == end(rows)) ? int(rows.size()) - 1 : int(i - begin(rows)),
-		false);
+	auto index = -1;
+	auto newestTop = -1;
+	for (auto i = 0, count = int(rows.size()); i != count; ++i) {
+		const auto top = itemTop(rows[i]);
+		if (top < 0) {
+			continue;
+		}
+		const auto bottom = top + rows[i]->height();
+		if (bottom <= _visibleTop || top >= _visibleBottom) {
+			continue;
+		}
+		if (top > newestTop) {
+			newestTop = top;
+			index = i;
+		}
+	}
+	if (index < 0 && !rows.empty()) {
+		index = int(rows.size()) - 1;
+	}
+	vimSetCursor(index, false);
 }
 
 void ListWidget::vimMoveCursor(int direction) {
