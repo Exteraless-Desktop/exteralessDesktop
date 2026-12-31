@@ -10,6 +10,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "exteraless/exteraless_settings.h"
 #include "dialogs/dialogs_widget.h"
 #include "history/history_widget.h"
+#include "history/view/history_view_chat_section.h"
+#include "history/view/history_view_list_widget.h"
 #include "ui/screen_reader_mode.h"
 #include "ui/ui_utility.h"
 #include "window/window_controller.h"
@@ -204,6 +206,24 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 			&& !_mainWidget->isAncestorOf(focused))) {
 		return false;
 	}
+	for (auto parent = focused;
+		parent && parent != _mainWidget;
+		parent = parent->parentWidget()) {
+		if (const auto chat = dynamic_cast<HistoryView::ChatWidget*>(parent)) {
+			return handleKeyPress(
+				e, focused, Region::History, chat, chat->vimList());
+		}
+	}
+	return handleKeyPress(e, focused, regionFor(focused), _history, _history);
+}
+
+template <typename Chat, typename Messages>
+bool VimNavigation::handleKeyPress(
+		QKeyEvent *e,
+		QWidget *focused,
+		Region region,
+		Chat *chat,
+		Messages *messages) {
 	const auto modifiers = e->modifiers()
 		& ~(Qt::KeypadModifier | Qt::GroupSwitchModifier);
 	const auto ctrl = modifiers.testFlag(Qt::ControlModifier);
@@ -213,18 +233,17 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 		return false;
 	}
 	const auto isEscape = (e->key() == Qt::Key_Escape);
-	const auto region = regionFor(focused);
 	const auto inField = (region == Region::History)
-		&& _history->vimFieldContains(focused);
+		&& chat->vimFieldContains(focused);
 	if (inField || IsTextInput(focused)) {
 		if (isEscape && inField && !ctrl) {
 			_gPending = false;
-			return _history->vimLeaveFieldOnEscape(focused);
+			return e->isAutoRepeat() || chat->vimLeaveFieldOnEscape(focused);
 		}
 		_gPending = false;
 		return false;
 	}
-	if (region == Region::History && !_history->vimAcceptsKey(focused)) {
+	if (region == Region::History && !chat->vimAcceptsKey(focused)) {
 		_gPending = false;
 		return false;
 	}
@@ -237,17 +256,20 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 			return false;
 		}
 		_gPending = false;
+		if (e->isAutoRepeat()) {
+			return true;
+		}
 		if (region == Region::Dialogs) {
 			_dialogs->vimEscape();
 		} else {
-			_history->vimEscape();
+			chat->vimEscape();
 		}
 		return true;
 	}
 	if (e->key() == Qt::Key_Space && !ctrl) {
 		_gPending = false;
 		if (region == Region::History) {
-			_history->vimToggleSelect();
+			messages->vimToggleSelect();
 		}
 		return true;
 	}
@@ -258,14 +280,14 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 			if (region == Region::Dialogs) {
 				_dialogs->vimSelectPage(1);
 			} else {
-				_history->vimMoveCursorPage(1);
+				messages->vimMoveCursorPage(1);
 			}
 			return true;
 		} else if (parsed.key == Vim::Key::U && !parsed.shifted) {
 			if (region == Region::Dialogs) {
 				_dialogs->vimSelectPage(-1);
 			} else {
-				_history->vimMoveCursorPage(-1);
+				messages->vimMoveCursorPage(-1);
 			}
 			return true;
 		}
@@ -278,7 +300,7 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 		if (region == Region::Dialogs) {
 			_dialogs->vimOpenSelected();
 		} else {
-			_history->vimOpenMessageMenu();
+			messages->vimOpenMessageMenu();
 		}
 		return true;
 	}
@@ -292,7 +314,7 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 			if (region == Region::Dialogs) {
 				_dialogs->vimSelectEdge(false);
 			} else {
-				_history->vimMoveCursorEdge(false);
+				messages->vimMoveCursorEdge(false);
 			}
 		} else {
 			_gPending = true;
@@ -304,7 +326,7 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 		if (region == Region::Dialogs) {
 			_dialogs->vimSelectEdge(true);
 		} else {
-			_history->vimMoveCursorEdge(true);
+			messages->vimMoveCursorEdge(true);
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::H && parsed.shifted) {
@@ -323,54 +345,54 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 		if (region == Region::Dialogs) {
 			_dialogs->vimSelect(1);
 		} else {
-			_history->vimMoveCursor(1);
+			messages->vimMoveCursor(1);
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::K && !parsed.shifted) {
 		if (region == Region::Dialogs) {
 			_dialogs->vimSelect(-1);
 		} else {
-			_history->vimMoveCursor(-1);
+			messages->vimMoveCursor(-1);
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::R && !parsed.shifted) {
 		if (region == Region::History && !e->isAutoRepeat()) {
-			_history->vimToggleReaction();
+			messages->vimToggleReaction();
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::R && parsed.shifted) {
 		if (region == Region::History && !e->isAutoRepeat()) {
-			_history->vimReply();
+			messages->vimReply();
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::F && !parsed.shifted) {
 		if (region == Region::History && !e->isAutoRepeat()) {
-			_history->vimForward();
+			messages->vimForward();
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::Y && !parsed.shifted) {
 		if (region == Region::History && !e->isAutoRepeat()) {
-			_history->vimCopy();
+			messages->vimCopy();
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::E && !parsed.shifted) {
 		if (region == Region::History && !e->isAutoRepeat()) {
-			_history->vimEdit();
+			messages->vimEdit();
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::D && !parsed.shifted) {
 		if (region == Region::History && !e->isAutoRepeat()) {
-			_history->vimDelete();
+			messages->vimDelete();
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::P && !parsed.shifted) {
 		if (region == Region::History && !e->isAutoRepeat()) {
-			_history->vimPin();
+			messages->vimPin();
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::I && !parsed.shifted) {
 		if (region == Region::History && !e->isAutoRepeat()) {
-			_history->vimFocusInput();
+			chat->vimFocusInput();
 		}
 		return true;
 	} else if (parsed.key == Vim::Key::H && !parsed.shifted) {
@@ -387,7 +409,7 @@ bool VimNavigation::handleKeyPress(QKeyEvent *e) {
 		if (region == Region::Dialogs) {
 			_dialogs->vimFocusSearch();
 		} else {
-			_history->vimFocusSearch();
+			chat->vimFocusSearch();
 		}
 		return true;
 	}

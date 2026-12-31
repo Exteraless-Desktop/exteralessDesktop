@@ -303,7 +303,7 @@ public:
 	void updateForwarding();
 	void cancelForward();
 
-	bool handleCancelRequest();
+	bool handleCancelRequest(bool fromVimList);
 	[[nodiscard]] bool fieldTextEmpty() const;
 	void tryProcessKeyInput(not_null<QKeyEvent*> e);
 

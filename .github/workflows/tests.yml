@@ -39,6 +39,7 @@ jobs:
         test_mtproto_aes
         test_speech_model_rules
         test_update_verify
+        test_vim_keys
         test_wallet_card_tint
         test_wallet_phrase_shares
 
@@ -131,6 +132,7 @@ jobs:
             [test_mtproto_aes]="out/test_mtproto_aes/Debug/test_mtproto_aes"
             [test_speech_model_rules]="out/test_speech_model_rules/Debug/test_speech_model_rules"
             [test_update_verify]="out/Debug/test_update_verify"
+            [test_vim_keys]="out/test_vim_keys/Debug/test_vim_keys"
             [test_wallet_card_tint]="out/test_wallet_card_tint/Debug/test_wallet_card_tint"
             [test_wallet_phrase_shares]="out/test_wallet_phrase_shares/Debug/test_wallet_phrase_shares"
           )

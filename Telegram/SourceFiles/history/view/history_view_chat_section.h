@@ -158,6 +158,13 @@ public:
 		QString query,
 		Dialogs::Key chat,
 		PeerData *searchFrom = nullptr) override;
+	[[nodiscard]] ListWidget *vimList() const;
+	[[nodiscard]] bool vimFieldContains(QWidget *focused) const;
+	[[nodiscard]] bool vimAcceptsKey(QWidget *focused) const;
+	bool vimLeaveFieldOnEscape(QWidget *focused);
+	void vimFocusInput();
+	void vimFocusSearch();
+	void vimEscape();
 
 	bool confirmSendingFiles(const QStringList &files) override;
 	bool confirmSendingFiles(not_null<const QMimeData*> data) override;
@@ -299,6 +306,7 @@ private:
 	void showFinishedHook() override;
 	void checkActivation() override;
 	void doSetInnerFocus() override;
+	void handleListCancelRequest(bool fromVimList);
 
 	[[nodiscard]] bool checkSendPayment(
 		int messagesCount,

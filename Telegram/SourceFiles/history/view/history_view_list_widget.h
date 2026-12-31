@@ -409,6 +409,19 @@ public:
 	[[nodiscard]] Iv::RichPageBlocksSlice getSelectedRichBlocks() const;
 	[[nodiscard]] bool canCopySelected() const;
 	void copySelectedText(bool withImageText = false);
+	void vimEnsureCursor();
+	void vimMoveCursor(int direction);
+	void vimMoveCursorPage(int direction);
+	void vimMoveCursorEdge(bool bottom);
+	void vimOpenMessageMenu();
+	void vimReply();
+	void vimForward();
+	void vimCopy();
+	void vimEdit();
+	void vimDelete();
+	void vimPin();
+	void vimToggleReaction();
+	void vimToggleSelect();
 	[[nodiscard]] MessageIdsList getSelectedIds() const;
 	[[nodiscard]] SelectedItems getSelectedItems() const;
 	[[nodiscard]] TextSelection getSelectedTextRange(
@@ -651,6 +664,7 @@ protected:
 	void touchEvent(QTouchEvent *e);
 	void paintEvent(QPaintEvent *e) override;
 	void focusInEvent(QFocusEvent *e) override;
+	void focusOutEvent(QFocusEvent *e) override;
 	void keyPressEvent(QKeyEvent *e) override;
 	void mousePressEvent(QMouseEvent *e) override;
 	void mouseMoveEvent(QMouseEvent *e) override;
@@ -682,6 +696,9 @@ private:
 		std::unique_ptr<Element>>;
 
 	[[nodiscard]] const std::vector<Element*> &accessibleElements() const;
+	[[nodiscard]] Element *vimFocusedView() const;
+	[[nodiscard]] int vimFocusedIndex() const;
+	void vimSetCursor(int index, bool scroll = true);
 	void invalidateAccessibleElements();
 	[[nodiscard]] int accessibilityNewestIndex(int count) const;
 	[[nodiscard]] int accessibilityUnreadBarIndex() const;
@@ -922,6 +939,7 @@ private:
 		not_null<HistoryItem*> item,
 		SelectAction action) const;
 	void changeAccessibilitySelection(int index, SelectAction action);
+	bool changeKeyboardSelection(not_null<Element*> view, SelectAction action);
 	void extendAccessibilitySelection(int oldIndex, int newIndex);
 	[[nodiscard]] std::vector<not_null<HistoryItem*>> selectionUpTo(
 		not_null<HistoryItem*> item) const;
@@ -1163,6 +1181,7 @@ private:
 	bool _resizePending = false;
 	bool _ownScroll = false;
 	std::optional<ElementChatMode> _overrideChatMode;
+	FullMsgId _vimFocusedId;
 
 	int _accessibilityFocusedIndex = -1;
 	bool _announceFirstMessages = false;
