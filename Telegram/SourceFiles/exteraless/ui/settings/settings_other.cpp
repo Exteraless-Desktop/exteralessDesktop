@@ -167,14 +167,6 @@ void BuildDonations(SectionBuilder &builder) {
 				u"Tron"_q,
 				u"TEg9XycNDF35M1E8N2SkMsZdxt5DiByTn8"_q,
 				container);
-			AddSkip(container);
-
-			AddDividerText(
-				container,
-				tr::lng_exteraless_SupportDescription2(
-					lt_item,
-					tr::lng_exteraless_SupportDescription1(tr::url(u"tg://support"_q)),
-					tr::marked));
 		}, [&](const SearchContext &sctx) {
 			sctx.entries->push_back({
 				.id = u"exteraless/donate"_q,

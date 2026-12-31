@@ -7,7 +7,6 @@
 #include "exteraless/ui/boxes/donate_info_box.h"
 
 #include "exteraless/utils/rc_manager.h"
-#include "core/ui_integration.h"
 #include "data/data_session.h"
 #include "info/channel_statistics/earn/earn_icons.h"
 #include "info/profile/info_profile_icon.h"
@@ -197,42 +196,6 @@ void FillDonateInfoBox(
 		str,
 		&st::menuIconEarn,
 		emojiHelper.context()));
-
-	Ui::AddSkip(box->verticalLayout());
-
-	const auto username = rc.donateUsername();
-	auto usernameTrimmed = username;
-	if (usernameTrimmed.startsWith('@')) {
-		usernameTrimmed.remove(0, 1);
-	}
-	const auto proofText = tr::lng_exteraless_SupportBoxSendProofInfo(
-		tr::now,
-		lt_item,
-		tr::link(
-			username,
-			controller->session().createInternalLinkFull(usernameTrimmed)),
-		tr::rich);
-	box->verticalLayout()->add(InfoRow(
-		box->verticalLayout(),
-		&controller->session(),
-		tr::lng_exteraless_SupportBoxSendProofHeader(tr::bold),
-		proofText,
-		&st::menuIconPhoto,
-		Core::TextContext({
-			.session = &controller->session(),
-		})));
-
-	Ui::AddSkip(box->verticalLayout());
-
-	box->verticalLayout()->add(InfoRow(
-		box->verticalLayout(),
-		&controller->session(),
-		tr::lng_exteraless_SupportBoxReceiveBadgeHeader(tr::bold),
-		tr::lng_exteraless_SupportBoxReceiveBadgeInfo(tr::now, tr::marked),
-		&st::menuIconStarRefShare,
-		Core::TextContext({
-			.session = &controller->session(),
-		})));
 
 	const auto closeButton = box->addButton(
 		tr::lng_close(),
