@@ -148,12 +148,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QPainter>
 #include <QtWidgets/QApplication>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/filters/filters_cache_controller.h"
-#include "ayu/ui/context_menu/context_menu.h"
-#include "ayu/ui/settings/filters/edit_filter.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/filters/filters_cache_controller.h"
+#include "exteraless/ui/context_menu/context_menu.h"
+#include "exteraless/ui/settings/filters/edit_filter.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "data/data_document_media.h"
 
 
@@ -1629,7 +1629,7 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
 			}
 			if (markingAsViewed && item->hasUnwatchedEffect()) {
 				const auto peer = item->history()->peer;
-				const auto &settings = AyuSettings::getInstance();
+				const auto &settings = ExteralessSettings::getInstance();
 				const auto hide = (!settings.showChannelReactions()
 						&& peer->isChannel()
 						&& !peer->isMegagroup())
@@ -1952,6 +1952,20 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
 		}
 		return true;
 	});
+
+	if (const auto item = vimFocusedItem()) {
+		if (const auto view = viewByItem(item)) {
+			const auto top = itemTop(view);
+			if (top >= 0) {
+				p.fillRect(
+					0,
+					top,
+					width(),
+					view->height(),
+					context.st->msgSelectOverlay());
+			}
+		}
+	}
 
 	_replyButtonManager->paint(p, context);
 	_reactionsManager->paint(p, context);
@@ -2951,7 +2965,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 	if (e->reason() == QContextMenuEvent::Mouse) {
 		mouseActionUpdate(e->globalPos());
 	} else if (e->reason() == QContextMenuEvent::Keyboard) {
-		if (_accessibilityFocusedItem) {
+		if (const auto item = vimFocusedItem()) {
+			_dragStateItem = item;
+		} else if (_accessibilityFocusedItem) {
 			_dragStateItem = _accessibilityFocusedItem;
 		}
 	}
@@ -3237,11 +3253,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 				&st::menuIconStats);
 		}
 
-		AyuUi::AddHistoryAction(_menu, item);
-		AyuUi::AddHideMessageAction(_menu, item);
-		AyuUi::AddUserMessagesAction(_menu, item);
-		AyuUi::AddRepeatMessageAction(_menu, item, HistoryView::Context::History);
-		AyuUi::AddMessageDetailsAction(_menu, item);
+		ExteralessUi::AddHistoryAction(_menu, item);
+		ExteralessUi::AddHideMessageAction(_menu, item);
+		ExteralessUi::AddUserMessagesAction(_menu, item);
+		ExteralessUi::AddRepeatMessageAction(_menu, item, HistoryView::Context::History);
+		ExteralessUi::AddMessageDetailsAction(_menu, item);
 	};
 	const auto addPhotoActions = [&](not_null<PhotoData*> photo, HistoryItem *item) {
 		const auto media = photo->activeMediaView();
@@ -3461,8 +3477,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 			}();
 		}
 
-		AyuUi::AddReadUntilAction(_menu, item);
-		AyuUi::AddBurnAction(_menu, item);
+		ExteralessUi::AddReadUntilAction(_menu, item);
+		ExteralessUi::AddBurnAction(_menu, item);
 	};
 
 	const auto addReplyAction = [&](HistoryItem *item) {
@@ -3766,7 +3782,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 						hasCopyRestrictionForSelected()));
 				}, &st::menuIconTranslate);
 			}
-			AyuUi::AddCreateFilterAction(_menu, _controller, item, selectedText.rich.text);
+			ExteralessUi::AddCreateFilterAction(_menu, _controller, item, selectedText.rich.text);
 			const auto editItem = [&]() -> HistoryItem* {
 				const auto view = (item && item->groupId())
 					? viewByItem(item)
@@ -4098,6 +4114,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 		? Element::Hovered()->data().get()
 		: Element::Moused()
 		? Element::Moused()->data().get()
+		: (e->reason() == QContextMenuEvent::Keyboard)
+		? leaderOrSelf
 		: nullptr;
 	const auto attached = reactItem
 		? AttachSelectorToMenu(
@@ -6800,6 +6818,294 @@ auto HistoryInner::accessibleElements() const
 void HistoryInner::invalidateAccessibleElements() {
 	_accessibleElements = std::nullopt;
 	_accessibilityUnreadBar = nullptr;
+}
+
+HistoryItem *HistoryInner::vimFocusedItem() const {
+	if (!_vimFocusedId) {
+		return nullptr;
+	}
+	const auto item = session().data().message(_vimFocusedId);
+	return (item
+		&& (item->history() == _history || item->history() == _migrated))
+		? item
+		: nullptr;
+}
+
+HistoryView::Element *HistoryInner::vimFocusedView() const {
+	const auto item = vimFocusedItem();
+	if (!item) {
+		return nullptr;
+	}
+	const auto view = viewByItem(item);
+	return (view && itemTop(view) >= 0) ? view : nullptr;
+}
+
+int HistoryInner::vimFocusedIndex() const {
+	if (!_vimFocusedId) {
+		return -1;
+	}
+	const auto &elements = accessibleElements();
+	for (auto i = 0, n = int(elements.size()); i != n; ++i) {
+		if (elements[i]->data()->fullId() == _vimFocusedId) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+int HistoryInner::vimDefaultIndex(int direction) const {
+	const auto &elements = accessibleElements();
+	if (elements.empty()) {
+		return -1;
+	}
+	auto firstVisible = -1;
+	auto lastVisible = -1;
+	for (auto i = 0, n = int(elements.size()); i != n; ++i) {
+		const auto view = elements[i];
+		const auto top = itemTop(view);
+		if (top < 0) {
+			continue;
+		}
+		const auto bottom = top + view->height();
+		if (bottom <= _visibleAreaTop || top >= _visibleAreaBottom) {
+			continue;
+		}
+		if (firstVisible < 0) {
+			firstVisible = i;
+		}
+		lastVisible = i;
+	}
+	if (firstVisible >= 0) {
+		return (direction > 0) ? lastVisible : firstVisible;
+	}
+	const auto count = int(elements.size());
+	if (direction > 0) {
+		for (auto i = count; i-- > 0;) {
+			if (itemTop(elements[i]) >= 0) {
+				return i;
+			}
+		}
+	} else {
+		for (auto i = 0; i != count; ++i) {
+			if (itemTop(elements[i]) >= 0) {
+				return i;
+			}
+		}
+	}
+	return -1;
+}
+
+void HistoryInner::vimSetFocusedIndex(int index) {
+	const auto &elements = accessibleElements();
+	if (index < 0 || index >= int(elements.size())) {
+		return;
+	}
+	const auto item = elements[index]->data().get();
+	const auto oldId = _vimFocusedId;
+	_vimFocusedId = item->fullId();
+	if (oldId && oldId != _vimFocusedId) {
+		if (const auto old = session().data().message(oldId)) {
+			repaintItem(old);
+		}
+	}
+	vimEnsureCursorVisible();
+	repaintItem(item);
+}
+
+void HistoryInner::vimEnsureCursorVisible() {
+	if (_visibleAreaBottom <= _visibleAreaTop) {
+		return;
+	}
+	const auto item = vimFocusedItem();
+	if (!item) {
+		return;
+	}
+	const auto view = viewByItem(item);
+	if (!view) {
+		return;
+	}
+	const auto top = itemTop(view);
+	if (top < 0) {
+		return;
+	}
+	const auto bottom = top + view->height();
+	if (top < _visibleAreaTop) {
+		_scroll->scrollToY(top);
+	} else if (bottom > _visibleAreaBottom) {
+		_scroll->scrollToY(
+			bottom - std::max(_visibleAreaBottom - _visibleAreaTop, 0));
+	}
+}
+
+void HistoryInner::vimEnsureFocused() {
+	if (_visibleAreaBottom <= _visibleAreaTop) {
+		return;
+	}
+	if (vimFocusedIndex() < 0) {
+		const auto index = vimDefaultIndex(1);
+		if (index >= 0) {
+			vimSetFocusedIndex(index);
+		}
+	}
+}
+
+void HistoryInner::vimCursorMove(int direction) {
+	const auto &elements = accessibleElements();
+	if (elements.empty()) {
+		return;
+	}
+	auto index = vimFocusedIndex();
+	if (index < 0) {
+		index = vimDefaultIndex(direction);
+	} else {
+		index = std::clamp(index + direction, 0, int(elements.size()) - 1);
+	}
+	vimSetFocusedIndex(index);
+}
+
+void HistoryInner::vimCursorPage(int direction) {
+	const auto &elements = accessibleElements();
+	if (elements.empty()) {
+		return;
+	}
+	auto index = vimFocusedIndex();
+	if (index < 0) {
+		index = vimDefaultIndex(direction);
+	} else {
+		auto remaining = std::max(_visibleAreaBottom - _visibleAreaTop, 1);
+		while (remaining > 0) {
+			const auto next = index + direction;
+			if (next < 0 || next >= int(elements.size())) {
+				break;
+			}
+			index = next;
+			remaining -= elements[index]->height();
+		}
+	}
+	vimSetFocusedIndex(index);
+}
+
+void HistoryInner::vimCursorEdge(bool bottom) {
+	const auto &elements = accessibleElements();
+	if (elements.empty()) {
+		return;
+	}
+	vimSetFocusedIndex(bottom ? int(elements.size()) - 1 : 0);
+}
+
+void HistoryInner::vimOpenMessageMenu() {
+	const auto view = vimFocusedView();
+	if (!view) {
+		return;
+	}
+	const auto top = itemTop(view);
+	const auto local = view->countGeometry().translated(0, top);
+	const auto point = QPoint(rect::center(local).x(), rect::bottom(local));
+	auto event = QContextMenuEvent(
+		QContextMenuEvent::Keyboard,
+		point,
+		mapToGlobal(point));
+	showContextMenu(&event);
+	_widgetSelection->watch(_menu.get());
+}
+
+void HistoryInner::vimReply() {
+	const auto item = vimFocusedItem();
+	if (!item || !vimFocusedView()) {
+		return;
+	}
+	const auto id = item->fullId();
+	_widget->replyToMessage({ .messageId = id });
+	if (CanSendReply(item)) {
+		_widget->vimFocusInput();
+	}
+}
+
+void HistoryInner::vimForward() {
+	const auto item = vimFocusedItem();
+	if (!item
+		|| !vimFocusedView()
+		|| !item->allowsForward()
+		|| IsAnchoredEphemeral(item)) {
+		return;
+	}
+	forwardAsGroup(item->fullId());
+}
+
+void HistoryInner::vimCopy() {
+	const auto item = vimFocusedItem();
+	if (!item || !vimFocusedView()) {
+		return;
+	}
+	copyContextText(item->fullId());
+}
+
+void HistoryInner::vimEdit() {
+	const auto item = vimFocusedItem();
+	if (!item || !vimFocusedView()) {
+		return;
+	}
+	const auto now = base::unixtime::now();
+	if (!item->allowsEdit(now)) {
+		return;
+	}
+	const auto selection = getSelectedTextRange(item);
+	if (!selection.empty()) {
+		clearSelected(true);
+	}
+	const auto editWindow = item->richPage()
+		|| Iv::Editor::HasEditWindowFor(&session(), item->fullId());
+	if (editWindow) {
+		Ui::PreventDelayedActivation();
+	}
+	const auto media = item->media();
+	const auto external = editWindow
+		|| (media && media->todolist());
+	_widget->editMessage(item, selection);
+	if (!external) {
+		_widget->vimFocusInput();
+	}
+}
+
+void HistoryInner::vimDelete() {
+	const auto item = vimFocusedItem();
+	if (!item || !vimFocusedView() || !item->canDelete()) {
+		return;
+	}
+	deleteAsGroup(item->fullId());
+}
+
+void HistoryInner::vimPin() {
+	const auto item = vimFocusedItem();
+	if (!item || !vimFocusedView() || !item->canPin()) {
+		return;
+	}
+	Window::ToggleMessagePinned(_controller, item->fullId(), !item->isPinned());
+}
+
+void HistoryInner::vimToggleReaction() {
+	if (const auto view = vimFocusedView()) {
+		toggleFavoriteReaction(view);
+	}
+}
+
+void HistoryInner::vimToggleSelect() {
+	const auto item = vimFocusedItem();
+	if (!item) {
+		return;
+	}
+	const auto selecting = !isSelectedAsGroup(&_selected, item);
+	if (selecting && hasSelectRestriction()) {
+		return;
+	}
+	const auto sizeBefore = _selected.size();
+	changeSelectionAsGroup(&_selected, item, SelectAction::Invert);
+	if (_selected.size() == sizeBefore) {
+		return;
+	}
+	clearTextSelection();
+	repaintItem(item);
+	_widget->updateTopBarSelection();
 }
 
 int HistoryInner::accessibilityUnreadBarIndex() const {

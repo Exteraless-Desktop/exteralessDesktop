@@ -48,7 +48,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_intro.h"
 #include "styles/style_layers.h"
 
-// AyuGram includes
+// Exteraless includes
 #include "boxes/about_box.h"
 
 

@@ -59,15 +59,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_info.h"
 #include "styles/style_layers.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/filters/filters_cache_controller.h"
-#include "ayu/ui/settings/filters/edit_filter.h"
-#include "ayu/ui/settings/filters/settings_filters_list.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/filters/filters_cache_controller.h"
+#include "exteraless/ui/settings/filters/edit_filter.h"
+#include "exteraless/ui/settings/filters/settings_filters_list.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "inline_bots/bot_attach_web_view.h"
 #include "window/window_peer_menu.h"
-#include "styles/style_ayu_settings.h"
+#include "styles/style_exteraless_settings.h"
 
 
 namespace Info {
@@ -581,7 +581,7 @@ void WrapWidget::setupTopBarMenuToggle() {
 			button->addClickHandler([show, self] {
 				Ui::DefaultShowFillPeerQrBoxCallback(show, self);
 			});
-		} else if (section.settingsType() == ::Settings::AyuFiltersList::Id()) {
+		} else if (section.settingsType() == ::Settings::ExteralessFiltersList::Id()) {
 			const auto controller = _controller->parentController();
 			const auto button = _topBar->addButton(
 				base::make_unique_q<Ui::IconButton>(
@@ -600,10 +600,10 @@ void WrapWidget::setupTopBarMenuToggle() {
 						[=](not_null<Data::Thread*> thread) {
 							const auto peer = thread->peer();
 							const auto realId = getDialogIdFromPeer(peer);
-							AyuSettings::getInstance().addShadowBan(realId);
+							ExteralessSettings::getInstance().addShadowBan(realId);
 							return true;
 						},
-						tr::ayu_FiltersMenuSelectChat(),
+						tr::lng_exteraless_FiltersMenuSelectChat(),
 						nullptr,
 						types);
 				});
@@ -622,7 +622,7 @@ void WrapWidget::setupTopBarMenuToggle() {
 						st::filtersExcludeIcon));
 				excludeButton->addClickHandler([=] {
 					controller->showExclude = false;
-					controller->showSettings(::Settings::AyuFiltersList::Id());
+					controller->showSettings(::Settings::ExteralessFiltersList::Id());
 				});
 			}
 		}

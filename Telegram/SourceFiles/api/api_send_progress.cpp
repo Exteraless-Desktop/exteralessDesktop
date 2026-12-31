@@ -15,8 +15,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history.h"
 #include "main/main_session.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace Api {
@@ -117,10 +117,10 @@ void SendProgressManager::send(const Key &key, int progress) {
 		return;
 	}
 
-	// AyuGram sendUploadProgress
-	const auto &ghost = AyuSettings::ghost(_session);
+	// Exteraless sendUploadProgress
+	const auto &ghost = ExteralessSettings::ghost(_session);
 	if (!ghost.sendUploadProgress()) {
-		DEBUG_LOG(("[AyuGram] Don't send upload progress"));
+		DEBUG_LOG(("[Exteraless] Don't send upload progress"));
 		return;
 	}
 

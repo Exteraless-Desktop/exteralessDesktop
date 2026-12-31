@@ -1,0 +1,114 @@
+# Maintainer: ufw <claudaiku@pm.me>
+
+_pkgname=exteraless-desktop
+pkgname="$_pkgname-bin"
+pkgver=0.1.0pre.1
+pkgrel=1
+pkgdesc="Telegram Desktop client with Ghost Mode, message history and customization"
+arch=('x86_64')
+url="https://github.com/Exteraless-Desktop/exteralessDesktop"
+license=('GPL-3.0-or-later WITH OpenSSL-exception')
+depends=(
+  'cairo'
+  'fontconfig'
+  'freetype2'
+  'glib2'
+  'glibc'
+  'hicolor-icon-theme'
+  'pango'
+)
+optdepends=(
+  'enchant: spellcheck dictionaries'
+  'geoclue: geoinformation support'
+  'webkit2gtk-4.1: embedded browser features'
+  'xdg-desktop-portal: desktop integration'
+)
+provides=("$_pkgname=$pkgver")
+conflicts=("$_pkgname")
+options=('!strip')
+
+# Bump _tag, pkgver and _commit when the next release is published.
+# pkgver is the tag without the leading v; keep pre-release suffixes ahead of
+# the final tag in pacman version ordering (0.1.0pre.1 < 0.1.0).
+_tag='v0.1.0-pre.1'
+_commit='45817626b58cd2c21191288e64466ca7db3b29d5'
+_repo='Exteraless-Desktop/exteralessDesktop'
+_asset='ExteralessDesktop-Linux-x64-Release.tar.xz'
+_raw="https://raw.githubusercontent.com/${_repo}/${_commit}"
+
+source=(
+  "${_asset}::https://github.com/${_repo}/releases/download/${_tag}/${_asset}"
+  "${_raw}/Telegram/Resources/art/icon16.png"
+  "${_raw}/Telegram/Resources/art/icon16@2x.png"
+  "${_raw}/Telegram/Resources/art/icon32.png"
+  "${_raw}/Telegram/Resources/art/icon32@2x.png"
+  "${_raw}/Telegram/Resources/art/icon48.png"
+  "${_raw}/Telegram/Resources/art/icon48@2x.png"
+  "${_raw}/Telegram/Resources/art/icon64.png"
+  "${_raw}/Telegram/Resources/art/icon64@2x.png"
+  "${_raw}/Telegram/Resources/art/icon128.png"
+  "${_raw}/Telegram/Resources/art/icon128@2x.png"
+  "${_raw}/Telegram/Resources/art/icon256.png"
+  "${_raw}/Telegram/Resources/art/icon256@2x.png"
+  "${_raw}/Telegram/Resources/art/icon512.png"
+  "${_raw}/Telegram/Resources/art/icon512@2x.png"
+  "${_raw}/Telegram/Resources/icons/tray_monochrome.svg"
+  "${_raw}/Telegram/Resources/icons/tray_monochrome_attention.svg"
+  "${_raw}/Telegram/Resources/icons/tray_monochrome_mute.svg"
+  "${_raw}/lib/xdg/com.exteraless.desktop.desktop"
+  "${_raw}/lib/xdg/com.exteraless.desktop.service"
+  "${_raw}/lib/xdg/com.exteraless.desktop.metainfo.xml"
+)
+sha256sums=(
+  '3dce793f456ddbcab69f9d81be4fdc3c7e34a74dcea1c5edf8d5df0b8ff3f502'
+  'a8c1ca7bc9e83895baf4f240dbb401740b82a1e81ac748fcf2f025dc25b0b093'
+  '6c1192c4956c45d67c0411a8083abc5c9555ab994afc0696cbb34bdca917f32f'
+  '6c1192c4956c45d67c0411a8083abc5c9555ab994afc0696cbb34bdca917f32f'
+  'd816057ee3a2333ae78b2115cf8b09f8b0f3616434f473ebcf1e8028677208c9'
+  'e0e5a0850edf959c37850189184fb1dd13f7cd91a11e52cfbaf9e46b1eff6a43'
+  '4e2a93d62526937e028506ac3cceb863f085d504b70afca33f063c1e37898dc5'
+  'd816057ee3a2333ae78b2115cf8b09f8b0f3616434f473ebcf1e8028677208c9'
+  'a03f861bb71d67972d19594d76eba89c95c99d39992d2c8d5e17e16efbd1da5b'
+  'a03f861bb71d67972d19594d76eba89c95c99d39992d2c8d5e17e16efbd1da5b'
+  '0364b9809a1ed4f65a4c26561d9e84a602ca83e44998fc9199a3225c204e926b'
+  '0364b9809a1ed4f65a4c26561d9e84a602ca83e44998fc9199a3225c204e926b'
+  '53ba1db52da0333a1416c684952c6fc2ff3247d498a4976141d9a8bee0f65aa6'
+  '53ba1db52da0333a1416c684952c6fc2ff3247d498a4976141d9a8bee0f65aa6'
+  '3817de6247b5ad227ccd109ca55fa38ea1ae10f1204fc29f116989950a464ba3'
+  '6b9da469c1feadedc03fa2fa7953255d242a72cc630ce05757b7b673297e5ed3'
+  '2b67ee19839dbbb9f57f2d7433fd6dc1059634d6d081c5e4c422c14f53fcfcc7'
+  'efa1439bd60b58db7b755f5d21be854ea686a0e1e2f1aa6e43bf35c083ee72fc'
+  '79476351c62edb210219650ac57afe23a0f32fef2313345080eb6e56ff0e41c9'
+  '6322b7d83ae7f1703c223ec84a4c59a68f4c1af24db14e4907c23ae21a2b0e88'
+  '86bb290e0d65cea25e0ebd95bf441198ebbd2ef1c7bbaaab10e4fe42c5e783e3'
+)
+
+package() {
+  install -Dm755 "$srcdir/ExteralessDesktop/ExteralessDesktop" \
+    "$pkgdir/usr/bin/ExteralessDesktop"
+
+  install -Dm644 "$srcdir/com.exteraless.desktop.desktop" \
+    "$pkgdir/usr/share/applications/com.exteraless.desktop.desktop"
+  install -Dm644 "$srcdir/com.exteraless.desktop.metainfo.xml" \
+    "$pkgdir/usr/share/metainfo/com.exteraless.desktop.metainfo.xml"
+
+  install -d "$pkgdir/usr/share/dbus-1/services"
+  sed 's|@CMAKE_INSTALL_FULL_BINDIR@|/usr/bin|' \
+    "$srcdir/com.exteraless.desktop.service" \
+    > "$pkgdir/usr/share/dbus-1/services/com.exteraless.desktop.service"
+
+  local size
+  for size in 16 32 48 64 128 256 512; do
+    install -Dm644 "$srcdir/icon${size}.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/com.exteraless.desktop.png"
+    install -Dm644 "$srcdir/icon${size}@2x.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x${size}@2/apps/com.exteraless.desktop.png"
+  done
+
+  install -Dm644 "$srcdir/tray_monochrome.svg" \
+    "$pkgdir/usr/share/icons/hicolor/symbolic/apps/com.exteraless.desktop-symbolic.svg"
+  install -Dm644 "$srcdir/tray_monochrome_attention.svg" \
+    "$pkgdir/usr/share/icons/hicolor/symbolic/apps/com.exteraless.desktop-attention-symbolic.svg"
+  install -Dm644 "$srcdir/tray_monochrome_mute.svg" \
+    "$pkgdir/usr/share/icons/hicolor/symbolic/apps/com.exteraless.desktop-mute-symbolic.svg"
+}

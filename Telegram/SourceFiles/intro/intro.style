@@ -67,7 +67,7 @@ introFooter: FlatLabel(defaultFlatLabel) {
 		lineHeight: 24px;
 	}
 }
-introCoverAyuLogoSkip: 16px;
+introCoverExteralessLogoSkip: 16px;
 introDescriptionTop: 34px;
 
 introLink: defaultLinkButton;

@@ -36,11 +36,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_session.h"
 #include "window/notifications_manager.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ayu_worker.h"
-#include "ayu/data/messages_storage.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/exteraless_worker.h"
+#include "exteraless/data/messages_storage.h"
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace Data {
@@ -738,10 +738,10 @@ void Histories::reportPendingDeliveries() {
 void Histories::sendReadRequests() {
 	DEBUG_LOG(("Reading: send requests with count %1.").arg(_states.size()));
 
-	// AyuGram sendReadMessages
-	const auto &ghost = AyuSettings::ghost(&_owner->session());
+	// Exteraless sendReadMessages
+	const auto &ghost = ExteralessSettings::ghost(&_owner->session());
 	if (!ghost.sendReadMessages()) {
-		DEBUG_LOG(("[AyuGram] Don't read messages"));
+		DEBUG_LOG(("[Exteraless] Don't read messages"));
 		_readRequestsTimer.cancel();
 		auto histories = std::vector<not_null<History*>>();
 		histories.reserve(_states.size());
@@ -1056,7 +1056,7 @@ void Histories::deleteMessages(const MessageIdsList &ids, bool revoke) {
 			}
 			remove.push_back(item);
 			if (item->isDeleted()) {
-				AyuMessages::removeDeletedMessage(item);
+				ExteralessMessages::removeDeletedMessage(item);
 			} else if (item->isRegular()) {
 				history->rememberDeletedMessage(itemId.msg);
 				idsByPeer[history].push_back(MTP_int(itemId.msg));
@@ -1251,7 +1251,7 @@ int Histories::sendPreparedMessage(
 					const MTPUpdates &result,
 					const MTP::Response &response) {
 				api->applyUpdates(result, randomId);
-				AyuWorker::markAsOnline(&history->owner().session());
+				ExteralessWorker::markAsOnline(&history->owner().session());
 				done(result, response);
 				finish();
 			}).fail([=](

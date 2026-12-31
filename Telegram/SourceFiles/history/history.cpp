@@ -90,9 +90,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QPainter>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ayu_state.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/exteraless_state.h"
 
 
 namespace {
@@ -732,7 +732,7 @@ not_null<HistoryItem*> History::insertItem(
 void History::destroyMessage(not_null<HistoryItem*> item) {
 	// Expects(item->isHistoryEntry() || !item->mainView());
 	if (!(item->isHistoryEntry() || !item->mainView())) {
-		return; // AyuGram: fix crash when using `saveDeletedMessages`
+		return; // Exteraless: fix crash when using `saveDeletedMessages`
 	}
 
 	const auto wasLastKeyboard = (item->id == lastKeyboardId);
@@ -2938,7 +2938,7 @@ Dialogs::UnreadState History::computeUnreadState() const {
 	result.marks = mark ? 1 : 0;
 	result.mentions = unreadMentions().has() ? 1 : 0;
 	const auto peer = this->peer.get();
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	const auto hideReactions = (peer->isChannel()
 			&& !peer->isMegagroup()
 			&& !settings.showChannelReactions())

@@ -26,8 +26,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/toast/toast.h"
 #include "window/window_session_controller.h"
 
-// AyuGram includes
-#include "ayu/features/forward/ayu_forward.h"
+// Exteraless includes
+#include "exteraless/features/forward/exteraless_forward.h"
 
 
 namespace {
@@ -239,7 +239,7 @@ bool CanSendAnyOf(
 		not_null<const PeerData*> peer,
 		ChatRestrictions rights,
 		bool forbidInForums) {
-	if (AyuForward::isForwarding(peer->id)) {
+	if (ExteralessForward::isForwarding(peer->id)) {
 		return false;
 	}
 	if (peer->session().frozen()
@@ -303,8 +303,8 @@ bool CanSendAnyOf(
 SendError RestrictionError(
 		not_null<PeerData*> peer,
 		ChatRestriction restriction) {
-	if (AyuForward::isForwarding(peer->id)) {
-		const auto state = AyuForward::stateName(peer->id);
+	if (ExteralessForward::isForwarding(peer->id)) {
+		const auto state = ExteralessForward::stateName(peer->id);
 		return SendError({
 			.text = state.first + '\n' + state.second,
 		});

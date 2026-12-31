@@ -33,10 +33,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_info.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/utils/telegram_helpers.h"
-#include "styles/style_ayu_styles.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/utils/telegram_helpers.h"
+#include "styles/style_exteraless_styles.h"
 
 
 namespace HistoryView {
@@ -227,14 +227,14 @@ struct ServiceTimeMetrics {
 	if (text.isEmpty()) {
 		return result;
 	}
-	const auto &font = st::ayuServiceTimeBadgeFont;
+	const auto &font = st::exteralessServiceTimeBadgeFont;
 	result.width = font->width(text)
-		+ 2 * st::ayuServiceTimeBadgeHorizontalPadding;
-	result.height = font->height + 2 * st::ayuServiceTimeBadgeVerticalPadding;
+		+ 2 * st::exteralessServiceTimeBadgeHorizontalPadding;
+	result.height = font->height + 2 * st::exteralessServiceTimeBadgeVerticalPadding;
 	result.additionalWidth = std::max(
-		st::ayuServiceTimeBadgeGap
+		st::exteralessServiceTimeBadgeGap
 			+ result.width
-			+ st::ayuServiceTimeBadgeTrailingInset
+			+ st::exteralessServiceTimeBadgeTrailingInset
 			- st::msgServicePadding.right(),
 		0);
 	return result;
@@ -265,12 +265,12 @@ void PaintServiceTime(
 		radius,
 		radius);
 	p.setPen(st->msgServiceFg());
-	p.setFont(st::ayuServiceTimeBadgeFont);
+	p.setFont(st::exteralessServiceTimeBadgeFont);
 	p.drawText(
-		rect.x() + st::ayuServiceTimeBadgeHorizontalPadding,
+		rect.x() + st::exteralessServiceTimeBadgeHorizontalPadding,
 		rect.y()
-			+ st::ayuServiceTimeBadgeVerticalPadding
-			+ st::ayuServiceTimeBadgeFont->ascent,
+			+ st::exteralessServiceTimeBadgeVerticalPadding
+			+ st::exteralessServiceTimeBadgeFont->ascent,
 		text);
 }
 
@@ -811,7 +811,7 @@ void Service::draw(QPainter &p, PaintContext context) const {
 		const auto lastLineWidthAdd = (lineWidths.size() > 1
 			&& lineWidths.back() > timeMetrics.additionalWidth
 			&& lineWidths.back() < lineWidths[lineWidths.size() - 2])
-			? st::ayuServiceTimeBadgeLastLineWidthAdd
+			? st::exteralessServiceTimeBadgeLastLineWidthAdd
 			: 0;
 
 		p.translate(0, g.top() - st::msgServiceMargin.top());
@@ -854,7 +854,7 @@ void Service::draw(QPainter &p, PaintContext context) const {
 			const auto lastTextWidth = std::max(
 				lastLineWidth - timeMetrics.additionalWidth,
 				0);
-			const auto gap = lastTextWidth ? st::ayuServiceTimeBadgeGap : 0;
+			const auto gap = lastTextWidth ? st::exteralessServiceTimeBadgeGap : 0;
 			const auto lastLineTop = trect.y()
 				+ (int(lineWidths.size()) - 1) * st::msgServiceFont->height;
 			PaintServiceTime(
@@ -1150,7 +1150,7 @@ EmptyPainter::EmptyPainter(not_null<History*> history)
 	if (NeedAboutGroup(_history)) {
 		fillAboutGroup();
 	} else if (_history->peer->isUser()
-		&& AyuSettings::getInstance().disableGreetingSticker()) {
+		&& ExteralessSettings::getInstance().disableGreetingSticker()) {
 		SetText(_header, tr::lng_chat_intro_default_title(tr::now));
 	}
 }

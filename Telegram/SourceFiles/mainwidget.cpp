@@ -100,6 +100,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_slide_animation.h"
 #include "window/window_text_drop.h"
 #include "window/window_top_bar_wrap.h"
+#include "window/window_vim_navigation.h"
 
 #include "styles/style_chat.h"
 #include "styles/style_dialogs.h"
@@ -108,8 +109,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMimeData>
 
-// AyuGram includes
-#include "ayu/features/forward/ayu_forward.h"
+// Exteraless includes
+#include "exteraless/features/forward/exteraless_forward.h"
 
 
 namespace {
@@ -520,6 +521,12 @@ MainWidget::MainWidget(
 				.sessionWindow = weak,
 			}));
 	});
+
+	_vimNavigation = std::make_unique<Window::VimNavigation>(
+		this,
+		_controller.get(),
+		_dialogs.get(),
+		_history.get());
 }
 
 MainWidget::~MainWidget() {
@@ -669,7 +676,7 @@ bool MainWidget::setForwardDraft(
 		});
 	// allow opening chat that
 	// already have some forward task
-	if (error && !AyuForward::isForwarding(history->peer->id)) {
+	if (error && !ExteralessForward::isForwarding(history->peer->id)) {
 		Data::ShowSendErrorToast(_controller, history->peer, error);
 		return false;
 	}

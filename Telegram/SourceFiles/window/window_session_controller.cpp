@@ -142,8 +142,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtWidgets/QApplication>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace Window {
@@ -2300,7 +2300,7 @@ void SessionController::activateFirstChatsFilter() {
 	}
 	_filtersActivated = true;
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.hideAllChatsFolder()) {
 		return;
 	}

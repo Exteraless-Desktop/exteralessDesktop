@@ -30,9 +30,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QPainter>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/message_shot/message_shot.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/message_shot/message_shot.h"
 
 
 namespace HistoryView {
@@ -86,7 +86,7 @@ GroupedMedia::GroupedMedia(
 : Media(parent) {
 	for (const auto &media : medias | ranges::views::take(kMaxSize)) {
 		if (!media) {
-			continue; // AyuGram: fix ebe44780-7c8b-4964-ba31-b747c947254f
+			continue; // Exteraless: fix ebe44780-7c8b-4964-ba31-b747c947254f
 		}
 		appendPart(media.get(), int(_parts.size()));
 	}
@@ -429,7 +429,7 @@ void GroupedMedia::draw(QPainter &p, const PaintContext &context) const {
 	auto fullRect = QRect();
 	const auto subpartHighlight = IsSubGroupSelection(highlight);
 
-	const auto perItemOpacityEnabled = AyuSettings::getInstance()
+	const auto perItemOpacityEnabled = ExteralessSettings::getInstance()
 		.semiTransparentDeletedMessages();
 	if (!perItemOpacityEnabled) {
 		for (const auto &part : _parts) {
@@ -477,7 +477,7 @@ void GroupedMedia::draw(QPainter &p, const PaintContext &context) const {
 				&& !part.deletedAnimation.animating()) {
 				part.deletedAnimation.start(
 					[parent = _parent] {
-						if (!AyuSettings::getInstance()
+						if (!ExteralessSettings::getInstance()
 								.semiTransparentDeletedMessages()) {
 							return false;
 						}
@@ -533,8 +533,8 @@ void GroupedMedia::draw(QPainter &p, const PaintContext &context) const {
 		auto fullRight = width();
 		auto fullBottom = height();
 		if (needInfoDisplay()
-			&& !AyuFeatures::MessageShot::ignoreRender(
-				AyuFeatures::MessageShot::RenderPart::Date)) {
+			&& !ExteralessFeatures::MessageShot::ignoreRender(
+				ExteralessFeatures::MessageShot::RenderPart::Date)) {
 			_parent->drawInfo(
 				p,
 				context,
@@ -967,7 +967,7 @@ bool GroupedMedia::computeNeedBubble() const {
 }
 
 bool GroupedMedia::needInfoDisplay() const {
-	if (AyuFeatures::MessageShot::isTakingShot()) {
+	if (ExteralessFeatures::MessageShot::isTakingShot()) {
 		return (_mode != Mode::Column);
 	}
 	const auto item = _parent->data();

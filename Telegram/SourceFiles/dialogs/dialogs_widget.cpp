@@ -110,14 +110,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_window.h"
 
 #include <QtCore/QMimeData>
+#include <QtGui/QKeyEvent>
 #include <QtGui/QShortcut>
 #include <QtGui/QTextBlock>
 #include <QtWidgets/QScrollBar>
 #include <QtWidgets/QTextEdit>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "base/platform/base_platform_haptic.h"
 
 
@@ -1009,7 +1010,7 @@ void Widget::chosenRow(const ChosenRow &row) {
 		&& (row.message.fullId.msg == ShowAtUnreadMsgId)
 		&& history->peer->hasActiveStories()
 		&& !history->peer->isSelf()
-		&& !AyuSettings::getInstance().disableStories()) {
+		&& !ExteralessSettings::getInstance().disableStories()) {
 		controller()->openPeerStories(history->peer->id);
 		return;
 	} else if (userpicCommunity) {
@@ -1651,7 +1652,7 @@ void Widget::setupMainMenuToggle() {
 			? &st::dialogsMenuToggleUnread
 			: &st::dialogsMenuToggleUnreadMuted;
 
-		const auto &settings = AyuSettings::getInstance();
+		const auto &settings = ExteralessSettings::getInstance();
 		if (settings.hideNotificationCounters()) {
 			icon = nullptr;
 		}
@@ -1661,8 +1662,8 @@ void Widget::setupMainMenuToggle() {
 }
 
 void Widget::setupStories() {
-	// AyuGram disableStories
-	const auto &settings = AyuSettings::getInstance();
+	// Exteraless disableStories
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.disableStories()) {
 		return;
 	}
@@ -2735,7 +2736,7 @@ void Widget::checkUpdateStatus() {
 		}
 		_updateTelegram.create(
 			this,
-			tr::ayu_UpdateExteraless(tr::now),
+			tr::lng_exteraless_UpdateExteraless(tr::now),
 			st::dialogsUpdateButton,
 			st::dialogsInstallUpdate,
 			st::dialogsInstallUpdateOver,
@@ -2779,6 +2780,62 @@ void Widget::setInnerFocus(bool unfocusSearch) {
 
 bool Widget::searchHasFocus() const {
 	return _searchHasFocus;
+}
+
+void Widget::vimFocusList() {
+	setInnerFocus(true);
+}
+
+void Widget::vimSelect(int direction) {
+	auto event = QKeyEvent(
+		QEvent::KeyPress,
+		(direction > 0) ? Qt::Key_Down : Qt::Key_Up,
+		Qt::NoModifier);
+	keyPressEvent(&event);
+}
+
+void Widget::vimSelectPage(int direction) {
+	if (suggestionsCoverList()) {
+		_suggestions->selectJump(
+			(direction > 0) ? Qt::Key_Down : Qt::Key_Up,
+			_scroll->height() / 2);
+	} else {
+		_inner->selectSkipHalfPage(direction);
+	}
+}
+
+void Widget::vimSelectEdge(bool last) {
+	auto event = QKeyEvent(
+		QEvent::KeyPress,
+		last ? Qt::Key_End : Qt::Key_Home,
+		Qt::NoModifier);
+	keyPressEvent(&event);
+}
+
+bool Widget::vimOpenSelected() {
+	if (suggestionsCoverList()) {
+		_suggestions->chooseRow();
+		return true;
+	} else if (_inner->chooseRow()) {
+		return true;
+	}
+	const auto state = _inner->state();
+	if (state == WidgetState::Default
+		|| (state == WidgetState::Filtered
+			&& _inner->hasFilteredResults())) {
+		_inner->selectSkip(1);
+		return _inner->chooseRow();
+	}
+	search();
+	return false;
+}
+
+void Widget::vimFocusSearch() {
+	_search->setFocusFast();
+}
+
+void Widget::vimEscape() {
+	escape();
 }
 
 Data::Forum *Widget::openedForum() const {
@@ -2949,7 +3006,7 @@ void Widget::updateStoriesVisibility(anim::type animated) {
 		return;
 	}
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.disableStories()) {
 		_stories->setVisible(false);
 		return;

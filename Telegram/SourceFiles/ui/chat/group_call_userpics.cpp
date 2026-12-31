@@ -15,8 +15,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 
-// AyuGram includes
-#include "ayu/ui/ayu_userpic.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_userpic.h"
 
 
 namespace Ui {
@@ -278,7 +278,7 @@ void GroupCallUserpics::validateCache(Userpic &userpic) {
 			p.setCompositionMode(QPainter::CompositionMode_Source);
 			p.setBrush(Qt::transparent);
 			p.setPen(pen);
-			AyuUserpic::PaintShape(
+			ExteralessUserpic::PaintShape(
 				p,
 				QRectF(skip - size + shift, skip, size, size));
 		}

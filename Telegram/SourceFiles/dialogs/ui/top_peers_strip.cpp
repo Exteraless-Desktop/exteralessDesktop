@@ -26,8 +26,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtWidgets/QApplication>
 
-// AyuGram includes
-#include "ayu/ui/ayu_userpic.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_userpic.h"
 
 
 namespace Dialogs {
@@ -869,7 +869,7 @@ void TopPeersStrip::paintUserpic(
 		pen.setWidthF(stroke * online);
 		q.setPen(pen);
 		q.setBrush(st::dialogsOnlineBadgeFg);
-		const auto badge = AyuUserpic::OnlineBadgePosition(
+		const auto badge = ExteralessUserpic::OnlineBadgePosition(
 			size,
 			onlineSize,
 			stroke);

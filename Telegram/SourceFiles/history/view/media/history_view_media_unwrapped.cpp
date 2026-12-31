@@ -24,8 +24,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "styles/style_chat.h"
 
-// AyuGram includes
-#include "ayu/features/message_shot/message_shot.h"
+// Exteraless includes
+#include "exteraless/features/message_shot/message_shot.h"
 
 
 namespace HistoryView {
@@ -279,8 +279,8 @@ void UnwrappedMedia::drawSurrounding(
 	const auto fullRight = calculateFullRight(inner);
 	auto fullBottom = height();
 	if (needInfoDisplay()
-		&& !AyuFeatures::MessageShot::ignoreRender(
-			AyuFeatures::MessageShot::RenderPart::Date)) {
+		&& !ExteralessFeatures::MessageShot::ignoreRender(
+			ExteralessFeatures::MessageShot::RenderPart::Date)) {
 		_parent->drawInfo(
 			p,
 			context,
@@ -416,7 +416,7 @@ void UnwrappedMedia::drawSurrounding(
 			replyRight = rectx + rectw;
 		}
 	}
-	if (rightActionSize && !AyuFeatures::MessageShot::isTakingShot()) {
+	if (rightActionSize && !ExteralessFeatures::MessageShot::isTakingShot()) {
 		const auto position = calculateFastActionPosition(
 			inner,
 			rightAligned,

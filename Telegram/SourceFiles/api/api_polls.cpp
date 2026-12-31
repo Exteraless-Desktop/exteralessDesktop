@@ -31,9 +31,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "styles/style_polls.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace {
@@ -348,7 +348,7 @@ void Polls::sendVotes(
 			}
 		}
 		_session->updates().applyUpdates(result);
-		const auto &ghost = AyuSettings::ghost(_session);
+		const auto &ghost = ExteralessSettings::ghost(_session);
 		if (!ghost.sendReadMessages() && ghost.markReadAfterAction()) {
 			if (const auto item = _session->data().message(itemId)) {
 				readHistory(item);

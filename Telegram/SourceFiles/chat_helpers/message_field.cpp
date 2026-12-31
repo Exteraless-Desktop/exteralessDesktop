@@ -68,8 +68,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QClipboard>
 #include <QtWidgets/QApplication>
 
-// AyuGram includes
-#include "ayu/features/forward/ayu_forward.h"
+// Exteraless includes
+#include "exteraless/features/forward/exteraless_forward.h"
 
 
 namespace {
@@ -1523,13 +1523,13 @@ std::unique_ptr<Ui::AbstractButton> BoostsToLiftWriteRestriction(
 	return result;
 }
 
-std::unique_ptr<Ui::AbstractButton> AyuForwardWriteRestriction(
+std::unique_ptr<Ui::AbstractButton> ExteralessForwardWriteRestriction(
 		not_null<QWidget*> parent,
 		const PeerId &peer,
 		const Main::Session &session) {
 	using namespace Ui;
 
-	const auto pair = AyuForward::stateName(peer);
+	const auto pair = ExteralessForward::stateName(peer);
 
 	auto result = std::make_unique<FlatButton>(
 		parent,
@@ -1575,7 +1575,7 @@ std::unique_ptr<Ui::AbstractButton> AyuForwardWriteRestriction(
 
 	const auto sessionPtr = &session;
 	raw->setClickedCallback([=] {
-		AyuForward::cancelForward(peer, *sessionPtr);
+		ExteralessForward::cancelForward(peer, *sessionPtr);
 	});
 
 	return result;

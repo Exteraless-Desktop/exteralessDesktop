@@ -75,13 +75,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QWindow>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 #include "boxes/peers/edit_participants_box.h"
 #include "data/data_chat_filters.h"
 #include "history/admin_log/history_admin_log_section.h"
-#include "styles/style_ayu_icons.h"
-#include "styles/style_ayu_styles.h"
+#include "styles/style_exteraless_icons.h"
+#include "styles/style_exteraless_styles.h"
 
 
 namespace HistoryView {
@@ -133,7 +133,7 @@ TopBarWidget::TopBarWidget(
 , _forward(this, tr::lng_selected_forward(), st::defaultActiveButton)
 , _sendNow(this, tr::lng_selected_send_now(), st::defaultActiveButton)
 , _delete(this, tr::lng_selected_delete(), st::defaultActiveButton)
-, _messageShot(this, tr::ayu_MessageShotTopBarText(), st::defaultActiveButton)
+, _messageShot(this, tr::lng_exteraless_MessageShotTopBarText(), st::defaultActiveButton)
 , _back(this, st::historyTopBarBack)
 , _cancelChoose(this, st::topBarCloseChoose)
 , _call(this, st::topBarCall)
@@ -195,7 +195,7 @@ TopBarWidget::TopBarWidget(
 		}
 	});
 
-	AyuSettings::getInstance().quickAdminShortcutsChanges(
+	ExteralessSettings::getInstance().quickAdminShortcutsChanges(
 	) | rpl::on_next([=](bool) {
 		updateControlsVisibility();
 	}, lifetime());
@@ -933,7 +933,7 @@ void TopBarWidget::infoClicked() {
 
 void TopBarWidget::backClicked() {
 	if (_activeChat.key.folder()) {
-		const auto &settings = AyuSettings::getInstance();
+		const auto &settings = ExteralessSettings::getInstance();
 		if (settings.hideAllChatsFolder()) {
 			const auto session = &_controller->session();
 			const auto filters = &session->data().chatsFilters();
@@ -1428,7 +1428,7 @@ void TopBarWidget::updateControlsVisibility() {
 		return;
 	}
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	const auto visible = showSelectedState() || _selectedShown.animating();
 	_clear->setVisible(visible);
@@ -1601,7 +1601,7 @@ void TopBarWidget::updateMembersShowArea() {
 }
 
 bool TopBarWidget::showSelectedState() const {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	return (_selectedCount > 0)
 		&& (_canDelete
@@ -1611,7 +1611,7 @@ bool TopBarWidget::showSelectedState() const {
 }
 
 void TopBarWidget::showSelected(SelectedState state) {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	auto canDelete = (state.count > 0 && state.count == state.canDeleteCount);
 	auto canForward = (state.count > 0 && state.count == state.canForwardCount);

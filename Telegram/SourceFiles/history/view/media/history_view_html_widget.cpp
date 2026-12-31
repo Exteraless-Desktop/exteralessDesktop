@@ -30,11 +30,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QPainter>
 #include <QtGui/QGuiApplication>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 #include "lang/lang_keys.h"
 #include "main/main_session.h"
-#include "styles/style_ayu_styles.h"
+#include "styles/style_exteraless_styles.h"
 
 
 namespace HistoryView {
@@ -162,7 +162,7 @@ Tgw::RuntimeDescriptor HtmlWidget::runtimeDescriptor() {
 }
 
 bool HtmlWidget::runAllowed() const {
-	if (AyuSettings::getInstance().autoRunWidgets()) {
+	if (ExteralessSettings::getInstance().autoRunWidgets()) {
 		return true;
 	}
 	const auto &allowed = AllowedToRun();
@@ -191,14 +191,14 @@ void HtmlWidget::runWidget() {
 }
 
 QRect HtmlWidget::runButtonRect() const {
-	const auto &padding = st::ayuWidgetRunPadding;
+	const auto &padding = st::exteralessWidgetRunPadding;
 	const auto size = QSize(
 		(padding.left()
-			+ st::ayuWidgetRunIcon.width()
-			+ st::ayuWidgetRunIconSkip
-			+ st::ayuWidgetRunFont->width(tr::ayu_RunWidget(tr::now))
+			+ st::exteralessWidgetRunIcon.width()
+			+ st::exteralessWidgetRunIconSkip
+			+ st::exteralessWidgetRunFont->width(tr::lng_exteraless_RunWidget(tr::now))
 			+ padding.right()),
-		st::ayuWidgetRunHeight);
+		st::exteralessWidgetRunHeight);
 	const auto card = cardRect();
 	return QRect(
 		card.x() + (card.width() - size.width()) / 2,
@@ -211,8 +211,8 @@ void HtmlWidget::drawRunButton(
 		QPainter &p,
 		const PaintContext &context) const {
 	const auto accent = context.messageStyle()->msgServiceFg->c;
-	const auto &font = st::ayuWidgetRunFont;
-	const auto &icon = st::ayuWidgetRunIcon;
+	const auto &font = st::exteralessWidgetRunFont;
+	const auto &icon = st::exteralessWidgetRunIcon;
 	const auto button = runButtonRect();
 	auto bg = accent;
 	bg.setAlphaF(bg.alphaF() * kRunButtonBgOpacity);
@@ -223,7 +223,7 @@ void HtmlWidget::drawRunButton(
 		p.setBrush(bg);
 		p.drawRoundedRect(button, radius, radius);
 	}
-	const auto iconLeft = button.x() + st::ayuWidgetRunPadding.left();
+	const auto iconLeft = button.x() + st::exteralessWidgetRunPadding.left();
 	icon.paint(
 		p,
 		iconLeft,
@@ -233,9 +233,9 @@ void HtmlWidget::drawRunButton(
 	p.setFont(font);
 	p.setPen(accent);
 	p.drawText(
-		iconLeft + icon.width() + st::ayuWidgetRunIconSkip,
+		iconLeft + icon.width() + st::exteralessWidgetRunIconSkip,
 		button.y() + (button.height() - font->height) / 2 + font->ascent,
-		tr::ayu_RunWidget(tr::now));
+		tr::lng_exteraless_RunWidget(tr::now));
 }
 
 std::unique_ptr<Tgw::Runtime> HtmlWidget::takeRuntime(

@@ -72,8 +72,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QGuiApplication>
 #include <QtGui/QInputMethod>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 #include "boxes/abstract_box.h"
 
 
@@ -3714,9 +3714,9 @@ void VoiceRecordBar::stopRecording(StopType type, bool ttlBeforeHide) {
 							});
 							close();
 						});
-						if (AyuSettings::getInstance().roundConfirmation()) {
+						if (ExteralessSettings::getInstance().roundConfirmation()) {
 							_show->showBox(Ui::MakeConfirmBox({
-								.text = tr::ayu_ConfirmationRound(),
+								.text = tr::lng_exteraless_ConfirmationRound(),
 								.confirmed = std::move(send),
 								.confirmText = tr::lng_send_button(),
 							}));
@@ -3757,9 +3757,9 @@ void VoiceRecordBar::stopRecording(StopType type, bool ttlBeforeHide) {
 				});
 				close();
 			});
-			if (AyuSettings::getInstance().voiceConfirmation()) {
+			if (ExteralessSettings::getInstance().voiceConfirmation()) {
 				_show->showBox(Ui::MakeConfirmBox({
-					.text = tr::ayu_ConfirmationVoice(),
+					.text = tr::lng_exteraless_ConfirmationVoice(),
 					.confirmed = std::move(send),
 					.confirmText = tr::lng_send_button(),
 				}));
@@ -3891,15 +3891,15 @@ void VoiceRecordBar::requestToSendWithOptions(Api::SendOptions options) {
 			});
 			close();
 		});
-		const auto &settings = AyuSettings::getInstance();
+		const auto &settings = ExteralessSettings::getInstance();
 		const auto confirm = video
 			? settings.roundConfirmation()
 			: settings.voiceConfirmation();
 		if (confirm) {
 			_show->showBox(Ui::MakeConfirmBox({
 				.text = (video
-					? tr::ayu_ConfirmationRound()
-					: tr::ayu_ConfirmationVoice()),
+					? tr::lng_exteraless_ConfirmationRound()
+					: tr::lng_exteraless_ConfirmationVoice()),
 				.confirmed = std::move(send),
 				.confirmText = tr::lng_send_button(),
 			}));

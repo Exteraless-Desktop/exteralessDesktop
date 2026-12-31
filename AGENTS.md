@@ -1,6 +1,6 @@
 # Agent Guide for Exteraless Desktop
 
-This guide defines repository-wide instructions for coding agents working with the Exteraless Desktop (AyuGram Desktop fork of Telegram Desktop) codebase.
+This guide defines repository-wide instructions for coding agents working with the Exteraless Desktop (fork of Telegram Desktop) codebase.
 
 ## Project rules (owner instructions, override everything below)
 
@@ -301,22 +301,22 @@ _limit = kDefaultLimit; // the server rejects anything larger
 // on every reconnect.
 ```
 
-**AyuGram includes in upstream files:**
+**Exteraless includes in upstream files:**
 
-When an upstream (Telegram Desktop) file needs an extra include for AyuGram
+When an upstream (Telegram Desktop) file needs an extra include for Exteraless
 code, never mix it into the upstream include list. Put all such includes in a
-separate block after the last upstream include, headed by `// AyuGram includes`,
+separate block after the last upstream include, headed by `// Exteraless includes`,
 with one empty line before the marker and two empty lines after the block.
 If the file already has this block, append to it instead of creating another.
-Files under `Telegram/SourceFiles/ayu/` don't need the marker.
+Files under `Telegram/SourceFiles/exteraless/` don't need the marker.
 
 ```cpp
 #include "storage/file_upload.h"
 #include "storage/storage_account.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "window/window_controller.h"
 
 

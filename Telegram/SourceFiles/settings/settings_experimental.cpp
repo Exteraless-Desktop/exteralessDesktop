@@ -65,8 +65,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtCore/QJsonDocument>
 #include <QtGui/QGuiApplication>
 
-// AyuGram includes
-#include "ayu/ui/settings/settings_main.h"
+// Exteraless includes
+#include "exteraless/ui/settings/settings_main.h"
 #include "settings/settings_builder.h"
 
 
@@ -82,7 +82,7 @@ struct DecodeOptionsResult {
 
 struct ResolvedReferrer {
 	QString controlId;
-	Type section = AyuMain::Id();
+	Type section = ExteralessMain::Id();
 };
 
 [[nodiscard]] QString EncodeOptionsToText(const QString &json) {
@@ -145,12 +145,12 @@ struct ResolvedReferrer {
 [[nodiscard]] QString OptionReferrer(
 		const base::options::option<bool> &option) {
 	static const auto kReferrers = std::array<std::pair<QString, QString>, 6>{{
-		{ u"tabbed-panel-show-on-click"_q, u"ayu/showEmojiPopup"_q },
-		{ u"show-peer-id-below-about"_q, u"ayu/showPeerId"_q },
-		{ u"use-small-msg-bubble-radius"_q, u"ayu/messageBubbleRadius"_q },
-		{ u"unlimited-recent-stickers"_q, u"ayu/unlimitedRecentStickers"_q },
-		{ u"hide-ai-button"_q, u"ayu/showAiEditorButtonInMessageField"_q },
-		{ u"unlimited-message-width"_q, u"ayu/wideMultiplier"_q },
+		{ u"tabbed-panel-show-on-click"_q, u"exteraless/showEmojiPopup"_q },
+		{ u"show-peer-id-below-about"_q, u"exteraless/showPeerId"_q },
+		{ u"use-small-msg-bubble-radius"_q, u"exteraless/messageBubbleRadius"_q },
+		{ u"unlimited-recent-stickers"_q, u"exteraless/unlimitedRecentStickers"_q },
+		{ u"hide-ai-button"_q, u"exteraless/showAiEditorButtonInMessageField"_q },
+		{ u"unlimited-message-width"_q, u"exteraless/wideMultiplier"_q },
 	}};
 	const auto &id = option.id();
 	for (const auto &[optionId, referrer] : kReferrers) {
@@ -592,7 +592,6 @@ PreviewRow SetupExperimental(
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0) && !defined DESKTOP_APP_DISABLE_PRIVATE_QT_API
 				Ui::kOptionKineticScroller,
 #endif
-				Window::kOptionDisableTouchbar,
 				Window::kOptionNewWindowsSizeAsFirst,
 			}
 		},

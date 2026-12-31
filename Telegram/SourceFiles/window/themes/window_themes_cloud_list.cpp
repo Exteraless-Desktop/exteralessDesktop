@@ -41,8 +41,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QGuiApplication>
 #include <QtGui/QClipboard>
 
-// AyuGram includes
-#include "ayu/features/message_shot/message_shot.h"
+// Exteraless includes
+#include "exteraless/features/message_shot/message_shot.h"
 
 
 namespace Window {
@@ -489,7 +489,7 @@ rpl::producer<bool> CloudList::allShown() const {
 
 void CloudList::setup() {
 	_group->setChangedCallback([=](int selected) {
-		if (AyuFeatures::MessageShot::isChoosingTheme()) {
+		if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
 			return;
 		}
 
@@ -504,8 +504,8 @@ void CloudList::setup() {
 		_group->setValue(groupValueForId(appliedElementId()));
 	});
 
-	if (AyuFeatures::MessageShot::isChoosingTheme()) {
-		AyuFeatures::MessageShot::resetCustomSelectedEvents() | rpl::on_next([=] {
+	if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
+		ExteralessFeatures::MessageShot::resetCustomSelectedEvents() | rpl::on_next([=] {
 			_group->setValue(-1);
 		}, _outer->lifetime());
 	}
@@ -543,7 +543,7 @@ std::vector<Data::CloudTheme> CloudList::collectAll() const {
 	const auto &object = Background()->themeObject();
 	const auto isDefault = IsEmbeddedTheme(object.pathAbsolute);
 	auto result = _window->session().data().cloudThemes().list();
-	if (AyuFeatures::MessageShot::isChoosingTheme()) {
+	if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
 		result.erase(ranges::remove_if(result, [](const auto &theme) {
 			return !theme.documentId;
 		}), end(result));
@@ -596,9 +596,9 @@ bool CloudList::applyChangesFrom(std::vector<Data::CloudTheme> &&list) {
 	}
 	_group->setValue(groupValueForId(appliedElementId()));
 
-	if (AyuFeatures::MessageShot::isChoosingTheme()) {
+	if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
 		const auto selected
-			= AyuFeatures::MessageShot::getSelectedFromCustom();
+			= ExteralessFeatures::MessageShot::getSelectedFromCustom();
 		if (selected) {
 			_group->setValue(groupValueForId(selected->id));
 		}
@@ -689,9 +689,9 @@ void CloudList::insert(int index, const Data::CloudTheme &theme) {
 		}
 		const auto &cloud = i->theme;
 
-		if (AyuFeatures::MessageShot::isChoosingTheme()) {
-			AyuFeatures::MessageShot::setTheme(cloud);
-			AyuFeatures::MessageShot::setCustomSelected(cloud);
+		if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
+			ExteralessFeatures::MessageShot::setTheme(cloud);
+			ExteralessFeatures::MessageShot::setCustomSelected(cloud);
 			_group->setValue(groupValueForId(cloud.id));
 			return;
 		}

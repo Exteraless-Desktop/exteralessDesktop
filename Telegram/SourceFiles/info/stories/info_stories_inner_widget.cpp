@@ -54,8 +54,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_menu_icons.h"
 #include "styles/style_settings.h"
 
-// AyuGram includes
-#include "ayu/ui/components/saved_music.h"
+// Exteraless includes
+#include "exteraless/ui/components/saved_music.h"
 
 
 namespace Info::Stories {
@@ -310,7 +310,7 @@ void InnerWidget::startTop() {
 void InnerWidget::createProfileTop() {
 	startTop();
 
-	Profile::AddAyuSavedMusic(
+	Profile::AddExteralessSavedMusic(
 		_top,
 		_controller,
 		_peer,

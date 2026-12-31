@@ -1,0 +1,90 @@
+/*
+ * This is the source code of Exteraless Desktop.
+ *
+ * We do not and cannot prevent the use of our code,
+ * but be respectful and credit the original author.
+ *
+ * Copyright @Radolyn, 2025
+ */
+
+using "ui/colors.palette";
+using "ui/chat/chat.style";
+using "ui/widgets/widgets.style";
+using "dialogs/dialogs.style";
+
+exteralessGhostIcon: icon {{ "exteraless/ghost", menuIconColor }};
+exteralessGhostModeGlobalIcon: icon {{ "exteraless/ghost_mode_global", historyPeerUserpicFg }};
+exteralessEditsHistoryIcon: icon {{ "exteraless/edits_history", menuIconColor }};
+exteralessLReadMenuIcon: icon {{ "exteraless/lread", menuIconColor }};
+exteralessSReadMenuIcon: icon {{ "exteraless/sread", menuIconColor }};
+exteralessStreamerModeMenuIcon: icon {{ "exteraless/streamer", menuIconColor }};
+exteralessMenuIconTTLAny: icon {{ "menu/auto_delete_plain", menuIconColor }};
+exteralessToBeginningMenuIcon: icon {{ "exteraless/to_beginning", menuIconColor }};
+exteralessRepeatMenuIcon: icon {{ "exteraless/repeat", menuIconColor }};
+exteralessContactsMutualIcon: icon {{ "exteraless/contacts_mutual", contactsStatusFg }};
+exteralessContactsMutualIconOver: icon {{ "exteraless/contacts_mutual", contactsStatusFgOver }};
+
+messageFieldAttachIcon: icon {{ "exteraless/message_field/attach", menuIconColor }};
+messageFieldCommandsIcon: icon {{ "exteraless/message_field/commands", menuIconColor }};
+messageFieldEmojiIcon: icon {{ "exteraless/message_field/emoji", menuIconColor }};
+messageFieldVoiceIcon: icon {{ "exteraless/message_field/voice", menuIconColor }};
+messageFieldTTLIcon: icon {{ "exteraless/message_field/ttl", menuIconColor }};
+messageFieldCocoonAiIcon: icon{
+	{ size(24px, 24px), transparent },
+	{ "chat/ai_letters-20x20", menuIconColor, point(2px, 2px) },
+	{ "chat/ai_star1-20x20", menuIconColor, point(2px, 2px) },
+	{ "chat/ai_star2-20x20", menuIconColor, point(2px, 2px) },
+};
+
+inChannelBadgeIcon: icon {{ "exteraless/channel", msgInDateFg }};
+inChannelBadgeSelectedIcon: icon {{ "exteraless/channel", msgInDateFgSelected }};
+outChannelBadgeIcon: icon {{ "exteraless/channel", msgOutDateFg }};
+outChannelBadgeSelectedIcon: icon {{ "exteraless/channel", msgOutDateFgSelected }};
+
+infoExteraOfficialBadge: icon {{ "exteraless/extera_official", profileVerifiedCheckBg }};
+infoExteraSupporterBadge: icon {{ "exteraless/extera_badge", profileVerifiedCheckBg }};
+
+winEnterWithGuestIcon: icon {{ "exteraless/ghost_tray", windowFg }};
+
+editedIcon: IconEmoji{
+    icon: icon{{ "exteraless/edited", windowFg }};
+    padding: margins(-2px, 0px, -2px, 0px);
+    useIconColor: false;
+}
+
+deletedIcon: IconEmoji{
+    icon: icon{{ "exteraless/trash_bin", windowFg }};
+    padding: margins(-2px, 0px, -2px, 0px);
+    useIconColor: false;
+}
+
+burntIcon: IconEmoji{
+    icon: icon{{ "exteraless/burnt", windowFg }};
+    padding: margins(-2px, 0px, -2px, 0px);
+    useIconColor: false;
+}
+
+dialogsExteraOfficialIcon: ThreeStateIcon {
+	icon: icon {{ "exteraless/dialogs_extera_official", dialogsVerifiedIconBg }};
+	over: icon {{ "exteraless/dialogs_extera_official", dialogsVerifiedIconBgOver }};
+	active: icon {{ "exteraless/dialogs_extera_official", dialogsVerifiedIconBgActive }};
+}
+dialogsExteraSupporterIcon: ThreeStateIcon {
+	icon: icon {{ "exteraless/dialogs_extera_supporter", dialogsVerifiedIconBg }};
+	over: icon {{ "exteraless/dialogs_extera_supporter", dialogsVerifiedIconBgOver }};
+	active: icon {{ "exteraless/dialogs_extera_supporter", dialogsVerifiedIconBgActive }};
+}
+
+exteralessHistoryFileInPlugin: icon {{ "exteraless/history_file_plugin", historyFileInIconFg }};
+exteralessHistoryFileInPluginSelected: icon {{ "exteraless/history_file_plugin", historyFileInIconFgSelected }};
+exteralessHistoryFileOutPlugin: icon {{ "exteraless/history_file_plugin", historyFileOutIconFg }};
+exteralessHistoryFileOutPluginSelected: icon {{ "exteraless/history_file_plugin", historyFileOutIconFgSelected }};
+
+exteralessHistoryForwardsTop: -18px;
+exteralessHistoryForwardsInIcon: icon {{ "mini_forward", msgInDateFg }};
+exteralessHistoryForwardsInSelectedIcon: icon {{ "mini_forward", msgInDateFgSelected }};
+exteralessHistoryForwardsOutIcon: icon {{ "mini_forward", historyOutIconFg }};
+exteralessHistoryForwardsOutSelectedIcon: icon {{ "mini_forward", historyOutIconFgSelected }};
+exteralessHistoryForwardsInvertedIcon: icon {{ "mini_forward", historySendingInvertedIconFg }};
+
+menuIconClearAttention: icon {{ "menu/clear", menuIconAttentionColor }};

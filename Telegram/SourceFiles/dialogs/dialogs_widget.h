@@ -115,6 +115,14 @@ public:
 	void setInnerFocus(bool unfocusSearch = false);
 	[[nodiscard]] bool searchHasFocus() const;
 
+	void vimFocusList();
+	void vimSelect(int direction);
+	void vimSelectPage(int direction);
+	void vimSelectEdge(bool last);
+	bool vimOpenSelected();
+	void vimFocusSearch();
+	void vimEscape();
+
 	[[nodiscard]] Data::Forum *openedForum() const;
 
 	void jumpToTop(bool belowPinned = false);

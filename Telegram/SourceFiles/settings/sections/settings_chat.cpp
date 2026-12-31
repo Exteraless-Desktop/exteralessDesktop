@@ -81,8 +81,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_settings.h"
 #include "styles/style_window.h"
 
-// AyuGram includes
-#include "ayu/features/message_shot/message_shot.h"
+// Exteraless includes
+#include "exteraless/features/message_shot/message_shot.h"
 #include "window/themes/window_theme_preview.h"
 
 
@@ -280,8 +280,8 @@ void ColorsPalette::show(Type type) {
 	list.insert(list.begin(), scheme->accentColor);
 	const auto &settings = Core::App().settings();
 	const auto color = settings.themesAccentColors().get(type);
-	const auto messageShotSelected = AyuFeatures::MessageShot::isChoosingTheme()
-		? AyuFeatures::MessageShot::getSelectedColorFromDefault()
+	const auto messageShotSelected = ExteralessFeatures::MessageShot::isChoosingTheme()
+		? ExteralessFeatures::MessageShot::getSelectedColorFromDefault()
 		: std::optional<QColor>();
 	const auto current = messageShotSelected.value_or(
 		(settings.systemAccentColorEnabled()
@@ -1842,18 +1842,18 @@ void SetupDefaultThemes(
 		if (path.isEmpty()) { // for Default theme (otherwise doesn't display name properly)
 			auto embeddedPalette = style::palette();
 			const auto color
-				= AyuFeatures::MessageShot::getSelectedColorFromDefault();
+				= ExteralessFeatures::MessageShot::getSelectedColorFromDefault();
 			Window::Theme::PreparePaletteCallback(false, color)(
 				embeddedPalette);
-			AyuFeatures::MessageShot::setChosenBackground(
-				AyuFeatures::MessageShot::defaultThemeBackground());
-			AyuFeatures::MessageShot::setPalette(embeddedPalette);
+			ExteralessFeatures::MessageShot::setChosenBackground(
+				ExteralessFeatures::MessageShot::defaultThemeBackground());
+			ExteralessFeatures::MessageShot::setPalette(embeddedPalette);
 			return;
 		}
 		const auto color
-			= AyuFeatures::MessageShot::getSelectedColorFromDefault();
+			= ExteralessFeatures::MessageShot::getSelectedColorFromDefault();
 		if (color) {
-			const auto type = AyuFeatures::MessageShot::getSelectedFromDefault();
+			const auto type = ExteralessFeatures::MessageShot::getSelectedFromDefault();
 			const auto scheme = ranges::find(
 				kSchemesList,
 				type,
@@ -1868,24 +1868,24 @@ void SetupDefaultThemes(
 					nullptr,
 					colorizer);
 				if (loaded) {
-					AyuFeatures::MessageShot::setChosenBackground(
-						AyuFeatures::MessageShot::themeBackground(instance));
-					AyuFeatures::MessageShot::setPalette(instance.palette);
+					ExteralessFeatures::MessageShot::setChosenBackground(
+						ExteralessFeatures::MessageShot::themeBackground(instance));
+					ExteralessFeatures::MessageShot::setPalette(instance.palette);
 					return;
 				}
 			}
 		}
 		const auto theme = Data::CloudTheme();
 		if (const auto preview = PreviewFromFile(QByteArray(), path, theme)) {
-			AyuFeatures::MessageShot::setChosenBackground(
-				AyuFeatures::MessageShot::themeBackground(preview->instance));
-			AyuFeatures::MessageShot::setPalette(preview->instance.palette);
+			ExteralessFeatures::MessageShot::setChosenBackground(
+				ExteralessFeatures::MessageShot::themeBackground(preview->instance));
+			ExteralessFeatures::MessageShot::setPalette(preview->instance.palette);
 		}
 	};
 
 	const auto chosen = [] {
-		if (AyuFeatures::MessageShot::isChoosingTheme()) {
-			return AyuFeatures::MessageShot::getSelectedFromDefault();
+		if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
+			return ExteralessFeatures::MessageShot::getSelectedFromDefault();
 		}
 
 		const auto &object = Background()->themeObject();
@@ -1925,8 +1925,8 @@ void SetupDefaultThemes(
 	const auto schemeClicked = [=](
 			const Scheme &scheme,
 			Qt::KeyboardModifiers modifiers) {
-		if (AyuFeatures::MessageShot::isChoosingTheme()) {
-			AyuFeatures::MessageShot::setDefaultSelected(scheme.type);
+		if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
+			ExteralessFeatures::MessageShot::setDefaultSelected(scheme.type);
 			updateMessageShotPalette(scheme.path);
 			return;
 		}
@@ -1977,9 +1977,9 @@ void SetupDefaultThemes(
 			? Window::Theme::SystemAccentColor()
 			: settings.themesAccentColors().get(type);
 		if (i != end(checks)) {
-			if (AyuFeatures::MessageShot::isChoosingTheme()) {
+			if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
 				const auto shotColor
-					= AyuFeatures::MessageShot::getSelectedColorFromDefault();
+					= ExteralessFeatures::MessageShot::getSelectedColorFromDefault();
 				if (shotColor) {
 					const auto colorizer = ColorizerFrom(*scheme, *shotColor);
 					i->second->setColors(ColorsFromScheme(*scheme, colorizer));
@@ -2003,11 +2003,11 @@ void SetupDefaultThemes(
 			anim::type::instant);
 	};
 	group->setChangedCallback([=, raw = group.get()](Type type) {
-		if (AyuFeatures::MessageShot::isChoosingTheme()) {
+		if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
 			palette->show(type);
 			refreshColorizer(type);
 			raw->setValue(type);
-			AyuFeatures::MessageShot::setDefaultSelected(type);
+			ExteralessFeatures::MessageShot::setDefaultSelected(type);
 
 			const auto scheme = ranges::find(
 				kSchemesList,
@@ -2116,12 +2116,12 @@ void SetupDefaultThemes(
 		}
 	}, block->lifetime());
 
-	if (AyuFeatures::MessageShot::isChoosingTheme()) {
+	if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
 		palette->selected(
 		) | rpl::on_next([=](QColor color) {
-			AyuFeatures::MessageShot::setDefaultSelectedColor(color);
+			ExteralessFeatures::MessageShot::setDefaultSelectedColor(color);
 			refreshColorizer(
-				AyuFeatures::MessageShot::getSelectedFromDefault());
+				ExteralessFeatures::MessageShot::getSelectedFromDefault());
 
 			const auto scheme = ranges::find(
 				kSchemesList,
@@ -2134,17 +2134,17 @@ void SetupDefaultThemes(
 			updateMessageShotPalette(scheme->path);
 		}, container->lifetime());
 
-		AyuFeatures::MessageShot::resetDefaultSelectedEvents(
+		ExteralessFeatures::MessageShot::resetDefaultSelectedEvents(
 		) | rpl::on_next([=] {
 			refreshColorizer(
-				AyuFeatures::MessageShot::getSelectedFromDefault()); // hide colorizer
+				ExteralessFeatures::MessageShot::getSelectedFromDefault()); // hide colorizer
 			group->setValue(Type(-1));
 		}, container->lifetime());
 	}
 
 	palette->selected(
 	) | rpl::on_next([=](QColor color) {
-		if (AyuFeatures::MessageShot::isChoosingTheme()) {
+		if (ExteralessFeatures::MessageShot::isChoosingTheme()) {
 			return;
 		}
 		if (Background()->editingTheme()) {

@@ -23,8 +23,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_separate_id.h"
 #include "window/window_session_controller.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace Api {
@@ -358,7 +358,7 @@ void NewsFeed::requestForYou(int limit) {
 void NewsFeed::requestAds(Fn<void(Data::SponsoredForNews&&)> done) {
 	if (_adsRequestId || _adsFinished || !_query.isEmpty()) {
 		return;
-	} else if (AyuSettings::getInstance().disableAds()) {
+	} else if (ExteralessSettings::getInstance().disableAds()) {
 		_adsFinished = true;
 		return;
 	}

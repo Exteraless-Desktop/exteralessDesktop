@@ -220,7 +220,7 @@ public:
 	void setRealShortcutId(BusinessShortcutId id);
 	void setCustomServiceLink(ClickHandlerPtr link);
 
-	[[nodiscard]] bool isAyuNoForwards() const;
+	[[nodiscard]] bool isExteralessNoForwards() const;
 
 	void addLogEntryOriginal(
 		WebPageId localId,
@@ -481,7 +481,7 @@ public:
 	[[nodiscard]] bool wasDeletedAnimated() const;
 	void markDeletedAnimated();
 	void applyTTL(TimeId destroyAt);
-	void setAyuHint(const QString &hint);
+	void setExteralessHint(const QString &hint);
 	void setRealId(MsgId newId);
 	void markEphemeralSent();
 	void markTextAppearingStarted();

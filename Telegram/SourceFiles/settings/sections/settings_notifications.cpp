@@ -67,8 +67,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QScreen>
 #include <QtSvg/QSvgRenderer>
 
-// AyuGram includes
-#include "ayu/ui/ayu_userpic.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_userpic.h"
 
 
 namespace Settings {
@@ -494,7 +494,7 @@ void NotificationsCount::prepareNotificationSampleSmall() {
 		auto padding = height / 8;
 		auto userpicSize = height - 2 * padding;
 		p.setBrush(st::notificationSampleUserpicFg);
-		AyuUserpic::PaintShape(p, QRectF(style::rtlrect(
+		ExteralessUserpic::PaintShape(p, QRectF(style::rtlrect(
 			padding,
 			padding,
 			userpicSize,
@@ -858,7 +858,7 @@ void NotifyPreview::paint(QPainter &p, int x, int y) {
 	if (_nameShown) {
 		auto hq = PainterHighQualityEnabler(p);
 		p.save();
-		const auto r = AyuUserpic::ComputeRadiusF(userpic.width());
+		const auto r = ExteralessUserpic::ComputeRadiusF(userpic.width());
 		auto clip = QPainterPath();
 		clip.addRoundedRect(QRectF(userpic), r, r);
 		p.setClipPath(clip, Qt::IntersectClip);

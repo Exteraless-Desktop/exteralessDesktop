@@ -30,10 +30,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QSvgRenderer>
 #include <QBuffer>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ui/ayu_logo.h"
-#include "styles/style_ayu_icons.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/ui/exteraless_logo.h"
+#include "styles/style_exteraless_icons.h"
 
 
 namespace Platform {
@@ -117,17 +117,17 @@ bool DarkTasbarValueValid/* = false*/;
 	static auto ScaledLogoDark = base::flat_map<int, QImage>();
 	static auto ScaledLogoLight = base::flat_map<int, QImage>();
 
-	static auto lastUsedIcon = AyuAssets::currentAppLogoName();
+	static auto lastUsedIcon = ExteralessAssets::currentAppLogoName();
 
-	if (lastUsedIcon != AyuAssets::currentAppLogoName()) {
-		lastUsedIcon = AyuAssets::currentAppLogoName();
+	if (lastUsedIcon != ExteralessAssets::currentAppLogoName()) {
+		lastUsedIcon = ExteralessAssets::currentAppLogoName();
 		ScaledLogo = base::flat_map<int, QImage>();
 		ScaledLogoNoMargin = base::flat_map<int, QImage>();
 		ScaledLogoDark = base::flat_map<int, QImage>();
 		ScaledLogoLight = base::flat_map<int, QImage>();
 	}
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.hideNotificationBadge()) {
 		args.count = 0;
 	}
@@ -167,7 +167,7 @@ bool DarkTasbarValueValid/* = false*/;
 		return Window::WithSmallCounter(std::move(result), std::move(args));
 	}
 	QPainter p(&result);
-	auto hq = PainterHighQualityEnabler(p); // AyuGram: fix for lq icons
+	auto hq = PainterHighQualityEnabler(p); // Exteraless: fix for lq icons
 	const auto half = args.size / 2;
 	args.size = half;
 	p.drawPixmap(

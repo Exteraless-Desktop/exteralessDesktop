@@ -36,9 +36,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <string>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/streamer_mode/streamer_mode.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/streamer_mode/streamer_mode.h"
 
 
 namespace Iv {
@@ -287,8 +287,8 @@ void Controller::createWebview(const Webview::StorageId &storageId) {
 
 	const auto window = _window.get();
 
-	if (AyuSettings::getInstance().streamerMode()) {
-		AyuFeatures::StreamerMode::hideWidgetWindow(window);
+	if (ExteralessSettings::getInstance().streamerMode()) {
+		ExteralessFeatures::StreamerMode::hideWidgetWindow(window);
 	}
 
 	_webview = std::make_unique<Webview::Window>(

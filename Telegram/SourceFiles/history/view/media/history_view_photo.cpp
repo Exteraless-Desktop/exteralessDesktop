@@ -48,9 +48,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "styles/style_chat.h"
 
-// AyuGram includes
-#include "ayu/features/message_shot/message_shot.h"
-#include "ayu/ui/ayu_userpic.h"
+// Exteraless includes
+#include "exteraless/features/message_shot/message_shot.h"
+#include "exteraless/ui/exteraless_userpic.h"
 
 
 namespace HistoryView {
@@ -521,7 +521,7 @@ void Photo::draw(QPainter &p, const PaintContext &context) const {
 			p.setBrush(over ? st->msgDateImgBgOver() : st->msgDateImgBg());
 		}
 	}
-	if (paintInCenter && !AyuFeatures::MessageShot::isTakingShot()) {
+	if (paintInCenter && !ExteralessFeatures::MessageShot::isTakingShot()) {
 		const auto radialOpacity = (radial && loaded && !_data->uploading())
 			? _animation->radial.opacity() :
 			1.;
@@ -658,7 +658,7 @@ void Photo::validateUserpicImageCache(QSize size, bool forum) const {
 	const auto shape = forumValue
 		? Ui::PeerUserpicShape::Forum
 		: Ui::PeerUserpicShape::Circle;
-	if (AyuUserpic::ShouldOverrideShape(shape)) {
+	if (ExteralessUserpic::ShouldOverrideShape(shape)) {
 		original = Images::Round(
 			std::move(original),
 			ImageRoundRadius::AyuUserpic);
@@ -763,8 +763,8 @@ bool Photo::paintUserpicFrame(
 		const auto shape = forum
 			? Ui::PeerUserpicShape::Forum
 			: Ui::PeerUserpicShape::Circle;
-		if (AyuUserpic::ShouldOverrideShape(shape)) {
-			AyuUserpic::ApplyFrameRounding(
+		if (ExteralessUserpic::ShouldOverrideShape(shape)) {
+			ExteralessUserpic::ApplyFrameRounding(
 				request,
 				_streamed->roundingCorners,
 				_streamed->roundingMask,
@@ -1014,7 +1014,7 @@ void Photo::drawGrouped(
 			|| (!loaded && !_data->loading())
 			|| _data->waitingForAlbum()
 			|| ttlCovered);
-	if (paintInCenter && !AyuFeatures::MessageShot::isTakingShot()) {
+	if (paintInCenter && !ExteralessFeatures::MessageShot::isTakingShot()) {
 		const auto radialOpacity = radial
 			? _animation->radial.opacity()
 			: 1.;
@@ -1129,12 +1129,12 @@ bool Photo::dataLoaded() const {
 }
 
 bool Photo::needInfoDisplay() const {
-	if (AyuFeatures::MessageShot::ignoreRender(
-		AyuFeatures::MessageShot::RenderPart::Date)) {
+	if (ExteralessFeatures::MessageShot::ignoreRender(
+		ExteralessFeatures::MessageShot::RenderPart::Date)) {
 		return false;
 	}
 
-	if (AyuFeatures::MessageShot::isTakingShot()) {
+	if (ExteralessFeatures::MessageShot::isTakingShot()) {
 		return true;
 	}
 

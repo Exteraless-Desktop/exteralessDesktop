@@ -121,10 +121,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <ksandbox.h>
 
-// AyuGram includes
-#include "ayu/ayu_infra.h"
-#include "ayu/ayu_settings.h"
-#include "ayu/features/streamer_mode/streamer_mode.h"
+// Exteraless includes
+#include "exteraless/exteraless_infra.h"
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/streamer_mode/streamer_mode.h"
 
 
 namespace Core {
@@ -364,7 +364,7 @@ void Application::run() {
 	_translator = std::make_unique<Lang::Translator>();
 	QCoreApplication::instance()->installTranslator(_translator.get());
 
-	AyuInfra::init();
+	ExteralessInfra::init();
 	style::StartManager(cScale());
 	Ui::Accessible::Init();
 	Ui::InitTextOptions();
@@ -633,8 +633,8 @@ void Application::processCreatedWindow(
 	window->openInMediaViewRequests(
 	) | rpl::start_to_stream(_openInMediaViewRequests, window->lifetime());
 
-	if (AyuSettings::getInstance().streamerMode()) {
-		AyuFeatures::StreamerMode::hideWidgetWindow(window->widget());
+	if (ExteralessSettings::getInstance().streamerMode()) {
+		ExteralessFeatures::StreamerMode::hideWidgetWindow(window->widget());
 	}
 }
 

@@ -46,10 +46,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat_style.h"
 #include "styles/style_dialogs.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/message_shot/message_shot.h"
-#include "ayu/utils/metadata_parsers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/message_shot/message_shot.h"
+#include "exteraless/utils/metadata_parsers.h"
 
 
 namespace HistoryView {
@@ -781,7 +781,7 @@ void Document::draw(
 		}
 
 		if (!mediaEditor
-			&& !AyuFeatures::MessageShot::isTakingShot()
+			&& !ExteralessFeatures::MessageShot::isTakingShot()
 			&& (radial
 				|| (!loaded && !_data->loading())
 				|| _data->waitingForAlbum())) {
@@ -900,7 +900,7 @@ void Document::draw(
 						: stm->historyFilePlay)
 					: _data->isImage()
 					? stm->historyFileImage
-					: AyuMetadata::IsPluginFile(_data->filename())
+					: ExteralessMetadata::IsPluginFile(_data->filename())
 					? stm->historyFilePlugin
 					: stm->historyFileDocument;
 			} else {
@@ -1283,7 +1283,7 @@ void Document::drawCornerDownload(
 	if (dataLoaded()
 		|| _data->loadedInMediaCache()
 		|| !downloadInCorner()
-		|| AyuFeatures::MessageShot::isTakingShot()) {
+		|| ExteralessFeatures::MessageShot::isTakingShot()) {
 		return;
 	}
 	auto topMinus = isBubbleTop() ? 0 : st::msgFileTopMinus;

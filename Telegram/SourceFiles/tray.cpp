@@ -17,8 +17,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtWidgets/QApplication>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 #include "window/window_controller.h"
 #include "lang_auto.h"
 
@@ -66,10 +66,10 @@ void Tray::create() {
 		rebuildMenu();
 	}, _tray.lifetime());
 
-	const auto &ayuSettings = AyuSettings::getInstance();
+	const auto &exteralessSettings = ExteralessSettings::getInstance();
 	rpl::merge(
-		ayuSettings.showGhostToggleInTrayValue() | rpl::skip(1) | rpl::to_empty,
-		ayuSettings.showStreamerToggleInTrayValue() | rpl::skip(1) | rpl::to_empty
+		exteralessSettings.showGhostToggleInTrayValue() | rpl::skip(1) | rpl::to_empty,
+		exteralessSettings.showStreamerToggleInTrayValue() | rpl::skip(1) | rpl::to_empty
 	) | rpl::on_next([=] {
 		rebuildMenu();
 	}, _tray.lifetime());
@@ -124,12 +124,12 @@ void Tray::rebuildMenu() {
 			[=] { toggleSoundNotifications(); });
 	}
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	if (settings.showGhostToggleInTray()) {
 		auto ghostActiveChanges = settings.useGlobalGhostModeValue(
 		) | rpl::map([](bool) {
-			return AyuSettings::ghost().ghostModeActiveValue();
+			return ExteralessSettings::ghost().ghostModeActiveValue();
 		}) | rpl::flatten_latest();
 
 		auto turnGhostModeText = rpl::combine(
@@ -137,11 +137,11 @@ void Tray::rebuildMenu() {
 			std::move(ghostActiveChanges)
 		) | rpl::map([=](auto, bool active) {
 			return active
-				? tr::ayu_DisableGhostModeTray(tr::now)
-				: tr::ayu_EnableGhostModeTray(tr::now);
+				? tr::lng_exteraless_DisableGhostModeTray(tr::now)
+				: tr::lng_exteraless_EnableGhostModeTray(tr::now);
 		});
 		_tray.addAction(std::move(turnGhostModeText), [] {
-			auto &ghost = AyuSettings::ghost();
+			auto &ghost = ExteralessSettings::ghost();
 			ghost.setGhostModeEnabled(!ghost.isGhostModeActive());
 		});
 	}
@@ -152,12 +152,12 @@ void Tray::rebuildMenu() {
 			settings.streamerModeValue()
 		) | rpl::map([=](auto, bool enabled) {
 			return enabled
-				? tr::ayu_DisableStreamerModeTray(tr::now)
-				: tr::ayu_EnableStreamerModeTray(tr::now);
+				? tr::lng_exteraless_DisableStreamerModeTray(tr::now)
+				: tr::lng_exteraless_EnableStreamerModeTray(tr::now);
 		});
 		_tray.addAction(std::move(turnStreamerModeText), [] {
-			auto &ayuSettings = AyuSettings::getInstance();
-			ayuSettings.setStreamerMode(!ayuSettings.streamerMode());
+			auto &exteralessSettings = ExteralessSettings::getInstance();
+			exteralessSettings.setStreamerMode(!exteralessSettings.streamerMode());
 		});
 	}
 

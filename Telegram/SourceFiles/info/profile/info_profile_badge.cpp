@@ -25,8 +25,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QPainter>
 
-// AyuGram includes
-#include "styles/style_ayu_icons.h"
+// Exteraless includes
+#include "styles/style_exteraless_icons.h"
 
 
 namespace Info::Profile {

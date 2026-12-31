@@ -42,10 +42,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ui/context_menu/context_menu.h"
-#include "ayu/utils/qt_key_modifiers_extended.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/ui/context_menu/context_menu.h"
+#include "exteraless/utils/qt_key_modifiers_extended.h"
 
 
 namespace HistoryView::Reactions {
@@ -877,7 +877,7 @@ void Selector::finishExpand() {
 }
 
 void Selector::paintBubble(QPainter &p, int innerWidth) {
-	// AyuGram: removed
+	// Exteraless: removed
 }
 
 void Selector::paintEvent(QPaintEvent *e) {
@@ -1416,8 +1416,8 @@ auto AttachSelectorToMenu(
 	IconFactory iconFactory,
 	Fn<bool()> paused)
 -> base::expected<not_null<Selector*>, AttachSelectorResult> {
-	const auto &settings = AyuSettings::getInstance();
-	if (!AyuUi::needToShowItem(settings.showReactionsPanelInContextMenu())) {
+	const auto &settings = ExteralessSettings::getInstance();
+	if (!ExteralessUi::needToShowItem(settings.showReactionsPanelInContextMenu())) {
 		return base::make_unexpected(AttachSelectorResult::Skipped);
 	}
 

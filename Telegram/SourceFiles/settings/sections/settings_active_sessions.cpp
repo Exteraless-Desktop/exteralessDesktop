@@ -462,7 +462,7 @@ void SessionInfoBox(
 		st::menuIconInfo);
 	AddSessionInfoRow(
 		container,
-		tr::ayu_SessionInfoOfficialApp(),
+		tr::lng_exteraless_SessionInfoOfficialApp(),
 		(data.officialApp
 			? tr::lng_box_yes(tr::now)
 			: tr::lng_box_no(tr::now)),

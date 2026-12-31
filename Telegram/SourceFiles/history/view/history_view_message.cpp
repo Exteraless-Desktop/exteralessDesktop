@@ -75,11 +75,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_iv.h"
 #include "styles/style_polls.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/filters/filters_controller.h"
-#include "ayu/features/message_shot/message_shot.h"
-#include "styles/style_ayu_icons.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/filters/filters_controller.h"
+#include "exteraless/features/message_shot/message_shot.h"
+#include "styles/style_exteraless_icons.h"
 
 
 namespace HistoryView {
@@ -556,7 +556,7 @@ struct BadgePillGeometry {
 		: (st::msgTagBadgeBoostSkip + badge->boosts.maxWidth());
 	if (badge->role == BadgeRole::User) {
 		const auto tagWidth = (badge->channel
-				&& AyuSettings::getInstance().replaceBottomInfoWithIcons())
+				&& ExteralessSettings::getInstance().replaceBottomInfoWithIcons())
 			? st::inChannelBadgeIcon.width()
 			: badge->tag.isEmpty()
 			? 0
@@ -1135,15 +1135,15 @@ void Message::refreshRightBadge() {
 	if (const auto badge = Get<RightBadge>(); badge && badge->overridden) {
 		return;
 	}
-	if ((hasOutLayout() && !AyuFeatures::MessageShot::isTakingShot())
+	if ((hasOutLayout() && !ExteralessFeatures::MessageShot::isTakingShot())
 		|| context() == Context::WelcomeMessages) {
 		if (Has<RightBadge>()) {
 			RemoveComponents(RightBadge::Bit());
 		}
 		return;
 	}
-	if (AyuFeatures::MessageShot::ignoreRender(
-			AyuFeatures::MessageShot::RenderPart::HeaderDecorations)) {
+	if (ExteralessFeatures::MessageShot::ignoreRender(
+			ExteralessFeatures::MessageShot::RenderPart::HeaderDecorations)) {
 		if (Has<RightBadge>()) {
 			RemoveComponents(RightBadge::Bit());
 		}
@@ -1827,7 +1827,7 @@ int Message::marginTop() const {
 	}
 	result += displayedDateHeight();
 	if (const auto bar = Get<UnreadBar>()) {
-		if (!AyuFeatures::MessageShot::isTakingShot() && !isHidden()) {
+		if (!ExteralessFeatures::MessageShot::isTakingShot() && !isHidden()) {
 			result += bar->height();
 		}
 	}
@@ -1835,7 +1835,7 @@ int Message::marginTop() const {
 		result += bar->height();
 	}
 	if (const auto service = Get<ServicePreMessage>()) {
-		if (!service->below && !AyuFeatures::MessageShot::isTakingShot()) {
+		if (!service->below && !ExteralessFeatures::MessageShot::isTakingShot()) {
 			result += service->height;
 		}
 	}
@@ -1925,8 +1925,8 @@ void Message::draw(QPainter &p, PaintContext context) const {
 	auto mediaOnTop = (mediaDisplayed && media->isBubbleTop()) || (entry && entry->isBubbleTop());
 
 	const auto displayInfo = needInfoDisplay()
-		&& !AyuFeatures::MessageShot::ignoreRender(
-			AyuFeatures::MessageShot::RenderPart::Date);
+		&& !ExteralessFeatures::MessageShot::ignoreRender(
+			ExteralessFeatures::MessageShot::RenderPart::Date);
 	const auto reactionsInBubble = _reactions && embedReactionsInBubble();
 
 	// We need to count geometry without keyboard and reactions
@@ -2460,7 +2460,7 @@ void Message::paintCommentsButton(
 		QPainter &p,
 		QRect &g,
 		const PaintContext &context) const {
-	if (AyuFeatures::MessageShot::isTakingShot()) {
+	if (ExteralessFeatures::MessageShot::isTakingShot()) {
 		return;
 	}
 
@@ -2679,7 +2679,7 @@ void Message::paintFromName(
 		}
 		return &info->nameText();
 	}();
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	const auto hidePremiumStatuses = settings.hidePremiumStatuses();
 	const auto statusWidth = _fromNameStatus && !hidePremiumStatuses
 		? st::dialogsPremiumIcon.icon.width()
@@ -2727,7 +2727,7 @@ void Message::paintFromName(
 					y + _fromNameStatus->skip),
 				.paused = context.paused || On(PowerSaving::kEmojiStatus),
 				.internal = {
-					.forceFirstFrame = AyuFeatures::MessageShot::isTakingShot(),
+					.forceFirstFrame = ExteralessFeatures::MessageShot::isTakingShot(),
 				},
 			};
 			_fromNameStatus->custom->paintWithRepaint(
@@ -2824,7 +2824,7 @@ void Message::paintFromName(
 				+ trect.width()
 				- badgeWidth;
 			if (badge->channel
-				&& AyuSettings::getInstance().replaceBottomInfoWithIcons()) {
+				&& ExteralessSettings::getInstance().replaceBottomInfoWithIcons()) {
 				const auto badgeTop = trect.top()
 					+ (st::msgNameFont->height
 						- stm->channelBadgeIcon.height()) / 2;
@@ -3833,7 +3833,7 @@ BottomRippleMask Message::bottomRippleMask(int buttonHeight) const {
 	const auto &large = CachedCornersMasks(Radius::BubbleLarge);
 	const auto &small = CachedCornersMasks(Radius::BubbleSmall);
 	auto rounding = countBubbleRounding();
-	if (AyuSettings::getInstance().removeMessageTail()) {
+	if (ExteralessSettings::getInstance().removeMessageTail()) {
 		if (rounding.bottomLeft == Corner::Tail) {
 			rounding.bottomLeft = Corner::Large;
 		}
@@ -6216,7 +6216,7 @@ bool Message::displayRightActionComments() const {
 
 std::optional<QSize> Message::rightActionSize() const {
 	if (context() == Context::MediaEditor
-		|| AyuFeatures::MessageShot::isTakingShot()) {
+		|| ExteralessFeatures::MessageShot::isTakingShot()) {
 		return std::nullopt;
 	} else if (displayRightActionComments()) {
 		const auto views = data()->Get<HistoryMessageViews>();
@@ -6239,7 +6239,7 @@ std::optional<QSize> Message::rightActionSize() const {
 }
 
 bool Message::displayFastShare() const {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.hideFastShare()) {
 		return false;
 	}
@@ -7131,7 +7131,7 @@ int Message::resizeContentGetHeight(int newWidth) {
 		}
 
 		if (hasCommentsButton()) {
-			if (!AyuFeatures::MessageShot::isTakingShot()) {
+			if (!ExteralessFeatures::MessageShot::isTakingShot()) {
 				newHeight += st::historyCommentsButtonHeight;
 			}
 		} else if (_comments) {

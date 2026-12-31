@@ -28,8 +28,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QPainter>
 
-// AyuGram includes
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace {

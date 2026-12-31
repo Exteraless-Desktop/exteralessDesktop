@@ -122,13 +122,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QGuiApplication>
 #include <QtGui/QClipboard>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ui/utils/ayu_profile_values.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/ui/utils/exteraless_profile_values.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "ui/text/text_entity.h"
 #include "ui/widgets/tooltip.h"
-#include "styles/style_ayu_styles.h"
+#include "styles/style_exteraless_styles.h"
 
 
 namespace Info {
@@ -1423,7 +1423,7 @@ void AddRegistrationOrCreationButton(
 	if (peer->isBot()
 		|| peer->isServiceUser()
 		|| (peer->isUser()
-			&& AyuSettings::getInstance().reduceNetworkActivity())) {
+			&& ExteralessSettings::getInstance().reduceNetworkActivity())) {
 		return;
 	}
 
@@ -1905,13 +1905,13 @@ BlockPart DetailsFiller::makeInfo() {
 			auto idInfo = addInfoOneLine(
 				rpl::single(idLabel),
 				std::move(idDrawableText),
-				tr::ayu_ContextCopyID(tr::now));
+				tr::lng_exteraless_ContextCopyID(tr::now));
 
 			idInfo.text->setClickHandlerFilter([=](auto &&...) {
 				const auto idText = IDString(user);
 				if (!idText.isEmpty()) {
 					QGuiApplication::clipboard()->setText(idText);
-					controller->showToast(tr::ayu_IDCopiedToast(tr::now));
+					controller->showToast(tr::lng_exteraless_IDCopiedToast(tr::now));
 				}
 				return false;
 			});
@@ -2022,13 +2022,13 @@ BlockPart DetailsFiller::makeInfo() {
 			auto idInfo = addInfoOneLine(
 				idLabel,
 				std::move(idDrawableText),
-				tr::ayu_ContextCopyID(tr::now));
+				tr::lng_exteraless_ContextCopyID(tr::now));
 
 			idInfo.text->setClickHandlerFilter([=, peer = _peer](auto &&...) {
 				const auto idText = IDString(peer);
 				if (!idText.isEmpty()) {
 					QGuiApplication::clipboard()->setText(idText);
-					controller->showToast(tr::ayu_IDCopiedToast(tr::now));
+					controller->showToast(tr::lng_exteraless_IDCopiedToast(tr::now));
 				}
 				return false;
 			});
@@ -2048,13 +2048,13 @@ BlockPart DetailsFiller::makeInfo() {
 			auto idInfo = addInfoOneLine(
 				rpl::single(u"ID"_q),
 				std::move(idDrawableText),
-				tr::ayu_ContextCopyID(tr::now));
+				tr::lng_exteraless_ContextCopyID(tr::now));
 
 			idInfo.text->setClickHandlerFilter([=](auto &&...) {
 				const auto idText = IDString(topicRootId);
 				if (!idText.isEmpty()) {
 					QGuiApplication::clipboard()->setText(idText);
-					controller->showToast(tr::ayu_IDCopiedToast(tr::now));
+					controller->showToast(tr::lng_exteraless_IDCopiedToast(tr::now));
 				}
 				return false;
 			});

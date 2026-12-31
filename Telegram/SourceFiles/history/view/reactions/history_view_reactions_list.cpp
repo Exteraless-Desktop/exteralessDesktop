@@ -37,8 +37,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QPainter>
 
-// AyuGram includes
-#include "ayu/features/filters/filters_controller.h"
+// Exteraless includes
+#include "exteraless/features/filters/filters_controller.h"
 
 
 namespace HistoryView::Reactions {

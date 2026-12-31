@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_session_controller.h"
 
 class QPainter;
+class QWidget;
 
 enum class SendMediaType;
 class MessageLinksParser;
@@ -268,7 +269,7 @@ public:
 	[[nodiscard]] QVector<FullMsgId> replyReturns() const;
 	void setReplyReturns(PeerId peer, QVector<FullMsgId> replyReturns);
 
-	void escape();
+	void escape(bool fromVimList = false);
 
 	void sendBotCommand(const Bot::SendCommandRequest &request);
 	void hideSingleUseKeyboard(FullMsgId replyToId);
@@ -306,6 +307,26 @@ public:
 
 	void activate();
 	void setInnerFocus();
+
+	void vimFocusList();
+	void vimFocusInput();
+	void vimMoveCursor(int direction);
+	void vimMoveCursorPage(int direction);
+	void vimMoveCursorEdge(bool bottom);
+	void vimOpenMessageMenu();
+	void vimReply();
+	void vimForward();
+	void vimCopy();
+	void vimEdit();
+	void vimDelete();
+	void vimPin();
+	void vimToggleReaction();
+	void vimToggleSelect();
+	void vimFocusSearch();
+	void vimEscape();
+	[[nodiscard]] bool vimFieldContains(QWidget *focused) const;
+	[[nodiscard]] bool vimAcceptsKey(QWidget *focused) const;
+	bool vimLeaveFieldOnEscape(QWidget *focused);
 	[[nodiscard]] rpl::producer<> cancelRequests() const {
 		return _cancelRequests.events();
 	}
@@ -431,6 +452,7 @@ private:
 	void updateField();
 	void fieldChanged();
 	[[nodiscard]] bool suppressSendAction() const;
+	[[nodiscard]] bool vimShouldFocusList() const;
 	void fieldFocused();
 	void fieldResized();
 
@@ -944,6 +966,7 @@ private:
 
 	crl::time _lastUserScrolled = 0;
 	bool _synteticScrollEvent = false;
+	bool _vimFocusListPending = false;
 	Tgw::ScrollFlight _scrollToFlight;
 	Ui::Animations::Simple _scrollToAnimation;
 

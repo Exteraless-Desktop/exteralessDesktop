@@ -18,7 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "styles/style_chat.h"
 
-// AyuGram includes
+// Exteraless includes
 #include "base/platform/base_platform_haptic.h"
 
 

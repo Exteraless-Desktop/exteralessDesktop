@@ -33,11 +33,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/filters/filters_controller.h"
-#include "ayu/features/message_shot/message_shot.h"
-#include "ayu/ui/ayu_userpic.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/filters/filters_controller.h"
+#include "exteraless/features/message_shot/message_shot.h"
+#include "exteraless/ui/exteraless_userpic.h"
 
 
 namespace HistoryView::Reactions {
@@ -631,7 +631,7 @@ void InlineList::paint(
 		}
 	}
 	if (!animations.empty() && context.reactionInfo
-		&& !AyuFeatures::MessageShot::isTakingShot()) {
+		&& !ExteralessFeatures::MessageShot::isTakingShot()) {
 		const auto now = context.now;
 		context.reactionInfo->effectPaint = [
 			now,
@@ -717,7 +717,7 @@ void InlineList::paintTagBg(
 		float64 opacity) const {
 	p.setOpacity(opacity);
 	if (!areTags()) {
-		const auto radius = AyuUserpic::ComputeRadiusF(fill.height());
+		const auto radius = ExteralessUserpic::ComputeRadiusF(fill.height());
 		p.setBrush(color);
 		p.drawRoundedRect(fill, radius, radius);
 		return;
@@ -918,7 +918,7 @@ InlineListData InlineListDataFromMessage(not_null<Element*> view) {
 	using Flag = InlineListData::Flag;
 	const auto item = view->data();
 	const auto peer = item->history()->peer;
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if ((peer->isChannel()
 			&& !peer->isMegagroup()
 			&& !settings.showChannelReactions())

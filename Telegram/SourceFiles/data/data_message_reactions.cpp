@@ -42,9 +42,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "styles/style_chat.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace Data {
@@ -1510,7 +1510,7 @@ void Reactions::send(not_null<HistoryItem*> item, bool addToRecent) {
 		_sentRequests.remove(id);
 		_owner->session().api().applyUpdates(result);
 
-		const auto &ghost = AyuSettings::ghost(&_owner->session());
+		const auto &ghost = ExteralessSettings::ghost(&_owner->session());
 		if (!ghost.sendReadMessages() && ghost.markReadAfterAction()) {
 			if (const auto reacted = _owner->message(id)) {
 				readHistory(reacted);

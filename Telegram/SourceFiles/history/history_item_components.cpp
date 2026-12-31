@@ -67,8 +67,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QPainter>
 #include <QtGui/QGuiApplication>
 
-// AyuGram includes
-#include "ayu/features/filters/filters_controller.h"
+// Exteraless includes
+#include "exteraless/features/filters/filters_controller.h"
 
 
 namespace {
@@ -822,7 +822,7 @@ QString ReplyMarkupClickHandler::copyToClipboardContextItemText() const {
 	if (button) {
 		using Type = HistoryMessageMarkupButton::Type;
 		if (button->type == Type::Callback) {
-			return tr::ayu_ContextCopyCallbackData(tr::now);
+			return tr::lng_exteraless_ContextCopyCallbackData(tr::now);
 		}
 		return tr::lng_context_copy_link(tr::now);
 	}

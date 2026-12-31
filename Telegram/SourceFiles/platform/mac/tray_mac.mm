@@ -23,8 +23,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSStatusItem.h>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 #if __MAC_OS_X_VERSION_MAX_ALLOWED < 270000
@@ -218,7 +218,7 @@ void UpdateIcon(const NSStatusItem *status) {
 	auto resultActive = result;
 	resultActive.detach();
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	const auto hideBadge = settings.hideNotificationBadge();
 	const auto counter = hideBadge ? 0 : Core::App().unreadBadge();
 	const auto muted = !hideBadge && Core::App().unreadBadgeMuted();

@@ -109,8 +109,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QSvgRenderer>
 #include <QtGui/QPainter>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace InlineBots {
@@ -851,7 +851,7 @@ void BotAction::handleKeyPress(not_null<QKeyEvent*> e) {
 }
 
 [[nodiscard]] QString WebviewPlatform() {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	return settings.spoofWebviewAsAndroid()
 		? u"android"_q
 		: u"tdesktop"_q;

@@ -74,6 +74,7 @@ class SlideWrap;
 
 namespace Window {
 class SessionController;
+class VimNavigation;
 template <typename Inner>
 class TopBarWrapWidget;
 class AbstractSectionWidget;
@@ -403,5 +404,6 @@ private:
 
 	// _changelogs depends on _data, subscribes on chats loading event.
 	const std::unique_ptr<Core::Changelogs> _changelogs;
+	std::unique_ptr<Window::VimNavigation> _vimNavigation;
 
 };

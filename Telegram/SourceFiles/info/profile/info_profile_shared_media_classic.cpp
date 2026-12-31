@@ -35,8 +35,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "styles/style_info.h"
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
 
 
 namespace Info::Profile {
@@ -292,7 +292,7 @@ object_ptr<Ui::SlideWrap<Ui::RpWidget>> SetupSharedMediaClassic(
 	const auto addSimilarPeersButton = [&](
 			not_null<PeerData*> peer,
 			const style::icon &icon) {
-		if (AyuSettings::getInstance().hideSimilarChannels()) {
+		if (ExteralessSettings::getInstance().hideSimilarChannels()) {
 			return;
 		}
 		auto result = AddSimilarPeersButton(

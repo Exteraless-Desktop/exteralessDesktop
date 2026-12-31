@@ -128,10 +128,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QGraphicsOpacityEffect>
 
-#ifdef Q_OS_MACOS
-#include "platform/mac/touchbar/mac_touchbar_media_view.h"
-#endif // Q_OS_MACOS
-
 #include <QtWidgets/QApplication>
 #include <QtCore/QBuffer>
 #include <QtGui/QGuiApplication>
@@ -142,10 +138,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <kurlmimedata.h>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ayu_state.h"
-#include "ayu/features/streamer_mode/streamer_mode.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/exteraless_state.h"
+#include "exteraless/features/streamer_mode/streamer_mode.h"
 
 
 namespace Media {
@@ -979,16 +975,6 @@ OverlayWidget::OverlayWidget()
 	updateGeometry();
 	updateControlsGeometry();
 
-#ifdef Q_OS_MACOS
-	TouchBar::SetupMediaViewTouchBar(
-		_window->winIdValue(),
-		lifetime(),
-		static_cast<PlaybackControls::Delegate*>(this),
-		_touchbarTrackState.events(),
-		_touchbarDisplay.events(),
-		_touchbarFullscreenToggled.events());
-#endif // Q_OS_MACOS
-
 	using namespace rpl::mappers;
 	rpl::combine(
 		Core::App().calls().currentCallValue(),
@@ -1380,10 +1366,10 @@ void OverlayWidget::refreshTtlBadge(TimeId destroyAt) {
 						_message->history()->peer->shortName()
 					) | rpl::map(tr::rich),
 					tr::rich)
-			: AyuSettings::getInstance().saveDeletedMessages()
+			: ExteralessSettings::getInstance().saveDeletedMessages()
 			? (isVideo
-				? tr::ayu_OnceVideoMessageNote
-				: tr::ayu_OncePhotoMessageNote)(tr::rich)
+				? tr::lng_exteraless_OnceVideoMessageNote
+				: tr::lng_exteraless_OncePhotoMessageNote)(tr::rich)
 			: (isVideo
 				? tr::lng_ttl_video_tooltip_in
 				: tr::lng_ttl_photo_tooltip_in)(tr::rich);
@@ -1504,7 +1490,7 @@ bool OverlayWidget::hasCopyMediaRestriction(bool skipPremiumCheck) const {
 			return true;
 		}
 	}
-	// AyuGram: removed; allow downloading any stories
+	// Exteraless: removed; allow downloading any stories
 	return false;
 }
 
@@ -1541,7 +1527,7 @@ QSize OverlayWidget::videoSize() const {
 bool OverlayWidget::streamingRequiresControls() const {
 	return !_stories
 		&& _document;
-	// AyuGram: allow video messages seeking
+	// Exteraless: allow video messages seeking
 	//  && (!_document->isAnimation() || _document->isVideoMessage());
 }
 
@@ -4832,10 +4818,10 @@ void OverlayWidget::activate() {
 	QApplication::setActiveWindow(_window);
 	setFocus();
 
-	if (AyuSettings::getInstance().streamerMode()) {
-		AyuFeatures::StreamerMode::hideWidgetWindow(_window);
+	if (ExteralessSettings::getInstance().streamerMode()) {
+		ExteralessFeatures::StreamerMode::hideWidgetWindow(_window);
 	} else {
-		AyuFeatures::StreamerMode::showWidgetWindow(_window);
+		ExteralessFeatures::StreamerMode::showWidgetWindow(_window);
 	}
 }
 
@@ -4991,7 +4977,6 @@ void OverlayWidget::displayPhoto(
 		displayDocument(nullptr, activation, screenshotProtected);
 		return;
 	}
-	_touchbarDisplay.fire(TouchBarItemType::Photo);
 
 	clearStreaming();
 	refreshScreenshotProtection(screenshotProtected);
@@ -5118,8 +5103,6 @@ void OverlayWidget::displayDocument(
 		clearRecognitionSelection();
 	}
 
-	_touchbarDisplay.fire(TouchBarItemType::None);
-
 	refreshMediaViewer();
 	if (_document) {
 		if (_document->sticker()) {
@@ -5151,16 +5134,10 @@ void OverlayWidget::displayDocument(
 					setStaticContent(PrepareStaticImage({
 						.path = location.name(),
 					}));
-					if (!_staticContent.isNull()) {
-						_touchbarDisplay.fire(TouchBarItemType::Photo);
-					}
 				} else {
 					setStaticContent(PrepareStaticImage({
 						.content = _documentMedia->bytes(),
 					}));
-					if (!_staticContent.isNull()) {
-						_touchbarDisplay.fire(TouchBarItemType::Photo);
-					}
 				}
 				location.accessDisable();
 			}
@@ -5255,8 +5232,6 @@ void OverlayWidget::displayVideoStream(
 
 	_rotation = 0;
 	_radial.stop();
-
-	_touchbarDisplay.fire(TouchBarItemType::None);
 
 	contentSizeChanged();
 	_blurred = false;
@@ -5460,8 +5435,6 @@ void OverlayWidget::markStreamedReady() {
 
 void OverlayWidget::initStreamingThumbnail() {
 	Expects(_photo || _document);
-
-	_touchbarDisplay.fire(TouchBarItemType::Video);
 
 	auto userpicImage = std::optional<Image>();
 	const auto computePhotoThumbnail = [&] {
@@ -6478,7 +6451,6 @@ void OverlayWidget::playbackToggleFullScreen() {
 		}
 		_streamed->controls->setInFullScreen(_fullScreenVideo);
 	}
-	_touchbarFullscreenToggled.fire_copy(_fullScreenVideo);
 	updateControls();
 	update();
 }
@@ -6529,7 +6501,6 @@ void OverlayWidget::updatePlaybackState() {
 		if (_streamed->controls) {
 			_streamed->controls->updatePlayback(state);
 			_streamed->controls->updateSpeedToggleQuality();
-			_touchbarTrackState.fire_copy(state);
 			updatePowerSaveBlocker(state);
 		}
 		if (_stories) {
@@ -9433,7 +9404,7 @@ Window::SessionController *OverlayWidget::findWindow(bool switchTo) const {
 
 // #TODO unite and check
 void OverlayWidget::clearBeforeHide() {
-	AyuState::disableGhostModeOnStoryClose(_storiesSession);
+	ExteralessState::disableGhostModeOnStoryClose(_storiesSession);
 	if (base::take(_retireProtectedWindow)) {
 		_screenshotProtected = true;
 	}

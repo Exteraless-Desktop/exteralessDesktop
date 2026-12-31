@@ -124,10 +124,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtWidgets/QApplication>
 #include <unordered_map>
 
-// AyuGram includes
-#include "ayu/ui/ayu_userpic.h"
-#include "ayu/utils/telegram_helpers.h"
-#include "styles/style_ayu_icons.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_userpic.h"
+#include "exteraless/utils/telegram_helpers.h"
+#include "styles/style_exteraless_icons.h"
 
 
 namespace Dialogs {
@@ -1768,7 +1768,7 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
 				st::searchedBarPosition.x(),
 				st::searchedBarPosition.y(),
 				width(),
-				tr::ayu_SearchByIDResults(tr::now));
+				tr::lng_exteraless_SearchByIDResults(tr::now));
 			p.translate(0, st::searchedBarHeight);
 
 			auto skip = idSearchOffset();
@@ -6370,6 +6370,11 @@ void InnerWidget::selectSkipPage(int32 pixels, int32 direction) {
 	update();
 }
 
+void InnerWidget::selectSkipHalfPage(int32 direction) {
+	selectSkipPage(std::max((_visibleBottom - _visibleTop) / 2, 1), direction);
+	announceSelectedFocus();
+}
+
 void InnerWidget::scrollToItem(int top, int height) {
 	_mustScrollTo.fire({ top, top + height });
 }
@@ -7005,7 +7010,7 @@ void InnerWidget::repaintDialogRowCornerStatus(not_null<History*> history) {
 		? st::dialogsOnlineBadgeSize
 		: st::dialogsCallBadgeSize;
 	const auto stroke = st::dialogsOnlineBadgeStroke;
-	const auto updateRect = AyuUserpic::OnlineBadgeRect(
+	const auto updateRect = ExteralessUserpic::OnlineBadgeRect(
 		_st->photoSize,
 		size,
 		stroke

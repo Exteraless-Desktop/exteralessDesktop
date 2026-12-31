@@ -63,8 +63,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <kurlmimedata.h>
 
-// AyuGram includes
-#include "ayu/ui/ayu_logo.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_logo.h"
 
 
 namespace Window {
@@ -105,22 +105,6 @@ base::options::toggle OptionNewWindowsSizeAsFirst({
 	.description = "Open new windows with a size of the main window.",
 });
 
-base::options::toggle OptionDisableTouchbar({
-	.id = kOptionDisableTouchbar,
-	.name = "Disable Touch Bar (macOS only).",
-#ifdef Q_OS_MACOS
-	.defaultValue = !Platform::HasTouchBar(),
-#endif // Q_OS_MACOS
-	.scope = [] {
-#ifdef Q_OS_MACOS
-		return true;
-#else // !Q_OS_MACOS
-		return false;
-#endif // !Q_OS_MACOS
-	},
-	.restartRequired = true,
-});
-
 [[nodiscard]] QString TitleFromSeparateSharedMedia(
 		const Core::WindowTitleContent &settings,
 		const SeparateId &id) {
@@ -148,14 +132,13 @@ base::options::toggle OptionDisableTouchbar({
 } // namespace
 
 const char kOptionNewWindowsSizeAsFirst[] = "new-windows-size-as-first";
-const char kOptionDisableTouchbar[] = "touchbar-disabled";
 
 QImage Logo() {
-	return AyuAssets::currentAppLogo();
+	return ExteralessAssets::currentAppLogo();
 }
 
 QImage LogoNoMargin() {
-	return AyuAssets::currentAppLogo();
+	return ExteralessAssets::currentAppLogo();
 }
 
 const QImage &LogoTelegramDefault() {

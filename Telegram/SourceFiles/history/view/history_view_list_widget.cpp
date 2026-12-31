@@ -115,10 +115,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QPainter>
 #include <QtWidgets/QApplication>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/filters/filters_cache_controller.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/filters/filters_cache_controller.h"
+#include "exteraless/utils/telegram_helpers.h"
 
 
 namespace HistoryView {
@@ -3743,7 +3743,7 @@ void ListWidget::paintEvent(QPaintEvent *e) {
 				&& item->hasUnwatchedEffect()
 				&& _delegate->listAllowsReadEffect(view)) {
 				const auto peer = item->history()->peer;
-				const auto &settings = AyuSettings::getInstance();
+				const auto &settings = ExteralessSettings::getInstance();
 				const auto hide = (!settings.showChannelReactions()
 						&& peer->isChannel()
 						&& !peer->isMegagroup())

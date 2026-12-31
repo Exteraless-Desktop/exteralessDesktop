@@ -38,11 +38,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QPainter>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/message_shot/message_shot.h"
-#include "ayu/utils/telegram_helpers.h"
-#include "styles/style_ayu_icons.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/message_shot/message_shot.h"
+#include "exteraless/utils/telegram_helpers.h"
+#include "styles/style_exteraless_icons.h"
 
 
 namespace HistoryView {
@@ -181,7 +181,7 @@ TextState BottomInfo::textState(
 	}
 	const auto textWidth = _authorEditedDate.maxWidth();
 	auto withTicksWidth = textWidth;
-	if (!AyuFeatures::MessageShot::isTakingShot()
+	if (!ExteralessFeatures::MessageShot::isTakingShot()
 		&& (_data.flags & (Data::Flag::OutLayout | Data::Flag::Sending))) {
 		withTicksWidth += st::historySendStateSpace;
 	}
@@ -317,7 +317,7 @@ void BottomInfo::paint(
 
 	auto right = position.x() + width();
 	const auto firstLineBottom = position.y() + st::msgDateFont->height;
-	if (!AyuFeatures::MessageShot::isTakingShot()
+	if (!ExteralessFeatures::MessageShot::isTakingShot()
 		&& (_data.flags & Data::Flag::OutLayout)) {
 		const auto &icon = (_data.flags & Data::Flag::Sending)
 			? (inverted
@@ -422,7 +422,7 @@ void BottomInfo::paint(
 		icon.paint(
 			p,
 			right,
-			firstLineBottom + st::ayuHistoryForwardsTop,
+			firstLineBottom + st::exteralessHistoryForwardsTop,
 			outer(right, icon));
 	}
 	if (!_replies.isEmpty()) {
@@ -450,7 +450,7 @@ void BottomInfo::paint(
 			firstLineBottom + st::historyViewsTop,
 			outer(right, icon));
 	}
-	if (!AyuFeatures::MessageShot::isTakingShot()
+	if (!ExteralessFeatures::MessageShot::isTakingShot()
 		&& (_data.flags & Data::Flag::Sending)
 		&& !(_data.flags & Data::Flag::OutLayout)) {
 		right -= st::historySendStateSpace;
@@ -569,14 +569,14 @@ void BottomInfo::layout() {
 }
 
 void BottomInfo::layoutDateText() {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	const auto updated = (_data.flags & Data::Flag::Updated);
 	const auto editedPrimary = !updated
 		&& (_data.flags & Data::Flag::EditedPrimary)
 		&& !(_data.flags & Data::Flag::ForwardedDate);
 
 	if (!settings.replaceBottomInfoWithIcons()) {
-		const auto deleted = (_data.flags & Data::Flag::AyuDeleted)
+		const auto deleted = (_data.flags & Data::Flag::ExteralessDeleted)
 			? (settings.deletedMark() + ' ')
 			: QString();
 		const auto edited = editedPrimary
@@ -637,7 +637,7 @@ void BottomInfo::layoutDateText() {
 				.textColor = false,
 			})).append("  ");
 		}
-		if (_data.flags & Data::Flag::AyuBurnt) {
+		if (_data.flags & Data::Flag::ExteralessBurnt) {
 			marked.append(Ui::Text::IconEmoji(&st::burntIcon));
 			marked.append(' ');
 		}
@@ -666,13 +666,13 @@ void BottomInfo::layoutDateText() {
 		}
 
 		auto burnt = tr::marked();
-		if (_data.flags & Data::Flag::AyuBurnt) {
+		if (_data.flags & Data::Flag::ExteralessBurnt) {
 			burnt = Ui::Text::IconEmoji(&st::burntIcon);
 			burnt.append(' ');
 		}
 
 		auto deleted = tr::marked();
-		if (_data.flags & Data::Flag::AyuDeleted) {
+		if (_data.flags & Data::Flag::ExteralessDeleted) {
 			deleted = Ui::Text::IconEmoji(&st::deletedIcon);
 			deleted.append(' ');
 		}
@@ -773,7 +773,7 @@ void BottomInfo::layoutRepliesText() {
 }
 
 void BottomInfo::layoutForwardsText() {
-	if (!AyuSettings::getInstance().showForwardsCount()
+	if (!ExteralessSettings::getInstance().showForwardsCount()
 		|| !_data.forwardsCount
 		|| (_data.flags & Data::Flag::Sending)) {
 		_forwards.clear();
@@ -798,7 +798,7 @@ QSize BottomInfo::countOptimalSize() {
 		return { st::historyShortcutStateSpace, st::msgDateFont->height };
 	}
 	auto width = 0;
-	if (!AyuFeatures::MessageShot::isTakingShot()
+	if (!ExteralessFeatures::MessageShot::isTakingShot()
 		&& (_data.flags & (Data::Flag::OutLayout | Data::Flag::Sending))) {
 		width += st::historySendStateSpace;
 	}
@@ -965,10 +965,10 @@ BottomInfo::Data BottomInfoDataFromMessage(not_null<Message*> message) {
 		}
 	}
 	if (item->isDeleted()) {
-		result.flags |= Flag::AyuDeleted;
+		result.flags |= Flag::ExteralessDeleted;
 	}
 	if (item->isBurnt()) {
-		result.flags |= Flag::AyuBurnt;
+		result.flags |= Flag::ExteralessBurnt;
 	}
 	if (!forwarded) {
 		return result;

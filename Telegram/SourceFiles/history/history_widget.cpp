@@ -233,15 +233,16 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_layers.h"
 #include "styles/style_window.h"
 
+#include <QtGui/QKeyEvent>
 #include <QtGui/QWindow>
 #include <QtCore/QMimeData>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/features/filters/filters_cache_controller.h"
-#include "ayu/features/forward/ayu_forward.h"
-#include "ayu/features/message_shot/message_shot.h"
-#include "ayu/utils/telegram_helpers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/features/filters/filters_cache_controller.h"
+#include "exteraless/features/forward/exteraless_forward.h"
+#include "exteraless/features/message_shot/message_shot.h"
+#include "exteraless/utils/telegram_helpers.h"
 #include "boxes/abstract_box.h"
 
 
@@ -351,7 +352,7 @@ HistoryWidget::HistoryWidget(
 	st::historyComposeButton)
 , _discuss(
 	this,
-	tr::ayu_ChannelBottomButtonDiscuss(tr::now).toUpper(),
+	tr::lng_exteraless_ChannelBottomButtonDiscuss(tr::now).toUpper(),
 	st::historyComposeButton)
 , _reportMessages(this, QString(), st::historyComposeButton)
 , _attachToggle(this, st::historyAttach)
@@ -660,7 +661,7 @@ HistoryWidget::HistoryWidget(
 
 	_fieldCharsCountManager.limitExceeds(
 	) | rpl::on_next([=] {
-		const auto &settings = AyuSettings::getInstance();
+		const auto &settings = ExteralessSettings::getInstance();
 		const auto hide = _fieldCharsCountManager.isLimitExceeded();
 		if (_silent) {
 			_silent->setVisible(!hide);
@@ -998,17 +999,17 @@ HistoryWidget::HistoryWidget(
 	}, lifetime());
 
 	rpl::merge(
-		AyuSettings::getInstance().showAttachButtonInMessageFieldChanges() | rpl::to_empty,
-		AyuSettings::getInstance().showCommandsButtonInMessageFieldChanges() | rpl::to_empty,
-		AyuSettings::getInstance().showEmojiButtonInMessageFieldChanges() | rpl::to_empty,
-		AyuSettings::getInstance().showMicrophoneButtonInMessageFieldChanges() | rpl::to_empty,
-		AyuSettings::getInstance().showAutoDeleteButtonInMessageFieldChanges() | rpl::to_empty,
-		AyuSettings::getInstance().showGiftButtonInMessageFieldChanges() | rpl::to_empty,
-		AyuSettings::getInstance().showAiEditorButtonInMessageFieldChanges() | rpl::to_empty,
-		AyuSettings::getInstance().showAttachPopupChanges() | rpl::to_empty,
-		AyuSettings::getInstance().showEmojiPopupChanges() | rpl::to_empty,
-		AyuSettings::getInstance().channelBottomButtonChanges() | rpl::to_empty,
-		AyuSettings::getInstance().removeMessageTailChanges() | rpl::to_empty
+		ExteralessSettings::getInstance().showAttachButtonInMessageFieldChanges() | rpl::to_empty,
+		ExteralessSettings::getInstance().showCommandsButtonInMessageFieldChanges() | rpl::to_empty,
+		ExteralessSettings::getInstance().showEmojiButtonInMessageFieldChanges() | rpl::to_empty,
+		ExteralessSettings::getInstance().showMicrophoneButtonInMessageFieldChanges() | rpl::to_empty,
+		ExteralessSettings::getInstance().showAutoDeleteButtonInMessageFieldChanges() | rpl::to_empty,
+		ExteralessSettings::getInstance().showGiftButtonInMessageFieldChanges() | rpl::to_empty,
+		ExteralessSettings::getInstance().showAiEditorButtonInMessageFieldChanges() | rpl::to_empty,
+		ExteralessSettings::getInstance().showAttachPopupChanges() | rpl::to_empty,
+		ExteralessSettings::getInstance().showEmojiPopupChanges() | rpl::to_empty,
+		ExteralessSettings::getInstance().channelBottomButtonChanges() | rpl::to_empty,
+		ExteralessSettings::getInstance().removeMessageTailChanges() | rpl::to_empty
 	) | rpl::on_next([=] {
 		refreshSendGiftToggle();
 		refreshAttachBotsMenu();
@@ -1019,7 +1020,7 @@ HistoryWidget::HistoryWidget(
 		this->update();
 	}, lifetime());
 
-	AyuSettings::getInstance().translationProviderChanges(
+	ExteralessSettings::getInstance().translationProviderChanges(
 	) | rpl::on_next([=](TranslationProvider) {
 		if (_history) {
 			for (const auto &block : _history->blocks) {
@@ -1368,7 +1369,7 @@ HistoryWidget::HistoryWidget(
 			if (!action.keepReply) {
 				cancelSent();
 			}
-			const auto &ghost = AyuSettings::ghost(&controller->session());
+			const auto &ghost = ExteralessSettings::ghost(&controller->session());
 			if (!ghost.isUseScheduledMessages()) {
 				crl::on_main(this, [=, history = action.history] {
 					controller->showSection(
@@ -1471,7 +1472,7 @@ void HistoryWidget::refreshGiftToChannelShown() {
 	if (!_giftToChannel || !_peer) {
 		return;
 	}
-	// AyuGram: hide gift button almost everywhere
+	// Exteraless: hide gift button almost everywhere
 	// still accessible via the menu in peer window
 	const auto channel = _peer->asChannel();
 	_giftToChannel->setVisible(channel
@@ -2951,6 +2952,8 @@ void HistoryWidget::setInnerFocus() {
 			_composeSearch->setInnerFocus();
 		} else if (isChoosingTheme()) {
 			_chooseTheme->setFocus();
+		} else if (vimShouldFocusList()) {
+			vimFocusList();
 		} else if (_showAnimation
 			|| _nonEmptySelection
 			|| (_list && _list->wasSelectedText())
@@ -2971,6 +2974,135 @@ void HistoryWidget::setInnerFocus() {
 	} else if (_scroll->isHidden()) {
 		setFocus();
 	}
+}
+
+bool HistoryWidget::vimShouldFocusList() const {
+	return ExteralessSettings::getInstance().vimNavigation()
+		&& !Ui::ScreenReaderModeActive()
+		&& (_vimFocusListPending
+			|| (_list && Ui::InFocusChain(_list.data())));
+}
+
+void HistoryWidget::vimFocusList() {
+	_vimFocusListPending = true;
+	if (_list && !_scroll->isHidden() && !_list->isHidden()) {
+		_list->setFocus();
+		_list->vimEnsureFocused();
+	} else if (!isHidden()) {
+		setFocus();
+	}
+}
+
+void HistoryWidget::vimFocusInput() {
+	if (_field->isHidden()) {
+		return;
+	}
+	_vimFocusListPending = false;
+	_field->setFocusFast();
+}
+
+void HistoryWidget::vimMoveCursor(int direction) {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimCursorMove(direction);
+	}
+}
+
+void HistoryWidget::vimMoveCursorPage(int direction) {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimCursorPage(direction);
+	}
+}
+
+void HistoryWidget::vimMoveCursorEdge(bool bottom) {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimCursorEdge(bottom);
+	}
+}
+
+void HistoryWidget::vimOpenMessageMenu() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimOpenMessageMenu();
+	}
+}
+
+void HistoryWidget::vimReply() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimReply();
+	}
+}
+
+void HistoryWidget::vimForward() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimForward();
+	}
+}
+
+void HistoryWidget::vimCopy() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimCopy();
+	}
+}
+
+void HistoryWidget::vimEdit() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimEdit();
+	}
+}
+
+void HistoryWidget::vimDelete() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimDelete();
+	}
+}
+
+void HistoryWidget::vimPin() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimPin();
+	}
+}
+
+void HistoryWidget::vimToggleReaction() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimToggleReaction();
+	}
+}
+
+void HistoryWidget::vimToggleSelect() {
+	if (_list && !_scroll->isHidden()) {
+		_list->vimToggleSelect();
+	}
+}
+
+void HistoryWidget::vimFocusSearch() {
+	if (_history) {
+		controller()->searchInChat(_history);
+	}
+}
+
+void HistoryWidget::vimEscape() {
+	escape(true);
+}
+
+bool HistoryWidget::vimFieldContains(QWidget *focused) const {
+	if (!focused) {
+		return false;
+	}
+	return focused == _field.get()
+		|| focused == _field->rawTextEdit().get()
+		|| _field->isAncestorOf(focused);
+}
+
+bool HistoryWidget::vimAcceptsKey(QWidget *focused) const {
+	return focused == this
+		|| (_list && focused == _list.data());
+}
+
+bool HistoryWidget::vimLeaveFieldOnEscape(QWidget *focused) {
+	if (_field->isHidden() || !vimFieldContains(focused)) {
+		return false;
+	}
+	vimFocusList();
+	return true;
 }
 
 bool HistoryWidget::notify_switchInlineBotButtonReceived(
@@ -4076,10 +4208,12 @@ void HistoryWidget::setHistory(History *history) {
 	if (_history == history) {
 		return;
 	}
+	_vimFocusListPending = history
+		&& ExteralessSettings::getInstance().vimNavigation();
 	_aiRewrite->setPeer(nullptr);
 	_pullToNext->setHistory(history);
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	const auto was = _attachBotsMenu && _history && _history->peer->isUser();
 	const auto now = _attachBotsMenu
@@ -4178,7 +4312,7 @@ void HistoryWidget::refreshAttachBotsMenu() {
 		return;
 	}
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	_attachBotsMenu = InlineBots::MakeAttachBotsMenu(
 		this,
@@ -4495,7 +4629,7 @@ void HistoryWidget::refreshScheduledToggle() {
 void HistoryWidget::refreshSendGiftToggle() {
 	using Type = Api::DisallowedGiftType;
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	const auto user = _peer ? _peer->asUser() : nullptr;
 	const auto disallowed = user ? user->disallowedGiftTypes() : Type();
 	const auto all = Type::Premium
@@ -4624,7 +4758,7 @@ bool HistoryWidget::canWriteMessage(bool ignoreSearch) const {
 }
 
 void HistoryWidget::updateControlsVisibility() {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	auto fieldDisabledRemoved = (_fieldDisabled != nullptr);
 	auto fieldVisibilityChanged = false;
@@ -5291,7 +5425,7 @@ void HistoryWidget::messagesReceived(
 		int requestId) {
 	// Expects(_history != nullptr);
 	if (!_history || !_peer) {
-		return; // AyuGram: fix crash when using `saveDeletedMessages`
+		return; // Exteraless: fix crash when using `saveDeletedMessages`
 	}
 
 	const auto toMigrated = (peer == _peer->migrateFrom());
@@ -6866,7 +7000,7 @@ void HistoryWidget::goToDiscussionGroup() {
 }
 
 bool HistoryWidget::hasDiscussionGroup() const {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	const auto button = settings.channelBottomButton();
 	if (button != ChannelBottomButton::DiscussWithFallback) {
 		return false;
@@ -7559,7 +7693,7 @@ bool HistoryWidget::isChoosingTheme() const {
 }
 
 bool HistoryWidget::isMuteUnmute() const {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.channelBottomButton() == ChannelBottomButton::Hidden) {
 		return false;
 	}
@@ -7596,7 +7730,7 @@ bool HistoryWidget::closeModesHidingReply() {
 }
 
 bool HistoryWidget::showRecordButton() const {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (!settings.showMicrophoneButtonInMessageField()) {
 		return false;
 	}
@@ -7880,7 +8014,7 @@ void HistoryWidget::showKeyboardHideButton() {
 }
 
 void HistoryWidget::toggleKeyboard(bool manual) {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	const auto fieldEnabled = canWriteMessage() && !_showAnimation;
 	if (_kbShown || _kbReplyTo) {
@@ -8285,7 +8419,7 @@ void HistoryWidget::updateSendAsFileGeometry() {
 }
 
 void HistoryWidget::moveFieldControls() {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	auto keyboardHeight = 0;
 	auto bottom = height();
@@ -8399,7 +8533,7 @@ void HistoryWidget::moveFieldControls() {
 }
 
 void HistoryWidget::updateFieldSize() {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	const auto kbShowShown = _history && !_kbShown && _keyboard->hasMarkup();
 	auto fieldWidth = width()
@@ -8489,6 +8623,7 @@ void HistoryWidget::fieldResized() {
 }
 
 void HistoryWidget::fieldFocused() {
+	_vimFocusListPending = false;
 	if (_list) {
 		_list->clearSelected(true);
 		_list->hideElementOverlay();
@@ -9315,8 +9450,8 @@ void HistoryWidget::updateSendRestriction() {
 		return;
 	}
 	_sendRestrictionKey = restriction.text;
-	if (AyuForward::isForwarding(_peer->id)) {
-		_sendRestriction = AyuForwardWriteRestriction(this, _peer->id, session());
+	if (ExteralessForward::isForwarding(_peer->id)) {
+		_sendRestriction = ExteralessForwardWriteRestriction(this, _peer->id, session());
 	} else if (!restriction) {
 		_sendRestriction = nullptr;
 	} else if (restriction.frozen) {
@@ -9809,7 +9944,7 @@ void HistoryWidget::updateBotKeyboard(History *h, bool force) {
 		return;
 	}
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 
 	const auto wasVisible = _kbShown || _kbReplyTo;
 	const auto wasMsgId = _keyboard->forMsgId();
@@ -11972,12 +12107,12 @@ void HistoryWidget::messageShotSelected() {
 		return;
 	}
 
-	AyuFeatures::MessageShot::Wrapper(
+	ExteralessFeatures::MessageShot::Wrapper(
 		_list.data(),
 		[=] { clearSelected(); });
 }
 
-void HistoryWidget::escape() {
+void HistoryWidget::escape(bool fromVimList) {
 	if (_composeSearch) {
 		if (_nonEmptySelection) {
 			clearSelected();
@@ -12016,7 +12151,7 @@ void HistoryWidget::escape() {
 	} else if (_attachBotsMenu && !_attachBotsMenu->isHidden()) {
 		_attachBotsMenu->hideAnimated();
 	} else if ((_replyTo || _suggestOptions)
-		&& _field->getTextWithTags().empty()) {
+		&& (fromVimList || _field->getTextWithTags().empty())) {
 		cancelReplyOrSuggest();
 	} else if (auto &voice = _voiceRecordBar; voice->isActive()) {
 		voice->showDiscardBox(nullptr, anim::type::normal);
@@ -12094,6 +12229,8 @@ void HistoryWidget::updateTopBarSelection(bool keepFocus) {
 		&& !Core::App().passcodeLocked()) {
 		if (isSearching() && !_nonEmptySelection) {
 			_composeSearch->setInnerFocus();
+		} else if (vimShouldFocusList()) {
+			vimFocusList();
 		} else if (_nonEmptySelection
 			|| (_list && _list->wasSelectedText())
 			|| isRecording()

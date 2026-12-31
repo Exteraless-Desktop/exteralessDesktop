@@ -16,8 +16,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtCore/QCoreApplication>
 
-// AyuGram includes
-#include "ayu/ui/settings/settings_main.h"
+// Exteraless includes
+#include "exteraless/ui/settings/settings_main.h"
 
 
 namespace Info {
@@ -223,7 +223,7 @@ const Ui::RoundRect *Widget::bottomSkipRounding() const {
 rpl::producer<bool> Widget::desiredShadowVisibility() const {
 	return (_type == ::Settings::MainId()
 		|| _type == ::Settings::InformationId()
-		|| _type == ::Settings::AyuMain::Id())
+		|| _type == ::Settings::ExteralessMain::Id())
 		? ContentWidget::desiredShadowVisibility()
 		: rpl::single(true);
 }

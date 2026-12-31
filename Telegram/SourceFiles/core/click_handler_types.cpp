@@ -55,9 +55,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtCore/QDateTime>
 #include <QtCore/QLocale>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "ayu/ayu_url_handlers.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "exteraless/exteraless_url_handlers.h"
 
 
 namespace {
@@ -574,8 +574,8 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
 			|| (HiddenUrlRequiresConfirmation(parsedUrl, my)
 				&& !skipConfirmation);
 		const auto skipWarning
-			= AyuSettings::getInstance().disableOpenLinkWarning()
-			&& AyuUrlHandlers::IsWebUrl(parsedUrl);
+			= ExteralessSettings::getInstance().disableOpenLinkWarning()
+			&& ExteralessUrlHandlers::IsWebUrl(parsedUrl);
 		if (!skipWarning && requiresConfirmation) {
 			if (!my.show) {
 				Core::App().hideMediaView();

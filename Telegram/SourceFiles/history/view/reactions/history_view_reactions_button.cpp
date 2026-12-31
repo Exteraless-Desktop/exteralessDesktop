@@ -29,8 +29,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QPainter>
 
-// AyuGram includes
-#include "ayu/ui/ayu_userpic.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_userpic.h"
 
 
 namespace HistoryView::Reactions {
@@ -640,7 +640,7 @@ void Manager::paintButton(
 	if (expanded) {
 		q->fillRect(QRect(QPoint(), size), context.st->windowBg());
 	} else {
-		const auto radius = AyuUserpic::ComputeRadiusF(_inner.height());
+		const auto radius = ExteralessUserpic::ComputeRadiusF(_inner.height());
 		const auto frame = _cachedRound.validateFrame(
 			frameIndex,
 			scale,
@@ -713,8 +713,8 @@ void Manager::paintButton(
 	}
 
 	if (expanded) {
-		const auto radiusMin = AyuUserpic::ComputeRadiusF(_inner.height());
-		const auto radiusMax = AyuUserpic::ComputeRadiusF(_inner.width());
+		const auto radiusMin = ExteralessUserpic::ComputeRadiusF(_inner.height());
+		const auto radiusMax = ExteralessUserpic::ComputeRadiusF(_inner.width());
 		_cachedRound.overlayExpandedBorder(
 			*q,
 			size,

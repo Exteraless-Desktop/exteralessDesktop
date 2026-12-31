@@ -22,9 +22,9 @@ add_subdirectory(lib_webrtc)
 add_subdirectory(lib_webview)
 add_subdirectory(codegen)
 
-# AyuGram filters
+# Exteraless filters
 add_subdirectory(lib_icu)
-# AyuGram filters
+# Exteraless filters
 
 get_filename_component(src_loc SourceFiles REALPATH)
 get_filename_component(res_loc Resources REALPATH)
@@ -85,6 +85,7 @@ include(cmake/test_iv_editor_state.cmake)
 include(cmake/test_iv_editor_table_grid.cmake)
 include(cmake/test_mtproto_aes.cmake)
 include(cmake/test_speech_model_rules.cmake)
+include(cmake/test_vim_keys.cmake)
 include(cmake/test_text_contracts.cmake)
 include(cmake/test_wallet_card_tint.cmake)
 include(cmake/test_wallet_phrase_shares.cmake)
@@ -136,165 +137,166 @@ PRIVATE
     desktop-app::external_xxhash
     $<$<OR:$<CONFIG:Debug>,$<AND:$<CONFIG:Release>,$<BOOL:${TDESKTOP_RELEASE_TEST_HARNESS}>>>:desktop-app::external_webrtc>
 
-    # AyuGram filters
+    # Exteraless filters
     ayugram::lib_icu
 )
 
-set(ayugram_files
-        ayu/ayu_worker.cpp
-        ayu/ayu_worker.h
-        ayu/ayu_url_handlers.cpp
-        ayu/ayu_url_handlers.h
-        ayu/ayu_state.cpp
-        ayu/ayu_state.h
-        ayu/ayu_settings.cpp
-        ayu/ayu_settings.h
-        ayu/ayu_lang.cpp
-        ayu/ayu_lang.h
-        ayu/ayu_infra.cpp
-        ayu/ayu_infra.h
-        ayu/utils/ayu_mapper.cpp
-        ayu/utils/ayu_mapper.h
-        ayu/utils/qt_key_modifiers_extended.h
-        ayu/utils/metadata_parsers.cpp
-        ayu/utils/metadata_parsers.h
-        ayu/utils/telegram_helpers.cpp
-        ayu/utils/telegram_helpers.h
-        ayu/utils/windows_utils.cpp
-        ayu/utils/windows_utils.h
-        ayu/utils/rc_manager.cpp
-        ayu/utils/rc_manager.h
-        ayu/ui/ayu_logo.cpp
-        ayu/ui/ayu_logo.h
-        ayu/ui/toasts.cpp
-        ayu/ui/toasts.h
-        ayu/ui/ayu_userpic.cpp
-        ayu/ui/ayu_userpic.h
-        ayu/ui/utils/ayu_profile_values.cpp
-        ayu/ui/utils/ayu_profile_values.h
-        ayu/ui/utils/color_cut_quantizer.cpp
-        ayu/ui/utils/color_cut_quantizer.h
-        ayu/ui/utils/color_utils.cpp
-        ayu/ui/utils/color_utils.h
-        ayu/ui/utils/palette.cpp
-        ayu/ui/utils/palette.h
-        ayu/ui/utils/itunes_search.cpp
-        ayu/ui/utils/itunes_search.h
-        ayu/ui/settings/ayu_builder.cpp
-        ayu/ui/settings/ayu_builder.h
-        ayu/ui/settings/settings_appearance.cpp
-        ayu/ui/settings/settings_appearance.h
-        ayu/ui/settings/settings_ayu_utils.cpp
-        ayu/ui/settings/settings_ayu_utils.h
-        ayu/ui/settings/settings_chats.cpp
-        ayu/ui/settings/settings_chats.h
-        ayu/ui/settings/settings_general.cpp
-        ayu/ui/settings/settings_general.h
-        ayu/ui/settings/settings_ayu.cpp
-        ayu/ui/settings/settings_ayu.h
-        ayu/ui/settings/settings_filters.cpp
-        ayu/ui/settings/settings_filters.h
-        ayu/ui/settings/settings_main.cpp
-        ayu/ui/settings/settings_main.h
-        ayu/ui/settings/settings_other.cpp
-        ayu/ui/settings/settings_other.h
-        ayu/ui/settings/filters/settings_filters_list.cpp
-        ayu/ui/settings/filters/settings_filters_list.h
-        ayu/ui/settings/filters/per_dialog_filter.cpp
-        ayu/ui/settings/filters/per_dialog_filter.h
-        ayu/ui/settings/filters/edit_filter.cpp
-        ayu/ui/settings/filters/edit_filter.h
-        ayu/ui/context_menu/context_menu.cpp
-        ayu/ui/context_menu/context_menu.h
-        ayu/ui/context_menu/menu_item_subtext.cpp
-        ayu/ui/context_menu/menu_item_subtext.h
-        ayu/ui/message_history/history_inner.cpp
-        ayu/ui/message_history/history_inner.h
-        ayu/ui/message_history/history_item.cpp
-        ayu/ui/message_history/history_item.h
-        ayu/ui/message_history/history_section.cpp
-        ayu/ui/message_history/history_section.h
-        ayu/ui/boxes/edit_mark_box.cpp
-        ayu/ui/boxes/edit_mark_box.h
-        ayu/ui/boxes/font_selector.cpp
-        ayu/ui/boxes/font_selector.h
-        ayu/ui/boxes/import_filters_box.cpp
-        ayu/ui/boxes/import_filters_box.h
-        ayu/ui/boxes/theme_selector_box.cpp
-        ayu/ui/boxes/theme_selector_box.h
-        ayu/ui/boxes/message_shot_box.cpp
-        ayu/ui/boxes/message_shot_box.h
-        ayu/ui/boxes/donate_qr_box.cpp
-        ayu/ui/boxes/donate_qr_box.h
-        ayu/ui/boxes/donate_info_box.cpp
-        ayu/ui/boxes/donate_info_box.h
-        ayu/ui/boxes/plugin_info_box.cpp
-        ayu/ui/boxes/plugin_info_box.h
-        ayu/ui/components/image_view.cpp
-        ayu/ui/components/image_view.h
-        ayu/ui/components/icon_picker.cpp
-        ayu/ui/components/icon_picker.h
-        ayu/ui/components/avatar_corners_preview.cpp
-        ayu/ui/components/avatar_corners_preview.h
-        ayu/ui/components/message_preview.cpp
-        ayu/ui/components/message_preview.h
-        ayu/ui/components/saved_music.cpp
-        ayu/ui/components/saved_music.h
-        ayu/libs/json.hpp
-        ayu/libs/json_ext.hpp
-        ayu/libs/sqlite/sqlite3.c
-        ayu/libs/sqlite/sqlite3.h
-        ayu/libs/sqlite/sqlite_orm.h
-        ayu/features/streamer_mode/platform/linux/streamer_mode_linux.cpp
-        ayu/features/streamer_mode/platform/linux/streamer_mode_linux.h
-        ayu/features/streamer_mode/platform/mac/streamer_mode_mac.mm
-        ayu/features/streamer_mode/platform/mac/streamer_mode_mac.h
-        ayu/features/streamer_mode/platform/win/streamer_mode_win.cpp
-        ayu/features/streamer_mode/platform/win/streamer_mode_win.h
-        ayu/features/streamer_mode/platform/platform_streamer_mode.h
-        ayu/features/streamer_mode/streamer_mode.cpp
-        ayu/features/streamer_mode/streamer_mode.h
-        ayu/features/message_shot/message_shot.cpp
-        ayu/features/message_shot/message_shot.h
-        ayu/features/message_shot/message_shot_theme_state.cpp
-        ayu/features/message_shot/message_shot_theme_state.h
-        ayu/features/forward/ayu_forward.cpp
-        ayu/features/forward/ayu_forward.h
-        ayu/features/forward/ayu_forward_rich.cpp
-        ayu/features/forward/ayu_forward_rich.h
-        ayu/features/forward/ayu_sync.cpp
-        ayu/features/forward/ayu_sync.h
-        ayu/features/translator/ayu_translator.cpp
-        ayu/features/translator/ayu_translator.h
-        ayu/features/translator/ayu_translate_provider.cpp
-        ayu/features/translator/ayu_translate_provider.h
-        ayu/features/translator/html_parser.cpp
-        ayu/features/translator/html_parser.h
-        ayu/features/translator/implementations/google.cpp
-        ayu/features/translator/implementations/google.h
-        ayu/features/translator/implementations/microsoft.cpp
-        ayu/features/translator/implementations/microsoft.h
-        ayu/features/translator/implementations/yandex.cpp
-        ayu/features/translator/implementations/yandex.h
-        ayu/features/translator/implementations/base.cpp
-        ayu/features/translator/implementations/base.h
-        ayu/features/filters/filters_controller.cpp
-        ayu/features/filters/filters_controller.h
-        ayu/features/filters/filters_cache_controller.cpp
-        ayu/features/filters/filters_cache_controller.h
-        ayu/features/filters/filters_utils.cpp
-        ayu/features/filters/filters_utils.h
-        ayu/data/messages_storage.cpp
-        ayu/data/messages_storage.h
-        ayu/data/entities.h
-        ayu/data/ayu_database.cpp
-        ayu/data/ayu_database.h
+set(exteraless_files
+        exteraless/exteraless_worker.cpp
+        exteraless/exteraless_worker.h
+        exteraless/exteraless_url_handlers.cpp
+        exteraless/exteraless_url_handlers.h
+        exteraless/exteraless_state.cpp
+        exteraless/exteraless_state.h
+        exteraless/exteraless_settings.cpp
+        exteraless/exteraless_settings.h
+        exteraless/exteraless_ui_settings.h
+        exteraless/exteraless_lang.cpp
+        exteraless/exteraless_lang.h
+        exteraless/exteraless_infra.cpp
+        exteraless/exteraless_infra.h
+        exteraless/utils/exteraless_mapper.cpp
+        exteraless/utils/exteraless_mapper.h
+        exteraless/utils/qt_key_modifiers_extended.h
+        exteraless/utils/metadata_parsers.cpp
+        exteraless/utils/metadata_parsers.h
+        exteraless/utils/telegram_helpers.cpp
+        exteraless/utils/telegram_helpers.h
+        exteraless/utils/windows_utils.cpp
+        exteraless/utils/windows_utils.h
+        exteraless/utils/rc_manager.cpp
+        exteraless/utils/rc_manager.h
+        exteraless/ui/exteraless_logo.cpp
+        exteraless/ui/exteraless_logo.h
+        exteraless/ui/toasts.cpp
+        exteraless/ui/toasts.h
+        exteraless/ui/exteraless_userpic.cpp
+        exteraless/ui/exteraless_userpic.h
+        exteraless/ui/utils/exteraless_profile_values.cpp
+        exteraless/ui/utils/exteraless_profile_values.h
+        exteraless/ui/utils/color_cut_quantizer.cpp
+        exteraless/ui/utils/color_cut_quantizer.h
+        exteraless/ui/utils/color_utils.cpp
+        exteraless/ui/utils/color_utils.h
+        exteraless/ui/utils/palette.cpp
+        exteraless/ui/utils/palette.h
+        exteraless/ui/utils/itunes_search.cpp
+        exteraless/ui/utils/itunes_search.h
+        exteraless/ui/settings/exteraless_builder.cpp
+        exteraless/ui/settings/exteraless_builder.h
+        exteraless/ui/settings/settings_appearance.cpp
+        exteraless/ui/settings/settings_appearance.h
+        exteraless/ui/settings/settings_exteraless_utils.cpp
+        exteraless/ui/settings/settings_exteraless_utils.h
+        exteraless/ui/settings/settings_chats.cpp
+        exteraless/ui/settings/settings_chats.h
+        exteraless/ui/settings/settings_general.cpp
+        exteraless/ui/settings/settings_general.h
+        exteraless/ui/settings/settings_exteraless.cpp
+        exteraless/ui/settings/settings_exteraless.h
+        exteraless/ui/settings/settings_filters.cpp
+        exteraless/ui/settings/settings_filters.h
+        exteraless/ui/settings/settings_main.cpp
+        exteraless/ui/settings/settings_main.h
+        exteraless/ui/settings/settings_other.cpp
+        exteraless/ui/settings/settings_other.h
+        exteraless/ui/settings/filters/settings_filters_list.cpp
+        exteraless/ui/settings/filters/settings_filters_list.h
+        exteraless/ui/settings/filters/per_dialog_filter.cpp
+        exteraless/ui/settings/filters/per_dialog_filter.h
+        exteraless/ui/settings/filters/edit_filter.cpp
+        exteraless/ui/settings/filters/edit_filter.h
+        exteraless/ui/context_menu/context_menu.cpp
+        exteraless/ui/context_menu/context_menu.h
+        exteraless/ui/context_menu/menu_item_subtext.cpp
+        exteraless/ui/context_menu/menu_item_subtext.h
+        exteraless/ui/message_history/history_inner.cpp
+        exteraless/ui/message_history/history_inner.h
+        exteraless/ui/message_history/history_item.cpp
+        exteraless/ui/message_history/history_item.h
+        exteraless/ui/message_history/history_section.cpp
+        exteraless/ui/message_history/history_section.h
+        exteraless/ui/boxes/edit_mark_box.cpp
+        exteraless/ui/boxes/edit_mark_box.h
+        exteraless/ui/boxes/font_selector.cpp
+        exteraless/ui/boxes/font_selector.h
+        exteraless/ui/boxes/import_filters_box.cpp
+        exteraless/ui/boxes/import_filters_box.h
+        exteraless/ui/boxes/theme_selector_box.cpp
+        exteraless/ui/boxes/theme_selector_box.h
+        exteraless/ui/boxes/message_shot_box.cpp
+        exteraless/ui/boxes/message_shot_box.h
+        exteraless/ui/boxes/donate_qr_box.cpp
+        exteraless/ui/boxes/donate_qr_box.h
+        exteraless/ui/boxes/donate_info_box.cpp
+        exteraless/ui/boxes/donate_info_box.h
+        exteraless/ui/boxes/plugin_info_box.cpp
+        exteraless/ui/boxes/plugin_info_box.h
+        exteraless/ui/components/image_view.cpp
+        exteraless/ui/components/image_view.h
+        exteraless/ui/components/icon_picker.cpp
+        exteraless/ui/components/icon_picker.h
+        exteraless/ui/components/avatar_corners_preview.cpp
+        exteraless/ui/components/avatar_corners_preview.h
+        exteraless/ui/components/message_preview.cpp
+        exteraless/ui/components/message_preview.h
+        exteraless/ui/components/saved_music.cpp
+        exteraless/ui/components/saved_music.h
+        exteraless/libs/json.hpp
+        exteraless/libs/json_ext.hpp
+        exteraless/libs/sqlite/sqlite3.c
+        exteraless/libs/sqlite/sqlite3.h
+        exteraless/libs/sqlite/sqlite_orm.h
+        exteraless/features/streamer_mode/platform/linux/streamer_mode_linux.cpp
+        exteraless/features/streamer_mode/platform/linux/streamer_mode_linux.h
+        exteraless/features/streamer_mode/platform/mac/streamer_mode_mac.mm
+        exteraless/features/streamer_mode/platform/mac/streamer_mode_mac.h
+        exteraless/features/streamer_mode/platform/win/streamer_mode_win.cpp
+        exteraless/features/streamer_mode/platform/win/streamer_mode_win.h
+        exteraless/features/streamer_mode/platform/platform_streamer_mode.h
+        exteraless/features/streamer_mode/streamer_mode.cpp
+        exteraless/features/streamer_mode/streamer_mode.h
+        exteraless/features/message_shot/message_shot.cpp
+        exteraless/features/message_shot/message_shot.h
+        exteraless/features/message_shot/message_shot_theme_state.cpp
+        exteraless/features/message_shot/message_shot_theme_state.h
+        exteraless/features/forward/exteraless_forward.cpp
+        exteraless/features/forward/exteraless_forward.h
+        exteraless/features/forward/exteraless_forward_rich.cpp
+        exteraless/features/forward/exteraless_forward_rich.h
+        exteraless/features/forward/exteraless_sync.cpp
+        exteraless/features/forward/exteraless_sync.h
+        exteraless/features/translator/exteraless_translator.cpp
+        exteraless/features/translator/exteraless_translator.h
+        exteraless/features/translator/exteraless_translate_provider.cpp
+        exteraless/features/translator/exteraless_translate_provider.h
+        exteraless/features/translator/html_parser.cpp
+        exteraless/features/translator/html_parser.h
+        exteraless/features/translator/implementations/google.cpp
+        exteraless/features/translator/implementations/google.h
+        exteraless/features/translator/implementations/microsoft.cpp
+        exteraless/features/translator/implementations/microsoft.h
+        exteraless/features/translator/implementations/yandex.cpp
+        exteraless/features/translator/implementations/yandex.h
+        exteraless/features/translator/implementations/base.cpp
+        exteraless/features/translator/implementations/base.h
+        exteraless/features/filters/filters_controller.cpp
+        exteraless/features/filters/filters_controller.h
+        exteraless/features/filters/filters_cache_controller.cpp
+        exteraless/features/filters/filters_cache_controller.h
+        exteraless/features/filters/filters_utils.cpp
+        exteraless/features/filters/filters_utils.h
+        exteraless/data/messages_storage.cpp
+        exteraless/data/messages_storage.h
+        exteraless/data/entities.h
+        exteraless/data/exteraless_database.cpp
+        exteraless/data/exteraless_database.h
 
         info/profile/info_profile_music_button.cpp
         info/profile/info_profile_music_button.h
 )
 
-set(ayugram_sqlite_definitions
+set(exteraless_sqlite_definitions
     SQLITE_DEFAULT_MEMSTATUS=0
     SQLITE_DEFAULT_WAL_SYNCHRONOUS=1
     SQLITE_LIKE_DOESNT_MATCH_BLOBS
@@ -306,9 +308,9 @@ set(ayugram_sqlite_definitions
     SQLITE_OMIT_DECLTYPE
     SQLITE_OMIT_LOAD_EXTENSION
 )
-set_source_files_properties(${src_loc}/ayu/libs/sqlite/sqlite3.c PROPERTIES
-    COMPILE_DEFINITIONS "${ayugram_sqlite_definitions}")
-set_source_files_properties(${src_loc}/ayu/data/ayu_database.cpp PROPERTIES
+set_source_files_properties(${src_loc}/exteraless/libs/sqlite/sqlite3.c PROPERTIES
+    COMPILE_DEFINITIONS "${exteraless_sqlite_definitions}")
+set_source_files_properties(${src_loc}/exteraless/data/exteraless_database.cpp PROPERTIES
     COMPILE_DEFINITIONS SQLITE_ORM_OMITS_CODECVT)
 
 if (NOT DESKTOP_APP_DISABLE_SWIFT6)
@@ -319,7 +321,7 @@ target_precompile_headers(Telegram PRIVATE $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:${sr
 nice_target_sources(Telegram ${src_loc}
 PRIVATE
     ${style_files}
-    ${ayugram_files}
+    ${exteraless_files}
 
     api/api_ai_compose_styles.cpp
     api/api_ai_compose_styles.h
@@ -2247,24 +2249,6 @@ PRIVATE
     platform/mac/widget_helper_mac.mm
     platform/mac/widget_helper_store_mac.mm
     platform/mac/window_title_mac.mm
-    platform/mac/touchbar/items/mac_formatter_item.h
-    platform/mac/touchbar/items/mac_formatter_item.mm
-    platform/mac/touchbar/items/mac_pinned_chats_item.h
-    platform/mac/touchbar/items/mac_pinned_chats_item.mm
-    platform/mac/touchbar/items/mac_scrubber_item.h
-    platform/mac/touchbar/items/mac_scrubber_item.mm
-    platform/mac/touchbar/mac_touchbar_audio.h
-    platform/mac/touchbar/mac_touchbar_audio.mm
-    platform/mac/touchbar/mac_touchbar_common.h
-    platform/mac/touchbar/mac_touchbar_common.mm
-    platform/mac/touchbar/mac_touchbar_controls.h
-    platform/mac/touchbar/mac_touchbar_controls.mm
-    platform/mac/touchbar/mac_touchbar_main.h
-    platform/mac/touchbar/mac_touchbar_main.mm
-    platform/mac/touchbar/mac_touchbar_manager.h
-    platform/mac/touchbar/mac_touchbar_manager.mm
-    platform/mac/touchbar/mac_touchbar_media_view.h
-    platform/mac/touchbar/mac_touchbar_media_view.mm
     platform/posix/widget_channel_posix.cpp
     platform/posix/widget_channel_posix.h
     platform/posix/widget_reaping_posix.cpp
@@ -2382,6 +2366,8 @@ PRIVATE
     settings/sections/settings_business.h
     settings/sections/settings_calls.cpp
     settings/sections/settings_calls.h
+    settings/config_backup.cpp
+    settings/config_backup.h
     settings/settings_codes.cpp
     settings/settings_codes.h
     settings/settings_common_session.h
@@ -3121,6 +3107,9 @@ PRIVATE
     window/window_text_drop.cpp
     window/window_text_drop.h
     window/window_top_bar_wrap.h
+    window/window_vim_keys.h
+    window/window_vim_navigation.cpp
+    window/window_vim_navigation.h
     window/window_unlock_passcode_box.cpp
     window/window_unlock_passcode_box.h
     window/themes/window_theme.cpp
@@ -3200,7 +3189,7 @@ endif()
 
 nice_target_sources(Telegram ${res_loc}
 PRIVATE
-    qrc/ayu/ayu.qrc
+    qrc/exteraless/exteraless.qrc
 
     qrc/emoji_1.qrc
     qrc/emoji_2.qrc
@@ -3284,7 +3273,7 @@ elseif (APPLE)
 
     set(icons_path ${CMAKE_CURRENT_SOURCE_DIR}/Telegram/Images.xcassets)
     if (CMAKE_GENERATOR STREQUAL Xcode)
-        set(ayugram_icons
+        set(exteraless_icons
             Default
             Alt
             Discord
@@ -3299,7 +3288,7 @@ elseif (APPLE)
             Extera2
         )
 
-        foreach (icon ${ayugram_icons})
+        foreach (icon ${exteraless_icons})
             target_add_resource(Telegram "${CMAKE_CURRENT_SOURCE_DIR}/Telegram/AppIcon-${icon}.icon")
             set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/Telegram/AppIcon-${icon}.icon" PROPERTIES
                     XCODE_EXPLICIT_FILE_TYPE "folder.iconcomposer.icon"
@@ -3467,7 +3456,7 @@ PRIVATE
     TDESKTOP_API_ID=${TDESKTOP_API_ID}
     TDESKTOP_API_HASH=${TDESKTOP_API_HASH}
     G_LOG_DOMAIN="Telegram"
-    U_STATIC_IMPLEMENTATION=1 # AyuGram: do not use __declspec(dllimport) when including icu headers
+    U_STATIC_IMPLEMENTATION=1 # Exteraless: do not use __declspec(dllimport) when including icu headers
 )
 
 get_property(is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)

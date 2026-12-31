@@ -72,9 +72,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "chat_helpers/spellchecker_common.h"
 
-// AyuGram includes
+// Exteraless includes
 #include "api/api_blocked_peers.h"
-#include "ayu/ayu_settings.h"
+#include "exteraless/exteraless_settings.h"
 
 
 namespace Main {
@@ -416,7 +416,7 @@ rpl::producer<> Session::downloaderTaskFinished() const {
 }
 
 bool Session::premium() const {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.localPremium()) {
 		return true;
 	}
@@ -425,7 +425,7 @@ bool Session::premium() const {
 }
 
 bool Session::premiumPossible() const {
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.localPremium()) {
 		return true;
 	}
@@ -448,7 +448,7 @@ rpl::producer<bool> Session::premiumPossibleValue() const {
 		return _user->isPremium();
 	});
 
-	const auto &settings = AyuSettings::getInstance();
+	const auto &settings = ExteralessSettings::getInstance();
 	if (settings.localPremium()) {
 		premium = rpl::single(true);
 	}

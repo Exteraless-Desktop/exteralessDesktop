@@ -58,9 +58,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtCore/QCoreApplication>
 
-// AyuGram includes
-#include "ayu/ayu_settings.h"
-#include "styles/style_ayu_styles.h"
+// Exteraless includes
+#include "exteraless/exteraless_settings.h"
+#include "styles/style_exteraless_styles.h"
 
 
 namespace Info::Profile {
@@ -366,7 +366,7 @@ BotWidgetPage::BotWidgetPage(
 BotWidgetPage::~BotWidgetPage() = default;
 
 bool BotWidgetPage::runAllowed() const {
-	if (AyuSettings::getInstance().autoRunWidgets()) {
+	if (ExteralessSettings::getInstance().autoRunWidgets()) {
 		return true;
 	}
 	const auto &allowed = AllowedToRun();
@@ -377,8 +377,8 @@ bool BotWidgetPage::runAllowed() const {
 void BotWidgetPage::setupRunButton() {
 	_run = base::make_unique_q<Ui::RoundButton>(
 		this,
-		tr::ayu_RunWidget(),
-		st::ayuWidgetRunButton);
+		tr::lng_exteraless_RunWidget(),
+		st::exteralessWidgetRunButton);
 	_run->setFullRadius(true);
 	_run->setClickedCallback([=] {
 		crl::on_main(this, [=] {

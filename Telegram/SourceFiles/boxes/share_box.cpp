@@ -79,9 +79,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QClipboard>
 #include <QtGui/QGuiApplication>
 
-// AyuGram includes
-#include "ayu/features/forward/ayu_forward.h"
-#include "ayu/utils/qt_key_modifiers_extended.h"
+// Exteraless includes
+#include "exteraless/features/forward/exteraless_forward.h"
+#include "exteraless/utils/qt_key_modifiers_extended.h"
 
 
 namespace {
@@ -2158,14 +2158,14 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
 			&& result.front()->peer()->isSelf()
 			&& history->session().premium();
 
-		// AyuGram-changed
+		// Exteraless-changed
 		const auto dismiss = [=] {
 			if (show->valid()) {
 				show->hideLayer();
 			}
 		};
 
-		const auto ayuActions = [&] {
+		const auto exteralessActions = [&] {
 			auto actions = std::vector<Api::SendAction>();
 			actions.reserve(result.size());
 			for (const auto thread : result) {
@@ -2173,24 +2173,24 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
 			}
 			return actions;
 		};
-		if (AyuForward::isFullAyuForwardNeeded(items.front())) {
-			AyuForward::forwardMessages(
+		if (ExteralessForward::isFullExteralessForwardNeeded(items.front())) {
+			ExteralessForward::forwardMessages(
 				&history->owner().session(),
-				ayuActions(),
+				exteralessActions(),
 				Data::ResolvedForwardDraft(items, forwardOptions));
 
 			dismiss();
 			return;
-		} else if (AyuForward::isAyuForwardNeeded(items)) {
-			AyuForward::intelligentForward(
+		} else if (ExteralessForward::isExteralessForwardNeeded(items)) {
+			ExteralessForward::intelligentForward(
 				&history->owner().session(),
-				ayuActions(),
+				exteralessActions(),
 				Data::ResolvedForwardDraft(items, forwardOptions));
 
 			dismiss();
 			return;
 		}
-		// AyuGram-changed
+		// Exteraless-changed
 
 		state->pending = ranges.size() * result.size();
 		const auto finish = [=](bool success) {

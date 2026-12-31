@@ -7,8 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "ui/effects/outline_segments.h"
 
-// AyuGram includes
-#include "ayu/ui/ayu_userpic.h"
+// Exteraless includes
+#include "exteraless/ui/exteraless_userpic.h"
 
 
 namespace Ui {
@@ -20,8 +20,8 @@ void PaintOutlineSegments(
 		float64 fromFullProgress) {
 	Expects(!segments.empty());
 
-	if (!AyuUserpic::IsCircle()) {
-		const auto r = AyuUserpic::ComputeRadiusF(
+	if (!ExteralessUserpic::IsCircle()) {
+		const auto r = ExteralessUserpic::ComputeRadiusF(
 			std::min(ellipse.width(), ellipse.height()));
 		PaintOutlineSegments(p, ellipse, r, segments);
 		return;
