@@ -930,7 +930,8 @@ void ReactionsSettingsBox(
 
 	const auto toggle = [=](
 			Data::ReactionId id,
-			std::optional<Ui::MessageSendingAnimationFrom> from) {
+			std::optional<Ui::MessageSendingAnimationFrom> from,
+			bool makePrimary) {
 		if (!allowed(id)) {
 			return;
 		}
@@ -938,7 +939,26 @@ void ReactionsSettingsBox(
 		const auto favorite = reactions->favoriteId();
 		auto &extras = state->extras;
 		const auto i = ranges::find(extras, id);
-		if (id == favorite) {
+		if (makePrimary) {
+			if (id == favorite) {
+				return;
+			}
+			extras.erase(ranges::remove(extras, id), end(extras));
+			if (allowed(favorite)) {
+				extras.erase(ranges::remove(extras, favorite), end(extras));
+				extras.insert(begin(extras), favorite);
+			}
+			const auto maxExtras = std::max(
+				state->preview->slotCount() - 1,
+				0);
+			if (int(extras.size()) > maxExtras) {
+				extras.resize(maxExtras);
+			}
+			reactions->setFavorite(id);
+			if (from) {
+				startFly(id, *from, 0);
+			}
+		} else if (id == favorite) {
 			const auto j = ranges::find_if(extras, [&](
 					const Data::ReactionId &extra) {
 				return allowed(extra) && (extra != favorite);
@@ -967,6 +987,15 @@ void ReactionsSettingsBox(
 		state->refresh();
 	};
 
+	selector->emojiChosen(
+	) | rpl::on_next([=](ChatHelpers::EmojiChosen data) {
+		if (data.emoji) {
+			toggle(
+				Data::ReactionId{ data.emoji->text() },
+				data.messageSendingFrom,
+				true);
+		}
+	}, selector->lifetime());
 	selector->customEmojiChosen(
 	) | rpl::on_next([=](ChatHelpers::FileChosen data) {
 		const auto docId = data.document->id;
@@ -974,13 +1003,13 @@ void ReactionsSettingsBox(
 		const auto id = (i != end(state->docToReaction))
 			? i->second
 			: Data::ReactionId{ docId };
-		toggle(id, data.messageSendingFrom);
+		toggle(id, data.messageSendingFrom, true);
 	}, selector->lifetime());
 
 	state->preview->clicks(
 	) | rpl::on_next([=](int index) {
 		if (index >= 0 && index < int(state->composedIds.size())) {
-			toggle(state->composedIds[index], std::nullopt);
+			toggle(state->composedIds[index], std::nullopt, false);
 		}
 	}, state->preview->lifetime());
 
