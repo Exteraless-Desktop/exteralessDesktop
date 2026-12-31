@@ -661,7 +661,7 @@ void Photo::validateUserpicImageCache(QSize size, bool forum) const {
 	if (ExteralessUserpic::ShouldOverrideShape(shape)) {
 		original = Images::Round(
 			std::move(original),
-			ImageRoundRadius::ExteralessUserpic);
+			ImageRoundRadius::AyuUserpic);
 	} else {
 		original = Images::Round(
 			std::move(original),

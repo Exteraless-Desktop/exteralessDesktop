@@ -1165,7 +1165,7 @@ void UserpicButton::showCustom(QImage &&image) {
 		const auto exteralessOverride = ExteralessUserpic::ShouldOverrideShape(_shape);
 		_userpic = Ui::PixmapFromImage(
 			exteralessOverride
-			? Images::Round(std::move(small), ImageRoundRadius::ExteralessUserpic)
+			? Images::Round(std::move(small), ImageRoundRadius::AyuUserpic)
 			: useForumShape()
 			? Images::Round(
 				std::move(small),
@@ -1290,7 +1290,7 @@ void UserpicButton::prepareUserpicPixmap() {
 					if (exteralessNP) {
 						image = Images::Round(
 							std::move(image),
-							ImageRoundRadius::ExteralessUserpic);
+							ImageRoundRadius::AyuUserpic);
 					} else if (useForumShape()) {
 						image = Images::Round(
 							std::move(image),

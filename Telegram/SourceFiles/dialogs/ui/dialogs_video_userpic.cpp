@@ -112,7 +112,7 @@ Media::Clip::FrameRequest VideoUserpic::request(int size) const {
 		.frame = { size, size },
 		.outer = { size, size },
 		.factor = style::DevicePixelRatio(),
-		.radius = ImageRoundRadius::ExteralessUserpic,
+		.radius = ImageRoundRadius::AyuUserpic,
 	};
 }
 

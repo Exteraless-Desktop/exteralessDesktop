@@ -177,7 +177,7 @@ void ValidateUserpicCache(
 		if (exteralessOverride) {
 			view.cached = Images::Round(
 				std::move(view.cached),
-				ImageRoundRadius::ExteralessUserpic);
+				ImageRoundRadius::AyuUserpic);
 		} else if (shape == PeerUserpicShape::Monoforum) {
 			view.cached = Ui::ApplyMonoforumShape(std::move(view.cached));
 		} else if (shape == PeerUserpicShape::Forum) {
