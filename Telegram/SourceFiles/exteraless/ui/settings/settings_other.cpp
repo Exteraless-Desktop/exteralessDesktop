@@ -31,7 +31,6 @@
 #include "styles/style_menu_icons.h"
 #include "styles/style_settings.h"
 
-#include <QDesktopServices>
 #include <QGuiApplication>
 #include <QSvgRenderer>
 
@@ -143,40 +142,30 @@ void BuildDonations(SectionBuilder &builder) {
 			const auto container = wctx.container;
 
 			AddSubsectionTitle(container, tr::lng_exteraless_SupportHeader());
-			AddDonate(
-				AddButtonWithIcon(
-					container,
-					rpl::single(u"Boosty"_q),
-					st::settingsButton),
-				u"boosty"_q
-			)->setClickedCallback([=] {
-				QDesktopServices::openUrl(
-					QUrl(u"https://boosty.to/alexeyzavar"_q));
-			});
 			AddCryptoDonate(
 				controller,
 				u"TON"_q,
-				u"UQA4i8U8vP3mYUZSV3KqDQEHPwmhninEqCkkKc7BITQ652de"_q,
+				u"UQCBRA2db3xd7ctjvaTPLVAWdR2QSJU25kko5yDxtlQUizN6"_q,
 				container);
 			AddCryptoDonate(
 				controller,
 				u"Bitcoin"_q,
-				u"bc1qdk6qq4mzq5yap3fpy0qau3246w3m3uwac9f0xd"_q,
+				u"bc1q40hjeq92w2zh8mydgx205uale8ldxz8j0943e5"_q,
 				container);
 			AddCryptoDonate(
 				controller,
 				u"Ethereum"_q,
-				u"0x405589857C8DFAb45B2027c68ad1e58877FDa347"_q,
+				u"0x44e4154d4e43B3520624dD21c525138569b4581f"_q,
 				container);
 			AddCryptoDonate(
 				controller,
 				u"Solana"_q,
-				u"8ZHQpPxpsdRjsWoBcF1dmvRM5dB6zEhJ3jMBFZjYfyHs"_q,
+				u"36M9w4gzi49o6BrETDX5ZFf6p5HDCnwvBDjtHMa4xKbZ"_q,
 				container);
 			AddCryptoDonate(
 				controller,
 				u"Tron"_q,
-				u"TRpbajq38qU8joThgAfKJLyEPbNjzsdPJ1"_q,
+				u"TEg9XycNDF35M1E8N2SkMsZdxt5DiByTn8"_q,
 				container);
 			AddSkip(container);
 
