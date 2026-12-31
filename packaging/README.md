@@ -11,19 +11,25 @@ the target distribution before publishing.
 
 ## Updating for a new release
 
-`arch/PKGBUILD` currently points to the published `v0.1.0-pre.1` release
-archive. When the next release is published:
+The **Update Arch package** workflow opens a packaging PR when a
+GitHub release is published, including prereleases. The tagged commit must
+contain the workflow for automatic runs. To process an older tag or retry a
+run, dispatch the workflow from `main` with the exact published release tag
+(`v1.2.3` or `v1.2.3-pre.1`). The release must include
+`ExteralessDesktop-Linux-x64-Release.tar.xz` and its GitHub SHA-256 digest.
+The workflow verifies the archive against that digest, pins the other sources
+to the release tag's full commit SHA, and regenerates `.SRCINFO`. It skips
+versions already packaged on `main`. `makepkg` uses the versions and checksums
+from the reviewed PR; downloaded filenames are pinned as well so older cached
+downloads do not interfere with an upgrade.
 
-1. Set `_tag`, `pkgver` and `_commit` at the top of `PKGBUILD`.
-   Keep the pre-release suffix without a dot before `pre` so pacman orders
-   pre-releases before the final version (`0.1.0pre.1 < 0.1.0`).
-2. Run `updpkgsums` (or `makepkg -g`) in `packaging/arch` to refresh hashes.
-3. Regenerate metadata:
-
-   ```bash
-   cd packaging/arch
-   makepkg --printsrcinfo > .SRCINFO
-   ```
+The workflow creates a branch under `automation/arch-package/` for the release
+and uses `GITHUB_TOKEN` with `contents: write` and `pull-requests: write`. A repository
+admin must enable **Settings → Actions → General → Allow GitHub Actions to
+create and approve pull requests** (currently disabled). A maintainer may
+need to approve PR checks from the PR page. Releases published using another
+workflow's `GITHUB_TOKEN` do not trigger this workflow; dispatch it manually
+for those releases. AUR publication is a separate step after review and merge.
 
 For `nix/package.nix`, update `rev`, `version` and the three hashes marked
 `lib.fakeHash`. The nix build error prints the correct `got: sha256-...` hash
@@ -52,7 +58,7 @@ git clone ssh://aur@aur.archlinux.org/exteraless-desktop-bin.git
 cd exteraless-desktop-bin
 cp /path/to/repo/packaging/arch/{PKGBUILD,.SRCINFO} .
 git add PKGBUILD .SRCINFO
-git commit -m "Initial import: exteraless-desktop-bin 0.1.0pre.1"
+git commit -m "Update exteraless-desktop-bin"
 git push
 ```
 
