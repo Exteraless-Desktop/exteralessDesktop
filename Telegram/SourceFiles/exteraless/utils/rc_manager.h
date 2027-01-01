@@ -61,29 +61,12 @@ public:
 		return _customBadges;
 	}
 
-	[[nodiscard]] QString donateUsername() const {
-		return _donateUsername;
-	}
-
-	[[nodiscard]] QString donateAmountUsd() const {
-		return _donateAmountUsd;
-	}
-
-	[[nodiscard]] QString donateAmountTon() const {
-		return _donateAmountTon;
-	}
-
-	[[nodiscard]] QString donateAmountRub() const {
-		return _donateAmountRub;
-	}
-
 private:
 	RCManager() = default;
 	~RCManager();
 
 	void makeRequest();
 	void sendRequest();
-	bool tryRetryWithExteraFallback();
 
 	void gotResponse();
 	void gotFailure(QNetworkReply::NetworkError e);
@@ -99,17 +82,10 @@ private:
 	std::unordered_set<ID> _supporterChannels = {};
 	std::unordered_map<ID, CustomBadge> _customBadges = {};
 
-	QString _donateUsername = u"@exteraless"_q;
-	QString _donateAmountUsd = u"5.00"_q;
-	QString _donateAmountTon = u"4.25"_q;
-	QString _donateAmountRub = u"403"_q;
-
 	QTimer *_timer = nullptr;
 
 	std::unique_ptr<QNetworkAccessManager> _manager;
 	QNetworkReply *_reply = nullptr;
-	bool _useExteraFallback = false;
-	bool _retryAttempted = false;
 
 	rpl::lifetime _lifetime;
 

@@ -29,6 +29,10 @@ namespace SendMenu {
 struct Details;
 } // namespace SendMenu
 
+namespace ChatHelpers {
+enum class SelectorTab;
+} // namespace ChatHelpers
+
 namespace Api {
 struct MessageToSend;
 struct SendOptions;
@@ -159,6 +163,8 @@ public:
 		Dialogs::Key chat,
 		PeerData *searchFrom = nullptr) override;
 	[[nodiscard]] ListWidget *vimList() const;
+	void vimFocusList();
+	void vimOpenTabbedSelector(ChatHelpers::SelectorTab tab);
 	[[nodiscard]] bool vimFieldContains(QWidget *focused) const;
 	[[nodiscard]] bool vimAcceptsKey(QWidget *focused) const;
 	bool vimLeaveFieldOnEscape(QWidget *focused);

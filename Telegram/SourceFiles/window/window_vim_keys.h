@@ -34,6 +34,9 @@ enum class Key : unsigned char {
 	Y,
 	E,
 	P,
+	S,
+	M,
+	X,
 };
 
 struct KeyInput {
@@ -76,6 +79,12 @@ struct KeyInput {
 	case U'\u0443': return { Key::E, upper };
 	case U'p':
 	case U'\u0437': return { Key::P, upper };
+	case U's':
+	case U'\u044B': return { Key::S, upper };
+	case U'm':
+	case U'\u044C': return { Key::M, upper };
+	case U'x':
+	case U'\u0447': return { Key::X, upper };
 	default: return {};
 	}
 }

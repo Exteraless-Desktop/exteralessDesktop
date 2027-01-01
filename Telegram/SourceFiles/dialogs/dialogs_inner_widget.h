@@ -185,6 +185,7 @@ public:
 	bool scheduleChatPreview(QPoint positionOverride);
 	bool showChatPreview();
 	void chatPreviewShown(bool shown, RowDescriptor row = {});
+	bool vimOpenPinned(int index);
 	bool chooseRow(
 		Qt::KeyboardModifiers modifiers = {},
 		MsgId pressedTopicRootId = {},

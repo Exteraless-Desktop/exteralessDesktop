@@ -191,6 +191,7 @@ public:
 	void repaintItem(const Element *view);
 	void repaintItem(const Element *view, QRect rect);
 
+	[[nodiscard]] bool isNearBottom(int messages = 5) const;
 	void vimEnsureFocused();
 	void vimCursorMove(int direction);
 	void vimCursorPage(int direction);

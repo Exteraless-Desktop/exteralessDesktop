@@ -988,6 +988,7 @@ void ListWidget::refreshRows(const Data::MessagesSlice &old) {
 	const auto saved = Tgw::ListScroll::CaptureSaved(this);
 
 	const auto wasKnownTillEnd = _itemsKnownTillEnd;
+	const auto wasNearBottom = isNearBottom();
 	const auto scrolledTillEnd = _itemsKnownTillEnd
 		&& atNewestEdge()
 		&& (_visibleBottom > _visibleTop);
@@ -1097,6 +1098,9 @@ void ListWidget::refreshRows(const Data::MessagesSlice &old) {
 	checkUnreadBarCreation(markLastAsRead);
 	Tgw::ListScroll::Keep(this, saved);
 	restoreScrollState();
+	if (wasNearBottom && addedToEndCount > 0) {
+		_delegate->listScrollTo(ScrollMax);
+	}
 	if (_sendingLanding.active) {
 		auto &landing = _sendingLanding;
 		auto inserted = !wasKnownTillEnd && _itemsKnownTillEnd;
@@ -1886,6 +1890,22 @@ void ListWidget::applyUpdatedScrollState() {
 
 bool ListWidget::atNewestEdge() const {
 	return _inverted ? (_visibleTop == 0) : (_visibleBottom == height());
+}
+
+bool ListWidget::isNearBottom(int messages) const {
+	if (!_itemsKnownTillEnd
+		|| _visibleBottom <= _visibleTop
+		|| _items.empty()) {
+		return false;
+	}
+	auto below = 0;
+	for (const auto view : accessibleElements()) {
+		const auto top = itemTop(view);
+		if (top >= _visibleBottom && ++below > messages) {
+			return false;
+		}
+	}
+	return true;
 }
 
 void ListWidget::updateVisibleTopItem() {
@@ -3714,14 +3734,19 @@ void ListWidget::paintEvent(QPaintEvent *e) {
 			context.highlight = _highlighter.state(item);
 			view->draw(p, context);
 			if (view == vimCursor) {
-				const auto document = item->media()
-					? item->media()->document()
-					: nullptr;
+				const auto media = item->media();
+				const auto document = media ? media->document() : nullptr;
+				const auto round = document && document->isVideoMessage();
+				const auto voice = document && document->isVoiceMessage();
+				const auto strong = media
+					&& !voice
+					&& (item->emptyText() || round);
 				Window::Vim::PaintCursor(
 					p,
 					view->countGeometry(),
 					context.st->windowActiveTextFg()->c,
-					document && document->isVideoMessage());
+					round,
+					strong);
 			}
 			if (view == keptToPaint) {
 				markKeptPainted();
@@ -6573,6 +6598,7 @@ void ListWidget::viewHeightAdjusted(not_null<Element*> view) {
 	if (i == end(_items)) {
 		return;
 	}
+	const auto wasNearBottom = isNearBottom();
 	auto next = i + 1;
 	const auto was = (next != end(_items))
 		? (*next)->y()
@@ -6591,6 +6617,9 @@ void ListWidget::viewHeightAdjusted(not_null<Element*> view) {
 			+ collapseGapsTotal()
 			+ countBottomPadding());
 	restoreScrollPosition();
+	if (wasNearBottom) {
+		_delegate->listScrollTo(ScrollMax);
+	}
 	updateVisibleTopItem();
 	update();
 }

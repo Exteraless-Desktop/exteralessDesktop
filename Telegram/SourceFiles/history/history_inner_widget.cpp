@@ -1958,14 +1958,19 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
 		if (const auto view = viewByItem(item)) {
 			const auto top = itemTop(view);
 			if (top >= 0) {
-				const auto document = item->media()
-					? item->media()->document()
-					: nullptr;
+				const auto media = item->media();
+				const auto document = media ? media->document() : nullptr;
+				const auto round = document && document->isVideoMessage();
+				const auto voice = document && document->isVoiceMessage();
+				const auto strong = media
+					&& !voice
+					&& (item->emptyText() || round);
 				Window::Vim::PaintCursor(
 					p,
 					view->countGeometry().translated(0, top),
 					context.st->windowActiveTextFg()->c,
-					document && document->isVideoMessage());
+					round,
+					strong);
 			}
 		}
 	}
@@ -6941,6 +6946,20 @@ void HistoryInner::vimEnsureCursorVisible() {
 		_scroll->scrollToY(
 			bottom - std::max(_visibleAreaBottom - _visibleAreaTop, 0));
 	}
+}
+
+bool HistoryInner::isNearBottom(int messages) const {
+	if (_visibleAreaBottom <= _visibleAreaTop) {
+		return false;
+	}
+	auto below = 0;
+	for (const auto view : accessibleElements()) {
+		const auto top = itemTop(view);
+		if (top >= _visibleAreaBottom && ++below > messages) {
+			return false;
+		}
+	}
+	return true;
 }
 
 void HistoryInner::vimEnsureFocused() {

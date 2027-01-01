@@ -450,6 +450,7 @@ public:
 	[[nodiscard]] std::optional<int> skippedAtTop() const;
 	[[nodiscard]] std::optional<int> skippedAtBottom() const;
 	[[nodiscard]] bool atNewestEdge() const;
+	[[nodiscard]] bool isNearBottom(int messages = 5) const;
 	[[nodiscard]] bool loadedAtTopKnown() const;
 	[[nodiscard]] bool loadedAtTop() const;
 	[[nodiscard]] bool loadedAtBottomKnown() const;

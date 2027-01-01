@@ -20,18 +20,20 @@ inline void PaintCursor(
 		QPainter &p,
 		const QRect &geometry,
 		QColor accent,
-		bool round) {
-	const auto rect = geometry.adjusted(1, 1, -1, -1);
+		bool round,
+		bool strong) {
+	const auto inset = strong ? 2 : 1;
+	const auto rect = geometry.adjusted(inset, inset, -inset, -inset);
 	if (rect.width() < 2 || rect.height() < 2) {
 		return;
 	}
-	accent.setAlpha(24);
+	accent.setAlpha(strong ? 56 : 24);
 	auto border = accent;
-	border.setAlpha(128);
+	border.setAlpha(strong ? 255 : 128);
 	p.save();
 	p.setRenderHint(QPainter::Antialiasing, true);
 	p.setBrush(accent);
-	p.setPen(QPen(border, 1.5));
+	p.setPen(QPen(border, strong ? 3.0 : 1.5));
 	if (round) {
 		const auto size = std::min(rect.width(), rect.height());
 		const auto left = rect.x() + (rect.width() - size) / 2;

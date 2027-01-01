@@ -132,40 +132,7 @@ void ExteralessLanguage::saveCachedLanguage(
 	}
 }
 
-void ExteralessLanguage::fetchLanguage(const QString &id, const QString &baseId) {
-	if (ExteralessSettings::getInstance().reduceNetworkActivity()) {
-		return;
-	}
-	const auto finalLangPackId = MapLangId(id);
-	_currentLangId = finalLangPackId.isEmpty() ? baseId : finalLangPackId;
-
-	const auto &proxySettings = Core::App().settings().proxy();
-	auto networkProxy = QNetworkProxy(QNetworkProxy::DefaultProxy);
-	if (proxySettings.isEnabled()) {
-		const auto proxy = proxySettings.selected();
-		if (proxy.type == MTP::ProxyData::Type::Socks5
-			|| proxy.type == MTP::ProxyData::Type::Http) {
-			networkProxy = ToNetworkProxy(ToDirectIpProxy(proxy));
-		}
-	}
-	_networkManager.setProxy(networkProxy);
-
-	// using `jsdelivr` since China (...and maybe other?) users have some problems with GitHub
-	// https://crowdin.com/project/ayugram/discussions/6
-	const auto requestId = _needFallback ? baseId : finalLangPackId;
-	const auto url = QUrl(
-		u"https://cdn.jsdelivr.net/gh/AyuGram/Languages@l10n_main/values/langs/%1/Shared.json"_q.arg(
-			requestId));
-	const auto reply = _networkManager.get(QNetworkRequest(url));
-	_chkReply = reply;
-	connect(reply, &QNetworkReply::finished, this, [=] {
-		reply->deleteLater();
-		if (_chkReply != reply) {
-			return;
-		}
-		_chkReply = nullptr;
-		fetchFinished(reply);
-	});
+void ExteralessLanguage::fetchLanguage(const QString &, const QString &) {
 }
 
 void ExteralessLanguage::fetchFinished(not_null<QNetworkReply*> reply) {

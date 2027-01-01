@@ -1054,6 +1054,18 @@ int TabbedSelector::scrollBottom() const {
 	return (_dropDown || _noFooter) ? 0 : marginBottom();
 }
 
+void TabbedSelector::selectTab(SelectorTab type) {
+	if (!_tabbed || !_tabsSlider || _currentTabType == type) {
+		return;
+	}
+	for (const auto &tab : _tabs) {
+		if (tab.type() == type) {
+			_tabsSlider->setActiveSection(indexByType(type));
+			return;
+		}
+	}
+}
+
 void TabbedSelector::refreshStickers() {
 	if (hasStickersTab()) {
 		stickers()->refreshStickers();

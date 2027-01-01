@@ -120,6 +120,7 @@ public:
 	void vimSelectPage(int direction);
 	void vimSelectEdge(bool last);
 	bool vimOpenSelected();
+	void vimOpenPinned(int index);
 	void vimFocusSearch();
 	void vimEscape();
 

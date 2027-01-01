@@ -74,17 +74,6 @@
 
 namespace {
 
-constexpr auto kUsernameResolverBotId = 7424190611LL;
-const auto kUsernameResolverBotUsername = u"tgdb_search_bot"_q;
-const auto kUsernameResolverEmpty
-	= u"Error, username or id invalid/not found."_q;
-
-constexpr auto kRegDateBotId = 8083294286LL;
-const auto kRegDateBotUsername = u"exteraAuthBot"_q;
-
-constexpr auto kRegDateBotFallbackId = 6247153446LL;
-const auto kRegDateBotFallbackUsername = u"ayugrambot"_q;
-
 const auto kZalgoPattern = u"\\p{Mn}{3,}"
 	u"|[\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}\\x{200E}\\x{200F}\\x{061C}]"_q;
 
@@ -167,17 +156,6 @@ void BadgeToastIcon::updateInnerGeometry() {
 		at += length;
 	}
 	return result;
-}
-
-[[nodiscard]] QString BotResultText(const MTPBotInlineResult &result) {
-	const auto message = result.match([](const auto &data) {
-		return &data.vsend_message();
-	});
-	return message->match([](const MTPDbotInlineMessageText &data) {
-		return qs(data.vmessage());
-	}, [](const auto &) {
-		return QString();
-	});
 }
 
 } // namespace
@@ -854,147 +832,8 @@ bool SaveDeletedMessage(not_null<HistoryItem*> item) {
 	return true;
 }
 
-void resolvePeer(
-	const QString &peerId,
-	const QString &username,
-	Main::Session *session,
-	const UsernameResolverCallback &callback) {
-	auto normalized = username.trimmed().toLower();
-	if (normalized.isEmpty()) {
-		callback(QString(), nullptr);
-		return;
-	}
-	if (normalized.startsWith(u'@')) {
-		normalized = normalized.mid(1);
-	}
-
-	if (normalized.isEmpty()) {
-		callback(QString(), nullptr);
-		return;
-	}
-
-	session->api().request(MTPcontacts_ResolveUsername(
-		MTP_flags(0),
-		MTP_string(normalized),
-		MTP_string()
-	)).done([=](const MTPcontacts_ResolvedPeer &result) {
-		const auto &data = result.data();
-		session->data().processUsers(data.vusers());
-		session->data().processChats(data.vchats());
-		const auto peer = session->data().peerLoaded(
-			peerFromMTP(data.vpeer()));
-		if (peer && QString::number(getBareID(peer)) == peerId) {
-			callback(normalized, peer);
-			return;
-		}
-
-		callback(normalized, nullptr);
-	}).fail([=] {
-		callback(QString(), nullptr);
-	}).send();
-}
-
-void searchPeerInner(
-		const QString &peerId,
-		Main::Session *session,
-		const UsernameResolverCallback &callback) {
-	if (!session) {
-		callback(QString(), nullptr);
-		return;
-	}
-
-	const auto bot = session->data().userLoaded(kUsernameResolverBotId);
-	if (!bot) {
-		callback(QString(), nullptr);
-		return;
-	}
-
-	session->api().request(MTPmessages_GetInlineBotResults(
-		MTP_flags(0),
-		bot->inputUser(),
-		MTP_inputPeerEmpty(),
-		MTPInputGeoPoint(),
-		MTP_string(peerId),
-		MTP_string()
-	)).done([=](const MTPmessages_BotResults &result) {
-		const auto &data = result.data();
-		session->data().processUsers(data.vusers());
-
-		for (const auto &item : data.vresults().v) {
-			const auto text = BotResultText(item);
-			if (text.isEmpty() || text.contains(kUsernameResolverEmpty)) {
-				continue;
-			}
-
-			auto id = QString(); // 🆔
-			auto title = QString(); // 🏷
-			auto username = QString(); // 📧
-
-			for (const auto &line : text.split('\n')) {
-				const auto value = line.mid(line.indexOf(u": "_q) + 2);
-				if (line.startsWith(u"🆔"_q)) {
-					id = value.trimmed();
-				} else if (line.startsWith(u"🏷"_q)) {
-					title = value;
-				} else if (line.startsWith(u"📧"_q)) {
-					username = value;
-				}
-			}
-
-			if (id.isEmpty() || id != peerId) {
-				continue;
-			}
-
-			if (id.startsWith(u"-100"_q)) {
-				id = id.mid(4);
-			}
-
-			if (!username.isEmpty()) {
-				resolvePeer(
-					id,
-					username,
-					session,
-					[=](const QString &titleInner, PeerData *peer) {
-						if (peer) {
-							callback(titleInner, peer);
-						} else {
-							callback(title, nullptr);
-						}
-					});
-				return;
-			}
-
-			if (!title.isEmpty()) {
-				callback(title, nullptr);
-				return;
-			}
-		}
-
-		callback(QString(), nullptr);
-	}).fail([=] {
-		callback(QString(), nullptr);
-	}).handleAllErrors().send();
-}
-
-void searchPeer(const QString &peerId, Main::Session *session, const UsernameResolverCallback &callback) {
+void searchPeer(const QString &, Main::Session *, const UsernameResolverCallback &callback) {
 	callback(QString(), nullptr);
-	/*if (!session) {
-		callback(QString(), nullptr);
-		return;
-	}
-
-	if (session->data().userLoaded(kUsernameResolverBotId)) {
-		searchPeerInner(peerId, session, callback);
-	} else {
-		resolvePeer(
-			QString::number(kUsernameResolverBotId),
-			kUsernameResolverBotUsername,
-			session,
-			[=](const QString &title, PeerData *data)
-			{
-				searchPeerInner(peerId, session, callback);
-			});
-	}*/
 }
 
 void searchUserById(
@@ -1394,135 +1233,6 @@ QString filterZalgo(const QString &text) {
 
 namespace {
 
-[[nodiscard]] TextWithEntities RegistrationDateText(
-		const QString &flag,
-		bool isSelf,
-		const TextWithEntities &name,
-		const TextWithEntities &date) {
-	if (flag == u"EXACT"_q || flag == u"INTERPOLATED"_q) {
-		return isSelf
-			? tr::lng_exteraless_CreationDateSelfApproximately(
-				tr::now,
-				lt_item,
-				date,
-				tr::rich)
-			: tr::lng_exteraless_CreationDateUserApproximately(
-				tr::now,
-				lt_item1,
-				name,
-				lt_item2,
-				date,
-				tr::rich);
-	} else if (flag == u"LT"_q) {
-		return isSelf
-			? tr::lng_exteraless_CreationDateSelfEarlier(
-				tr::now,
-				lt_item,
-				date,
-				tr::rich)
-			: tr::lng_exteraless_CreationDateUserEarlier(
-				tr::now,
-				lt_item1,
-				name,
-				lt_item2,
-				date,
-				tr::rich);
-	} else if (flag == u"ET"_q) {
-		return isSelf
-			? tr::lng_exteraless_CreationDateSelfLater(
-				tr::now,
-				lt_item,
-				date,
-				tr::rich)
-			: tr::lng_exteraless_CreationDateUserLater(
-				tr::now,
-				lt_item1,
-				name,
-				lt_item2,
-				date,
-				tr::rich);
-	}
-	return tr::marked();
-}
-
-void getUserRegistrationDateInner(
-		not_null<UserData*> user,
-		ID botId,
-		Fn<void(TextWithEntities)> callback) {
-	const auto session = &user->session();
-	const auto userId = getBareID(user);
-	const auto userName = tr::marked(user->name());
-	const auto isSelf = user->isSelf();
-
-	const auto bot = session->data().userLoaded(botId);
-	if (!bot) {
-		callback(tr::marked());
-		return;
-	}
-
-	session->api().request(MTPmessages_GetInlineBotResults(
-		MTP_flags(0),
-		bot->inputUser(),
-		MTP_inputPeerEmpty(),
-		MTPInputGeoPoint(),
-		MTP_string(u"regdate "_q + QString::number(userId)),
-		MTP_string()
-	)).done([=](const MTPmessages_BotResults &result) {
-		const auto &data = result.data();
-		session->data().processUsers(data.vusers());
-
-		for (const auto &item : data.vresults().v) {
-			const auto text = BotResultText(item);
-			if (text.isEmpty() || text == u"failed"_q) {
-				continue;
-			}
-
-			const auto json = QJsonDocument::fromJson(text.toUtf8());
-			if (!json.isObject()) {
-				continue;
-			}
-
-			const auto object = json.object();
-			const auto flag = object.value(u"flag"_q).toString();
-			const auto parsedDate = QDate::fromString(
-				object.value(u"date"_q).toString(),
-				u"dd.MM.yyyy"_q);
-			const auto date = tr::marked(langDayOfMonthFull(parsedDate));
-			callback(RegistrationDateText(flag, isSelf, userName, date));
-			return;
-		}
-
-		callback(tr::marked());
-	}).fail([=] {
-		callback(tr::marked());
-	}).handleAllErrors().send();
-}
-
-void getUserRegistrationDate(
-		not_null<UserData*> user,
-		Fn<void(TextWithEntities)> callback) {
-	const auto session = &user->session();
-	const auto selfId = getDialogIdFromPeer(session->user());
-	const auto isSupporter = isSupporterPeer(selfId) || isExteraPeer(selfId);
-
-	const auto botId = isSupporter ? kRegDateBotId : kRegDateBotFallbackId;
-	const auto botUsername = isSupporter
-		? kRegDateBotUsername
-		: kRegDateBotFallbackUsername;
-
-	if (session->data().userLoaded(botId)) {
-		getUserRegistrationDateInner(user, botId, callback);
-	} else {
-		resolvePeer(
-			QString::number(botId),
-			botUsername,
-			session,
-			[=](const QString &, PeerData *) {
-				getUserRegistrationDateInner(user, botId, callback);
-			});
-	}
-}
-
 [[nodiscard]] TextWithEntities ChatDateText(
 		not_null<PeerData*> peer,
 		TimeId date,
@@ -1557,12 +1267,8 @@ void getRegistrationDate(
 		Fn<void(TextWithEntities)> callback) {
 	if (!callback) {
 		return;
-	} else if (const auto user = peer->asUser()) {
-		if (ExteralessSettings::getInstance().reduceNetworkActivity()) {
-			callback(tr::marked());
-			return;
-		}
-		getUserRegistrationDate(user, callback);
+	} else if (peer->isUser()) {
+		callback(tr::marked());
 	} else if (const auto channel = peer->asChannel()) {
 		callback(channel->inviteDate
 			? ChatDateText(channel, channel->inviteDate, true)
