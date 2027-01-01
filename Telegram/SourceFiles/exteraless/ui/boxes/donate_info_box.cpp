@@ -86,44 +86,11 @@ object_ptr<Ui::RpWidget> CreateTopLogoWidget(
 	return w;
 }
 
-object_ptr<Ui::RpWidget> InfoRow(
-	not_null<Ui::RpWidget*> parent,
-	not_null<Main::Session*> session,
-	rpl::producer<TextWithEntities> title,
-	const TextWithEntities &text,
-	not_null<const style::icon*> icon,
-	const Text::MarkedContext &context) {
-	auto row = object_ptr<Ui::VerticalLayout>(parent);
-	const auto raw = row.data();
-
-	raw->add(
-		object_ptr<Ui::FlatLabel>(
-			raw,
-			std::move(title),
-			st::defaultFlatLabel),
-		st::settingsPremiumRowTitlePadding);
-
-	const auto label = raw->add(
-		object_ptr<Ui::FlatLabel>(
-			raw,
-			st::boxDividerLabel),
-		st::settingsPremiumRowAboutPadding);
-
-	label->setMarkedText(text, context);
-
-	object_ptr<Info::Profile::FloatingIcon>(
-		raw,
-		*icon,
-		st::starrefInfoIconPosition);
-
-	return row;
-}
-
 } // namespace
 
 void FillDonateInfoBox(
 		not_null<Ui::GenericBox*> box,
-		not_null<Window::SessionController*> controller) {
+		not_null<Window::SessionController*>) {
 	// box->setStyle(st::starrefFooterBox);
 	box->setStyle(st::giveawayGiftCodeBox);
 	box->setNoContentMargin(true);
@@ -156,46 +123,6 @@ void FillDonateInfoBox(
 			tr::lng_exteraless_SupportBoxInfo(),
 			st::starrefCenteredText),
 		st::boxRowPadding);
-
-	Ui::AddSkip(box->verticalLayout());
-	Ui::AddSkip(box->verticalLayout());
-	Ui::AddSkip(box->verticalLayout());
-
-	auto emojiHelper = Ui::Text::CustomEmojiHelper();
-	const auto tonSymbol = emojiHelper.paletteDependent({
-		.factory = [=] {
-			return Ui::Earn::IconCurrencyTwoTone(
-				st::boxDividerLabel.style.font,
-				st::boxDividerLabel.textFg->c);
-		},
-		.margin = st::channelEarnCurrencyLearnMargins,
-	});
-
-	const auto &rc = RCManager::getInstance();
-	const auto dollarAmount = rc.donateAmountUsd().prepend('$');
-	const auto tonAmount = rc.donateAmountTon();
-	const auto rubleAmount = rc.donateAmountRub().append(u"₽"_q);
-
-	const auto innerText = tr::marked()
-		.append(tonSymbol)
-		.append(tonAmount)
-		.append(u", "_q)
-		.append(rubleAmount);
-	const auto str = tr::lng_exteraless_SupportBoxMakeDonationInfo(
-		tr::now,
-		lt_amount1,
-		tr::marked(dollarAmount),
-		lt_amount2,
-		innerText,
-		tr::rich);
-
-	box->verticalLayout()->add(InfoRow(
-		box->verticalLayout(),
-		&controller->session(),
-		tr::lng_exteraless_SupportBoxMakeDonationHeader(tr::bold),
-		str,
-		&st::menuIconEarn,
-		emojiHelper.context()));
 
 	const auto closeButton = box->addButton(
 		tr::lng_close(),
