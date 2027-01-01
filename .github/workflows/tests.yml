@@ -10,6 +10,7 @@ on:
       - 'changelog.txt'
       - 'LEGAL'
       - 'LICENSE'
+      - 'packaging/**'
       - '.github/**'
       - '!.github/workflows/tests.yml'
   workflow_dispatch:
