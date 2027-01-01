@@ -177,22 +177,6 @@ void BuildDonations(SectionBuilder &builder) {
 	});
 }
 
-void BuildCrashReporting(SectionBuilder &builder, ExteralessSectionBuilder &exteraless) {
-#ifndef TDESKTOP_DISABLE_AUTOUPDATE
-	exteraless.addSettingToggle({
-		.id = u"exteraless/crashReporting"_q,
-		.altIds = { u"exteraless/crashlytics"_q },
-		.title = tr::lng_exteraless_CrashReporting(),
-		.getter = &ExteralessSettings::crashReporting,
-		.setter = &ExteralessSettings::setCrashReporting,
-		.icon = { &st::menuIconReport },
-	});
-	builder.addSkip();
-	builder.addDividerText(tr::lng_exteraless_CrashReportingDescription());
-	builder.addSkip();
-#endif // !TDESKTOP_DISABLE_AUTOUPDATE
-}
-
 void BuildReduceNetworkActivity(
 		SectionBuilder &builder,
 		ExteralessSectionBuilder &exteraless) {
@@ -265,7 +249,6 @@ const auto kMeta = BuildHelper({
 	BuildDonations(builder);
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_exteraless_CategoryOther());
-	BuildCrashReporting(builder, exteraless);
 	BuildReduceNetworkActivity(builder, exteraless);
 	BuildOtherThings(builder);
 });
