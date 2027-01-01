@@ -50,6 +50,7 @@ private:
 		Messages *messages);
 	[[nodiscard]] Region regionFor(QWidget *focused) const;
 	void switchFolder(bool next);
+	void focusCurrentChat();
 
 	QWidget *_mainWidget = nullptr;
 	SessionController *_controller = nullptr;

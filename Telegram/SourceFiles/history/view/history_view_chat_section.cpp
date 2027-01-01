@@ -4359,6 +4359,17 @@ ListWidget *ChatWidget::vimList() const {
 	return _inner.data();
 }
 
+void ChatWidget::vimFocusList() {
+	if (_inner) {
+		_inner->setFocus();
+		_inner->vimEnsureCursor();
+	}
+}
+
+void ChatWidget::vimOpenTabbedSelector(ChatHelpers::SelectorTab tab) {
+	_composeControls->openTabbedSelector(tab);
+}
+
 bool ChatWidget::vimFieldContains(QWidget *focused) const {
 	const auto field = _composeControls->fieldForMention();
 	return field && (field == focused || field->isAncestorOf(focused));

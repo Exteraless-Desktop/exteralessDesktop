@@ -6710,6 +6710,15 @@ bool InnerWidget::isCommunityBadgePressOnNarrow() const {
 		*_st);
 }
 
+bool InnerWidget::vimOpenPinned(int index) {
+	const auto &order = pinnedChatsOrder();
+	if (index < 0 || index >= int(order.size())) {
+		return false;
+	}
+	_chosenRow.fire(ChosenRow{ .key = order[index] });
+	return true;
+}
+
 bool InnerWidget::chooseRow(
 		Qt::KeyboardModifiers modifiers,
 		MsgId pressedTopicRootId,

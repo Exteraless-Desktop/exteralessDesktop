@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_vim_navigation.h"
 
 #include "exteraless/exteraless_settings.h"
+#include "chat_helpers/tabbed_selector.h"
 #include "dialogs/dialogs_widget.h"
 #include "history/history_widget.h"
 #include "history/view/history_view_chat_section.h"
@@ -47,6 +48,9 @@ namespace {
 	case 0x15: return Vim::Key::Y;
 	case 0x12: return Vim::Key::E;
 	case 0x19: return Vim::Key::P;
+	case 0x1F: return Vim::Key::S;
+	case 0x32: return Vim::Key::M;
+	case 0x2D: return Vim::Key::X;
 	default: return Vim::Key::None;
 	}
 #elif defined(Q_OS_MACOS)
@@ -67,6 +71,9 @@ namespace {
 	case 0x10: return Vim::Key::Y;
 	case 0x0E: return Vim::Key::E;
 	case 0x23: return Vim::Key::P;
+	case 0x01: return Vim::Key::S;
+	case 0x2E: return Vim::Key::M;
+	case 0x07: return Vim::Key::X;
 	default: return Vim::Key::None;
 	}
 #elif defined(Q_OS_LINUX)
@@ -88,6 +95,9 @@ namespace {
 	case 29: return Vim::Key::Y;
 	case 26: return Vim::Key::E;
 	case 33: return Vim::Key::P;
+	case 39: return Vim::Key::S;
+	case 58: return Vim::Key::M;
+	case 53: return Vim::Key::X;
 	default: return Vim::Key::None;
 	}
 #else
@@ -232,6 +242,11 @@ bool VimNavigation::handleKeyPress(
 		_gPending = false;
 		return false;
 	}
+	if (ctrl && e->key() == Qt::Key_F) {
+		_gPending = false;
+		focusCurrentChat();
+		return true;
+	}
 	const auto isEscape = (e->key() == Qt::Key_Escape);
 	const auto inField = (region == Region::History)
 		&& chat->vimFieldContains(focused);
@@ -270,6 +285,16 @@ bool VimNavigation::handleKeyPress(
 		_gPending = false;
 		if (region == Region::History) {
 			messages->vimToggleSelect();
+		}
+		return true;
+	}
+	if (!ctrl
+		&& !shift
+		&& e->key() >= Qt::Key_1
+		&& e->key() <= Qt::Key_8) {
+		_gPending = false;
+		if (_dialogs) {
+			_dialogs->vimOpenPinned(int(e->key() - Qt::Key_1));
 		}
 		return true;
 	}
@@ -390,6 +415,28 @@ bool VimNavigation::handleKeyPress(
 			messages->vimPin();
 		}
 		return true;
+	} else if (parsed.key == Vim::Key::P && parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			if (const auto peer = _controller->activeChatCurrent().peer()) {
+				_controller->showPeerInfo(peer);
+			}
+		}
+		return true;
+	} else if (parsed.key == Vim::Key::S && !parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			chat->vimOpenTabbedSelector(ChatHelpers::SelectorTab::Stickers);
+		}
+		return true;
+	} else if (parsed.key == Vim::Key::M && !parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			chat->vimOpenTabbedSelector(ChatHelpers::SelectorTab::Emoji);
+		}
+		return true;
+	} else if (parsed.key == Vim::Key::X && !parsed.shifted) {
+		if (region == Region::History && !e->isAutoRepeat()) {
+			chat->vimOpenTabbedSelector(ChatHelpers::SelectorTab::Gifs);
+		}
+		return true;
 	} else if (parsed.key == Vim::Key::I && !parsed.shifted) {
 		if (region == Region::History && !e->isAutoRepeat()) {
 			chat->vimFocusInput();
@@ -428,6 +475,18 @@ VimNavigation::Region VimNavigation::regionFor(QWidget *focused) const {
 
 void VimNavigation::switchFolder(bool next) {
 	Window::CheckAndJumpToNearChatsFilter(_controller, next, true);
+}
+
+void VimNavigation::focusCurrentChat() {
+	for (const auto chat : _mainWidget->findChildren<HistoryView::ChatWidget*>()) {
+		if (chat->isVisible()) {
+			chat->vimFocusList();
+			return;
+		}
+	}
+	if (_history) {
+		_history->vimFocusList();
+	}
 }
 
 } // namespace Window

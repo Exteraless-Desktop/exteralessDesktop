@@ -113,6 +113,7 @@ namespace ChatHelpers {
 class TabbedPanel;
 class TabbedSelector;
 class FieldAutocomplete;
+enum class SelectorTab;
 struct FileChosen;
 } // namespace ChatHelpers
 
@@ -324,6 +325,7 @@ public:
 	void vimToggleSelect();
 	void vimFocusSearch();
 	void vimEscape();
+	void vimOpenTabbedSelector(ChatHelpers::SelectorTab tab);
 	[[nodiscard]] bool vimFieldContains(QWidget *focused) const;
 	[[nodiscard]] bool vimAcceptsKey(QWidget *focused) const;
 	bool vimLeaveFieldOnEscape(QWidget *focused);

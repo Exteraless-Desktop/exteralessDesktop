@@ -2831,6 +2831,10 @@ bool Widget::vimOpenSelected() {
 	return false;
 }
 
+void Widget::vimOpenPinned(int index) {
+	_inner->vimOpenPinned(index);
+}
+
 void Widget::vimFocusSearch() {
 	_search->setFocusFast();
 }

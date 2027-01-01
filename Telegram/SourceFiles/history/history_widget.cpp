@@ -3079,6 +3079,29 @@ void HistoryWidget::vimFocusSearch() {
 	}
 }
 
+void HistoryWidget::vimOpenTabbedSelector(ChatHelpers::SelectorTab tab) {
+	if (!_history) {
+		return;
+	}
+	if (!_tabbedPanel && controller()->hasTabbedSelectorOwnership()) {
+		refreshTabbedPanel();
+	}
+	controller()->tabbedSelector()->selectTab(tab);
+	if (!_tabbedPanel) {
+		return;
+	}
+	if (controller()->canShowThirdSection()
+		&& !controller()->adaptive().isOneColumn()) {
+		controller()->columns().setTabbedSelectorSectionEnabled(true);
+		Core::App().saveSettingsDelayed();
+		pushTabbedSelectorToThirdSection(
+			_history,
+			Window::SectionShow::Way::ClearStack);
+	} else if (_tabbedPanel->isHidden()) {
+		_tabbedPanel->showAnimated();
+	}
+}
+
 void HistoryWidget::vimEscape() {
 	escape(true);
 }
