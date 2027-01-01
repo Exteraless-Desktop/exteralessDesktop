@@ -18,7 +18,6 @@
 namespace {
 
 constexpr auto kPrimaryUrl = "https://raw.githubusercontent.com/Exteraless-Desktop/exteralessDesktop/main/rc/desktop2.json";
-constexpr auto kExteraUrl = "https://api.exteragram.app/api/v1/profiles/compact";
 constexpr auto kFetchTimeout = std::chrono::seconds(15);
 constexpr auto kRefreshInterval = 60 * 60 * 1000;
 
@@ -34,17 +33,8 @@ void ReadNonEmptyString(
 
 } // namespace
 
-std::unordered_set<ID> default_developers = {
-	139303278, 168769611, 668557709, 880708503, 963080346, 1156270028, 1282540315, 1348136086, 1374434073, 1752394339,
-	1773117711, 2135966128, 5079320635, 5118627360, 5184725450, 5330087923, 5800413909, 6007644928, 7380551229,
-	7738913005, 7818249287, 8083933640, 8512951856
-};
-
-std::unordered_set<ID> default_channels = {
-	1172503281, 1434550607, 1524581881, 1559501352, 1571726392, 1632728092, 1725670701, 1754537498, 1794457129,
-	1815864846, 1877362358, 1905581924, 1947958814, 1976430343, 2130395384, 2331068091, 2401498637, 2562664432,
-	2564770112, 2685666919, 3116497667, 3212977677, 3572293253
-};
+std::unordered_set<ID> default_developers = {};
+std::unordered_set<ID> default_channels = {};
 
 void RCManager::start() {
 	DEBUG_LOG(("RCManager: starting"));
@@ -66,7 +56,6 @@ void RCManager::start() {
 }
 
 void RCManager::makeRequest() {
-	_retryAttempted = false;
 	sendRequest();
 }
 
@@ -75,7 +64,7 @@ void RCManager::sendRequest() {
 		return;
 	}
 
-	const auto url = QString::fromLatin1(_useExteraFallback ? kExteraUrl : kPrimaryUrl);
+	const auto url = QString::fromLatin1(kPrimaryUrl);
 	LOG(("RCManager: requesting map"));
 
 	clearSentRequest();
@@ -92,17 +81,6 @@ void RCManager::sendRequest() {
 	connect(_reply, &QNetworkReply::errorOccurred, this, [=](auto e) {
 		gotFailure(e);
 	});
-}
-
-bool RCManager::tryRetryWithExteraFallback() {
-	if (_retryAttempted || _useExteraFallback) {
-		return false;
-	}
-	LOG(("RCManager: switching to extera fallback endpoint"));
-	_useExteraFallback = true;
-	_retryAttempted = true;
-	sendRequest();
-	return true;
 }
 
 void RCManager::gotResponse() {
@@ -218,11 +196,6 @@ bool RCManager::applyResponse(const QByteArray &response) {
 
 void RCManager::gotFailure(QNetworkReply::NetworkError e) {
 	LOG(("RCManager: Error %1").arg(e));
-	if (tryRetryWithExteraFallback()) {
-		LOG(("RCManager: retrying request with extera fallback endpoint"));
-		return;
-	}
-	LOG(("RCManager: no retry left for failed request"));
 	if (const auto reply = base::take(_reply)) {
 		reply->deleteLater();
 	}

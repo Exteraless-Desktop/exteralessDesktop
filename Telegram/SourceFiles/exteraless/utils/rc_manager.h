@@ -83,7 +83,6 @@ private:
 
 	void makeRequest();
 	void sendRequest();
-	bool tryRetryWithExteraFallback();
 
 	void gotResponse();
 	void gotFailure(QNetworkReply::NetworkError e);
@@ -108,8 +107,6 @@ private:
 
 	std::unique_ptr<QNetworkAccessManager> _manager;
 	QNetworkReply *_reply = nullptr;
-	bool _useExteraFallback = false;
-	bool _retryAttempted = false;
 
 	rpl::lifetime _lifetime;
 
