@@ -1,6 +1,6 @@
 #define MyAppShortName "Exteraless"
 #define MyAppName "Exteraless Desktop"
-#define MyAppPublisher "Radolyn Labs"
+#define MyAppPublisher "Exteraless"
 #define MyAppURL "https://github.com/Exteraless-Desktop/exteralessDesktop"
 #define MyAppExeName "ExteralessDesktop.exe"
 #define MyAppId "53F49750-6209-4FBF-9CA8-7A333C87D666"
