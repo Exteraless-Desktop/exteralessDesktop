@@ -3714,14 +3714,19 @@ void ListWidget::paintEvent(QPaintEvent *e) {
 			context.highlight = _highlighter.state(item);
 			view->draw(p, context);
 			if (view == vimCursor) {
-				const auto document = item->media()
-					? item->media()->document()
-					: nullptr;
+				const auto media = item->media();
+				const auto document = media ? media->document() : nullptr;
+				const auto round = document && document->isVideoMessage();
+				const auto voice = document && document->isVoiceMessage();
+				const auto strong = media
+					&& !voice
+					&& (item->emptyText() || round);
 				Window::Vim::PaintCursor(
 					p,
 					view->countGeometry(),
 					context.st->windowActiveTextFg()->c,
-					document && document->isVideoMessage());
+					round,
+					strong);
 			}
 			if (view == keptToPaint) {
 				markKeptPainted();

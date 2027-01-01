@@ -1958,14 +1958,19 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
 		if (const auto view = viewByItem(item)) {
 			const auto top = itemTop(view);
 			if (top >= 0) {
-				const auto document = item->media()
-					? item->media()->document()
-					: nullptr;
+				const auto media = item->media();
+				const auto document = media ? media->document() : nullptr;
+				const auto round = document && document->isVideoMessage();
+				const auto voice = document && document->isVoiceMessage();
+				const auto strong = media
+					&& !voice
+					&& (item->emptyText() || round);
 				Window::Vim::PaintCursor(
 					p,
 					view->countGeometry().translated(0, top),
 					context.st->windowActiveTextFg()->c,
-					document && document->isVideoMessage());
+					round,
+					strong);
 			}
 		}
 	}
