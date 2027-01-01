@@ -41,6 +41,7 @@ struct Details;
 namespace ChatHelpers {
 class TabbedPanel;
 class TabbedSelector;
+enum class SelectorTab;
 struct FileChosen;
 struct PhotoChosen;
 class Show;
@@ -272,6 +273,7 @@ public:
 		not_null<Data::Thread*> thread,
 		const Window::SectionShow &params);
 	bool returnTabbedSelector();
+	void openTabbedSelector(ChatHelpers::SelectorTab tab);
 
 	[[nodiscard]] bool isEditingMessage() const;
 	[[nodiscard]] FullMsgId editMsgId() const;

@@ -6403,6 +6403,29 @@ void ComposeControls::setTabbedPanel(
 	}
 }
 
+void ComposeControls::openTabbedSelector(ChatHelpers::SelectorTab tab) {
+	if (!_history || !_regularWindow || !_features.commonTabbedPanel) {
+		return;
+	}
+	_selector->selectTab(tab);
+	if (!_tabbedPanel) {
+		return;
+	}
+	if (_regularWindow->canShowThirdSection()
+		&& !_regularWindow->adaptive().isOneColumn()) {
+		_regularWindow->columns().setTabbedSelectorSectionEnabled(true);
+		Core::App().saveSettingsDelayed();
+		const auto thread = _history->threadFor(
+			_topicRootId,
+			_monoforumPeerId);
+		pushTabbedSelectorToThirdSection(
+			thread ? thread : _history,
+			Window::SectionShow::Way::ClearStack);
+	} else if (_tabbedPanel->isHidden()) {
+		_tabbedPanel->showAnimated();
+	}
+}
+
 void ComposeControls::toggleTabbedSelectorMode() {
 	if (!_history || !_regularWindow || !_features.commonTabbedPanel) {
 		return;
