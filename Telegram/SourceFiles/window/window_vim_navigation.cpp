@@ -478,10 +478,12 @@ void VimNavigation::switchFolder(bool next) {
 }
 
 void VimNavigation::focusCurrentChat() {
-	for (const auto chat : _mainWidget->findChildren<HistoryView::ChatWidget*>()) {
-		if (chat->isVisible()) {
-			chat->vimFocusList();
-			return;
+	for (const auto child : _mainWidget->findChildren<QWidget*>()) {
+		if (const auto chat = dynamic_cast<HistoryView::ChatWidget*>(child)) {
+			if (chat->isVisible()) {
+				chat->vimFocusList();
+				return;
+			}
 		}
 	}
 	if (_history) {
