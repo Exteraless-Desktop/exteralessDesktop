@@ -6948,6 +6948,20 @@ void HistoryInner::vimEnsureCursorVisible() {
 	}
 }
 
+bool HistoryInner::isNearBottom(int messages) const {
+	if (_visibleAreaBottom <= _visibleAreaTop) {
+		return false;
+	}
+	auto below = 0;
+	for (const auto view : accessibleElements()) {
+		const auto top = itemTop(view);
+		if (top >= _visibleAreaBottom && ++below > messages) {
+			return false;
+		}
+	}
+	return true;
+}
+
 void HistoryInner::vimEnsureFocused() {
 	if (_visibleAreaBottom <= _visibleAreaTop) {
 		return;

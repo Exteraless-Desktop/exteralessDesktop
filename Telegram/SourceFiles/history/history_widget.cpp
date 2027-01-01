@@ -5272,7 +5272,8 @@ void HistoryWidget::newItemAdded(not_null<HistoryItem*> item) {
 
 	if (item->isSending()) {
 		synteticScrollToY(_scroll->scrollTopMax());
-	} else if (_scroll->scrollTop() < _scroll->scrollTopMax()) {
+	} else if (_scroll->scrollTop() < _scroll->scrollTopMax()
+		&& (!_list || !_list->isNearBottom())) {
 		return;
 	}
 	if (item->showNotification()) {
@@ -9583,7 +9584,8 @@ void HistoryWidget::updateHistoryGeometry(
 		return;
 	}
 	const auto wasScrollTop = _scroll->scrollTop();
-	const auto wasAtBottom = (wasScrollTop >= _scroll->scrollTopMax());
+	const auto wasAtBottom = (wasScrollTop >= _scroll->scrollTopMax())
+		|| (_list && _list->isNearBottom());
 	const auto needResize = (_scroll->width() != newScrollWidth)
 		|| (_scroll->height() != newScrollHeight);
 	if (needResize) {
