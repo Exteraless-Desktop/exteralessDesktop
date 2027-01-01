@@ -2,7 +2,7 @@
 
 _pkgname=exteraless-desktop
 pkgname="$_pkgname-bin"
-pkgver=0.1.0pre.3
+pkgver=0.1.0pre.6
 pkgrel=1
 pkgdesc="Telegram Desktop client with Ghost Mode, message history and customization"
 arch=('x86_64')
@@ -30,8 +30,8 @@ options=('!strip')
 # The Arch packaging workflow pins these values when a release is published.
 # pkgver is the tag without the leading v; keep pre-release suffixes ahead of
 # the final tag in pacman version ordering (0.1.0pre.1 < 0.1.0).
-_tag='v0.1.0-pre.3'
-_commit='0097ab8f0a978a3ddd0b472755f8499e3202c154'
+_tag='v0.1.0-pre.6'
+_commit='f60405d485fbfe508a31cf8a2340a36f43dbfef3'
 _repo='Exteraless-Desktop/exteralessDesktop'
 _asset='ExteralessDesktop-Linux-x64-Release.tar.xz'
 _raw="https://raw.githubusercontent.com/${_repo}/${_commit}"
@@ -49,7 +49,7 @@ do
 done
 unset _resource
 sha256sums=(
-  'a2c4b4d4b5db3c3baa56d1daa6bcb38acb2f89298cfe3bb521ff7ad0f9d4b8a5'
+  'f63e70080658aa683765714c310b0dd1d8094e1a53a21b32281ddd8519a5555e'
   'caa958b7ee454db2790f39ce1089031265fa050a9963ca1d94a403d3338d1b0f'
   '8da18f949e4f96dd9b9d18281852c634e90d9b2f7a7100692f18f63cb1e474e3'
   '8da18f949e4f96dd9b9d18281852c634e90d9b2f7a7100692f18f63cb1e474e3'
