@@ -58,8 +58,14 @@ int main() {
 	Check(Matches(0x0443, false, Key::E), "cyrillic u maps to e");
 	Check(Matches(U'p', false, Key::P), "latin p");
 	Check(Matches(0x0437, false, Key::P), "cyrillic z maps to p");
+	Check(Matches(U's', false, Key::S), "latin s");
+	Check(Matches(0x044B, false, Key::S), "cyrillic yery maps to s");
+	Check(Matches(U'm', false, Key::M), "latin m");
+	Check(Matches(0x044C, false, Key::M), "cyrillic soft sign maps to m");
+	Check(Matches(U'x', false, Key::X), "latin x");
+	Check(Matches(0x0447, false, Key::X), "cyrillic che maps to x");
 	Check(Matches(0x0451, false, Key::None), "unmapped cyrillic yo");
-	Check(Matches(U'x', false, Key::None), "unmapped latin x");
+	Check(Matches(U'z', false, Key::None), "unmapped latin z");
 	Check(StepCursor(0, -1, 0) == -1, "empty list has no cursor row");
 	Check(StepCursor(0, -1, 4) == 0, "up stops at first message");
 	Check(StepCursor(1, 1, 4) == 2, "down moves to the next message");
