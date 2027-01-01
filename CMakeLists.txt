@@ -20,7 +20,7 @@ project(Telegram
     LANGUAGES C CXX
     VERSION ${desktop_app_version_cmake}
     DESCRIPTION "Exteraless Desktop"
-    HOMEPAGE_URL "https://github.com/poluprovodnik228/ExteralessDesktop"
+    HOMEPAGE_URL "https://github.com/Exteraless-Desktop/exteralessDesktop"
 )
 
 if (APPLE)

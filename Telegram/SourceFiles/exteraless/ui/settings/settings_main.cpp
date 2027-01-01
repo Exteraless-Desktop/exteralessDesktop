@@ -146,10 +146,10 @@ void BuildLinks(SectionBuilder &builder) {
 		.id = u"exteraless/website"_q,
 		.title = rpl::single(u"Source code"_q),
 		.icon = { &st::menuIconChannel },
-		.label = rpl::single(u"github.com/poluprovodnik228/ExteralessDesktop"_q),
+		.label = rpl::single(u"github.com/Exteraless-Desktop/exteralessDesktop"_q),
 		.onClick = [=] {
 			QDesktopServices::openUrl(
-				QUrl(u"https://github.com/poluprovodnik228/ExteralessDesktop"_q));
+				QUrl(u"https://github.com/Exteraless-Desktop/exteralessDesktop"_q));
 		},
 	});
 

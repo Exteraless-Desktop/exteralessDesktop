@@ -9847,7 +9847,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_exteraless_SupportDescription1" = "Support Development";
 "lng_exteraless_SupportDescription2" = "{item} and get an unique badge!";
 "lng_exteraless_SupportBoxHeader" = "Support Development";
-"lng_exteraless_SupportBoxInfo" = "By supporting the project, you not only contribute to its development but also get a unique badge.";
+"lng_exteraless_SupportBoxInfo" = "By supporting the project, you contribute to its development.";
 "lng_exteraless_SupportBoxMakeDonationHeader" = "Make a Donation";
 "lng_exteraless_SupportBoxMakeDonationInfo" = "Transfer an amount of {amount1} ({amount2}) to any of the project's payment details. These can be found in the **Other** section of the app settings.";
 "lng_exteraless_SupportBoxSendProofHeader" = "Send Proof of Payment";

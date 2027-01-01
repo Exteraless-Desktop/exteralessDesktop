@@ -1386,7 +1386,7 @@ bool Application::openInternalUrl(const QString &url, QVariant context) {
 }
 
 QString Application::changelogLink() const {
-	return u"https://github.com/poluprovodnik228/ExteralessDesktop/releases"_q;
+	return u"https://github.com/Exteraless-Desktop/exteralessDesktop/releases"_q;
 }
 
 bool Application::openCustomUrl(
